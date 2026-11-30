@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Rachna Nivas, strategy consulting · Joyus</title><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Two biographies of the same person. The first is set whole, the way she had it, and a highlighter goes over every
+   thing it says she is, counting to eleven. Then it steps back and the first sentence of the one she left with
+   stands alone, one phrase marked. Last, the two real ones. (Study 130 a without its second and third sentences.) */
+:root{--hi:#F2C94A;--bg:#fff;--ink:#2C3544;--soft:#54606F;--fade:#8892A0;--pink:#E91E7B;--pinkT:#B8155F;--rule:rgba(44,53,68,.14);--sans:'Space Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:18px/1.45 var(--sans);color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,40px);font-size:15px}
+.top .wm{font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.top nav{display:flex;gap:18px}.top nav a{text-decoration:none}
+#run{position:relative;height:600vh}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:var(--bg)}
+.layer{position:absolute;left:clamp(16px,5vw,80px);right:clamp(16px,5vw,80px);top:50%;transform:translateY(-50%);opacity:0;max-width:1240px;margin:0 auto}
+#q{max-width:17ch;text-align:center;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em;margin:0 auto}
+.lab{margin:0 0 clamp(12px,2.4vh,24px);font-size:14px;color:var(--soft)}
+#had{display:grid;grid-template-columns:minmax(0,1fr) clamp(120px,18vw,240px);column-gap:clamp(24px,5vw,80px);align-items:center}
+#had .txt{margin:0;font-size:clamp(1.02rem,1.75vw,1.55rem);line-height:1.5;font-weight:500}
+#had .lab{grid-column:1/-1}
+.c{padding:.02em .08em;margin:0 -.08em;-webkit-box-decoration-break:clone;box-decoration-break:clone;background-image:linear-gradient(var(--hi),var(--hi));background-repeat:no-repeat;background-position:0 50%;background-size:0% 100%;transition:background-size .5s cubic-bezier(.2,.8,.2,1)}
+.c.lit{background-size:100% 100%}
+#tally{margin:0;text-align:right}
+#tally b{display:block;font:700 clamp(3.4rem,9vw,8rem)/.9 var(--sans);letter-spacing:-.05em;color:var(--pinkT)}
+#tally span{display:block;margin-top:8px;font-size:clamp(.9rem,1.2vw,1.1rem);line-height:1.25;color:var(--soft)}
+#had .note{grid-column:1/-1;margin:clamp(14px,3vh,30px) 0 0;font:700 clamp(1.2rem,2.2vw,1.9rem)/1.15 var(--sans);letter-spacing:-.025em;opacity:0}
+.one p.s{max-width:23ch}
+.one p.s{margin:0;font:700 clamp(1.55rem,4vw,3.5rem)/1.12 var(--sans);letter-spacing:-.032em}
+.one .n{margin:clamp(14px,3vh,28px) 0 0;font-size:14px;color:var(--fade)}
+#both{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,3vw,40px);align-items:start}
+#both figure{margin:0}#both img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px var(--rule)}
+#both figcaption{margin-top:8px;font-size:14px;color:var(--soft)}
+#both .cap{grid-column:1/-1;margin:clamp(10px,2.4vh,26px) 0 0;font:700 clamp(1.5rem,2.6vw,2.3rem)/1.08 var(--sans);letter-spacing:-.03em}
+.ans{padding:clamp(60px,14vh,150px) clamp(16px,4vw,60px) 0}
+.ans h2{margin:0;max-width:19ch;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em}
+.ans h2 u{text-decoration:none;box-shadow:inset 0 -.14em 0 var(--hi)}
+.ans p{margin:clamp(22px,4vh,40px) 0 0;max-width:30ch;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.3;font-weight:500;color:var(--soft)}
+.on{padding:clamp(36px,7vh,80px) clamp(16px,4vw,60px) clamp(40px,8vh,90px)}
+.on a{font:700 clamp(1.5rem,3.3vw,2.9rem)/1.05 var(--sans);letter-spacing:-.03em;text-decoration:none;border-bottom:4px solid var(--pink)}
+.foot{padding:0 clamp(16px,4vw,60px) 34px;color:var(--soft);font-size:14px}
+@media(max-width:760px){.top nav{display:none}
+  #had{grid-template-columns:1fr}#had .txt{font-size:.98rem;line-height:1.42}
+  #tally{text-align:left;display:flex;align-items:baseline;gap:12px;margin-top:14px}#tally b{font-size:3rem}#tally span{margin:0}
+  #both{grid-template-columns:1fr}#both figure:first-of-type img{max-height:22vh;object-fit:cover;object-position:top left}#both figure:nth-of-type(2) img{max-height:34vh;object-fit:cover;object-position:top left}}
+@media(prefers-reduced-motion:reduce){.c{transition:none}}
+</style></head><body>
+<header class="top"><a class="wm" href="#">joyus</a><nav><a href="#">work</a><a href="#">about</a><a href="#">say hi</a></nav></header>
+<div id="run"><div id="stage">
+<h1 id="q" class="layer">How do you write about someone who is too much for a page?</h1>
+<div id="had" class="layer">
+<p class="lab">The biography she had.</p>
+<p class="txt">Rachna Nivas is a <span class="c">performing artist</span>, <span class="c">choreographer</span>, <span class="c">educator</span>, <span class="c">community organizer</span>, and <span class="c">activist</span> of Indian classical art. Her work is rooted in <span class="c">elevating feminine consciousness</span> and <span class="c">Eastern philosophies</span> that <span class="c">challenge dominant Eurocentric cultural paradigms</span>. She is a <span class="c">passionate protector</span> and <span class="c">champion of an important lineage</span> of classical Indian dance while <span class="c">advancing its modernity</span> through thoughtful evolution.</p>
+<p id="tally"><b id="count">0</b><span>things she is, in three sentences</span></p>
+<p class="note" id="note">All of it true. All of it at once.</p>
+</div>
+<div class="layer one" data-i="0"><p class="lab">The one she left with.</p><p class="s">Rooted in Kathak, one of India’s classical dance forms, my work begins in <span class="c">joy, play, and rhythmic pleasure.</span></p></div>
+<div id="both" class="layer">
+<figure><img src="img/bio-from.jpg" alt="The biography she had, as it was on her website" width="1600" height="542"><figcaption>From</figcaption></figure>
+<figure><img src="img/bio-to.jpg" alt="Who is Rachna, the biography she left with" width="1600" height="1181"><figcaption>To</figcaption></figure>
+<p class="cap">The same person. One of them you finish.</p>
+</div>
+</div></div>
+<section class="ans"><h2>We did not fix her writing. We changed what she thought she was <u>writing for.</u></h2><p>She was trying to give every reader all of her. A page only has to make you want the next sentence.</p></section>
+<div class="on"><a href="mailto:hello@joyus.studio">Say hi</a></div>
+<div class="foot">Rachna Nivas, strategy consulting, 2025</div>
+<script type="module">
+const stage = document.getElementById('stage'), run = document.getElementById('run');
+const q = document.getElementById('q'), had = document.getElementById('had'), both = document.getElementById('both'), note = document.getElementById('note'), count = document.getElementById('count');
+const claims = [...had.querySelectorAll('.c')], ones = [...document.querySelectorAll('.one')];
+const fixed = new URLSearchParams(location.search).get('p');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (fixed !== null) run.style.height = '100dvh';
+const clamp = (a, x, b) => Math.min(b, Math.max(a, x)), ease = t => t * t * (3 - 2 * t);
+const ramp = (p, a, b) => ease(clamp(0, (p - a) / (b - a), 1));
+const band = (p, a, b, f = .025) => Math.min(ramp(p, a, a + f), 1 - ramp(p, b - f, b));      // in at a, out at b
+// when things happen, as a share of the scroll
+const T = { q: [0, .07], had: [.07, .44], claim: i => .11 + i * .022, note: .37, one: i => [.45, .86], mark: i => .52, both: .88 };
+function draw() {
+  const p = fixed !== null ? +fixed : clamp(0, scrollY / Math.max(1, run.offsetHeight - stage.clientHeight), 1);
+  q.style.opacity = 1 - ramp(p, .04, .07);
+  had.style.opacity = band(p, ...T.had);
+  let n = 0; claims.forEach((c, i) => { const on = p >= T.claim(i); c.classList.toggle('lit', on); if (on) n++; });
+  count.textContent = n;
+  note.style.opacity = ramp(p, T.note, T.note + .025);
+  ones.forEach((o, i) => { const [a, b] = T.one(i); o.style.opacity = band(p, a, b); o.querySelector('.c').classList.toggle('lit', p >= T.mark(i)); });
+  both.style.opacity = ramp(p, T.both, T.both + .03);
+  window.__state = { p, n };
+}
+// what the check reads: is anything that is showing off the screen, and does the page scroll sideways
+window.__measure = () => {
+  const W = document.documentElement.clientWidth, H = innerHeight, on = [q, had, ...ones, both].filter(e => +e.style.opacity > .5);
+  const parts = on.flatMap(e => e.matches('h1') ? [e] : [...e.querySelectorAll('p, img, figcaption')]).filter(e => +getComputedStyle(e).opacity > .5 && e.getClientRects().length);
+  const out = parts.map(e => e.getBoundingClientRect()).filter(r => r.left < -1 || r.right > W + 1 || r.top < (on[0] === q ? 0 : 50) || r.bottom > H + 1).length;
+  return { p: +window.__state.p.toFixed(3), showing: on.map(e => e.id || 'one' + e.dataset.i), marked: window.__state.n, out, sideways: document.documentElement.scrollWidth > W + 1,
+    smallest: Math.min(...parts.filter(e => !e.matches('img')).map(e => parseFloat(getComputedStyle(e).fontSize))) };
+};
+draw();
+addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
+addEventListener('resize', draw);
+const settle = () => { draw(); document.body.dataset.m = JSON.stringify(window.__measure()); window.__ready = 1; };
+settle();                                                   // once now, again when the font and the pictures are in
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 3000))]).then(settle);
+addEventListener('load', settle);
+</script>
+</body></html>
