@@ -12,7 +12,7 @@ export const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 export async function chrome() {
   const port = 9500 + Math.floor(Math.random() * 400);
-  const profile = path.join(os.tmpdir(), 'joy133-' + port);
+  const profile = path.join(os.tmpdir(), 'joy135-' + port);
   const proc = spawn(CHROME, ['--headless=new', '--disable-gpu', '--use-mock-keychain', '--password-store=basic', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
     // keep analytics/fonts honest: no GA hits from a test run
     '--host-resolver-rules=MAP www.googletagmanager.com 0.0.0.0, MAP *.google-analytics.com 0.0.0.0',

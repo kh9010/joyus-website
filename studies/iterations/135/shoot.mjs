@@ -1,5 +1,5 @@
-// Study 133: the pictures, and what the check reads, for both pages. One headless Chrome at a time.
-//   node studies/iterations/133/shoot.mjs                 a.html and b.html at their beats, wide and phone -> shots/, report.json
+// Study 135: the pictures, and what the check reads, for both pages. One headless Chrome at a time.
+//   node studies/iterations/135/shoot.mjs                 a.html and b.html at their beats, wide and phone -> shots/, report.json
 //   BASE=http://127.0.0.1:8834 node .../shoot.mjs          another server (default: the studies server on 8794)
 // The run plays on its own clock: "landed" waits for it to finish and records every line it showed; "flick" then
 // holds it at its middle for a picture (window.__hold).
@@ -21,7 +21,7 @@ try {
     report.pages[v] = {};
     for (const [w, h, tag] of [[1440, 900, 'wide'], [390, 844, 'phone']]) {
       c.errors.length = 0;
-      await c.visit(`${BASE}/studies/iterations/133/${v}.html`, w, h);
+      await c.visit(`${BASE}/studies/iterations/135/${v}.html`, w, h);
       await c.waitFor('window.__ready', 30000);
       const beats = {};
       for (const [name, at, how] of BEATS) {

@@ -1,4 +1,4 @@
-// Study 133: Agemo storytelling, "How do you get your first words right?" (Kahran, 30 Nov): Study 109 a plus the run,
+// Study 135: Agemo storytelling, "How do you get your first words right?" (Kahran, 30 Nov): Study 109 a plus the run,
 // every headline they tried passing through one slot with a count. Two pages, the run in two places:
 //   a.html  the run first, landing on the first headline, then 109 a's three steps
 //   b.html  109 a's first two steps, then the rest of the tries, and "Outsource to AI." stays
