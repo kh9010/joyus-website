@@ -152,6 +152,7 @@ The server gets killed when the machine is low on memory if it runs as a Claude 
 | 112 | **TomboyX, six spines**: each its own form, three real slides each; three changed after reading Kahran's own account | she picked 01 and 20 |
 | 113 | **TomboyX storytelling: four rooms** (`case.html`): a walk through four rooms, one real slide hung in each | for Divya |
 | 114 | **TomboyX storytelling: a round that fills** (`case.html`): the round as a ring, fuller after each room | for Divya; check the ring with Kahran |
+| 128 | **Rachna, what we built for her**: the thesis for the strategy consulting piece, from the work deck's pages 42-45 (typed out in `work-deck-rachna.txt`); three theses side by side, `?v=a|b|c` shows one: a It travels, b What it needed, c Already good (Kahran, 30 Nov; rows 115-127 are Divya's and not yet in this table) | for Kahran: pick a thesis; the thesis lines are drafts for him. Next: the questions, from the pick |
 
 ## Waiting on Divya / Kahran
 
