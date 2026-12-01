@@ -15,12 +15,12 @@ const say = (ok, msg) => { if (!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL
 const html = fs.readFileSync(path.join(here, 'case.html'), 'utf8');
 const Q = JSON.parse(fs.readFileSync(path.join(here, '..', '102', 'questions.json'), 'utf8'))[13];
 say(html.includes('<h1 id="q">' + Q.q + '</h1>'), 'the question is no. 14 from Study 102, word for word');
-const CAP = 'We find and fix the problem. With the structure to support the next stage of growth.';
+const CAP = 'Unknown unknown can always be cut into known unknowns with the right tools and model.';
 say(html.includes('<p class="cap" id="c-end"><b>' + CAP + '</b></p>'), 'the end caption is Kahran\'s, word for word: ' + CAP);
 const NOTES = ['Onboarding for a diverse consumer base requires building many doors.', 'UX needs to ground and contextualize the user, especially when the product narrative is unfamiliar.',
-  'Finding simple words for complex ideas requires iteration, but is worth the investment in these scenarios.', 'Understanding users lurk before they create meant creating an experience to support a new archetype, the voyeur.'];
+  'Finding simple words for complex ideas requires iteration, but is worth the investment when introducing a new paradigm.', 'Understanding users lurk before they create meant creating an experience to support a new archetype, the voyeur.'];
 const TAGS = ['A new, easy way in: pre-existing programs made by others, available as a starting place (remix) or inspiration.', 'Framing as outsourcing lets users know shared context and expectations will need to be created.', 'Lowering stakes on creation reduces friction for lurkers to become creators.', 'One-click to create mimics the success of consumer brands, recognizing this is a consumer acquisition for a business tool.'];
-say(html.includes('<h2>Unknown unknown can always be cut into known unknowns with <u>the right tools and model.</u></h2>'), 'the close\'s headline: Unknown unknown can always be cut into known unknowns with the right tools and model. (the last phrase underlined)');
+say(html.includes('<h2>We find and fix the problem. With the structure to support <u>the next stage of growth.</u></h2>'), 'the close\'s headline: We find and fix the problem. With the structure to support the next stage of growth. (the last phrase underlined)');
 say(html.includes('</h2><p>Everything takes about the same amount of time anyway, so why not shoot for something great?</p></section>'), 'the close\'s paragraph, and only that sentence');
 say(!/\u2014/.test(html), 'no em dashes');
 say(/<meta name="robots" content="noindex/.test(html), 'noindex');
