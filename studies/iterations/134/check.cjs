@@ -9,7 +9,7 @@ const here = __dirname;
 let bad = 0;
 const say = (ok, msg) => { if (!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL ') + msg); };
 const A = fs.readFileSync(path.join(here, 'a.html'), 'utf8'), was = fs.readFileSync(path.join(here, '..', '132', 'a.html'), 'utf8'), I = fs.readFileSync(path.join(here, 'index.html'), 'utf8');
-const SWAPS = [['The longer one. The more unclear one. Twenty times the likes.', 'The longer one. The harder one. Twenty times the likes.'],
+const SWAPS = [['The longer one. The unclear one. Twenty times the likes.', 'The longer one. The harder one. Twenty times the likes.'],
   ['<u>We wrote down what did not fit.</u>', '<u>We wrote down why it should not be.</u>'],
   ['When you’re exceptional, you won’t win when you try to copy everyone else.', 'A value is only real when it costs something. Hers said never soften, and she stopped.']];
 say(SWAPS.every(([now]) => A.split(now).length === 2), 'Kahran\'s three lines are on the page, once each');
