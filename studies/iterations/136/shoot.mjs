@@ -30,7 +30,7 @@ try {
     await c.evaluate('scrollTo(0, document.body.scrollHeight), 1'); await sleep(600);
     await c.shot(path.join(here, 'shots', `a-${tag}-end.png`));
     const close = await c.evaluate(`(() => ({ h2: document.querySelector('.ans h2').innerHTML, p: document.querySelector('.ans p').textContent, hi: document.querySelector('.on a').textContent, foot: document.querySelector('.foot').textContent }))()`);
-    report.pages.a[tag] = { lines: await c.evaluate('window.__lines()'), kinds: await c.evaluate('window.__kinds()'), beats, sweep, close, scrollWidth: await c.evaluate('document.documentElement.scrollWidth'), innerWidth: w, errors: c.errors.slice() };
+    report.pages.a[tag] = { lines: await c.evaluate('window.__lines()'), kinds: await c.evaluate('window.__kinds()'), file: await c.evaluate('window.__file()'), beats, sweep, close, scrollWidth: await c.evaluate('document.documentElement.scrollWidth'), innerWidth: w, errors: c.errors.slice() };
     console.log(tag, 'errors', c.errors.length, c.errors[0] || '', '| beats', Object.keys(beats).length, '| kinds', (await c.evaluate('window.__kinds()')).join(' '), '| sweep', JSON.stringify(sweep));
   }
   // reduced motion: the final state, as 135 shows it

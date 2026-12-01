@@ -25,10 +25,12 @@ const HER = '“these arent AI tools though. They are tools made with AI.”';
 // lines.json
 const file = JSON.parse(fs.readFileSync(path.join(here, 'lines.json'), 'utf8')), DATA = file.lines;
 say(Array.isArray(DATA) && DATA.every(d => d && typeof d.line === 'string' && d.line.trim() && typeof d.why === 'string' && d.why.trim()), 'lines.json: every entry is { line, why }, neither empty');
-const LINES = DATA.map(d => d.line), WHY = DATA.map(d => d.why), N = LINES.length;
+const LINES = DATA.map(d => d.line), WHY = DATA.map(d => d.why), NUM = DATA.map(d => d.n), N = LINES.length;
 say(new Set(LINES).size === N, 'lines.json: ' + N + ' headlines, all different');
 let j = 0; for (const l of LINES) if (l === SOURCED[j]) j++;
 say(j === SOURCED.length && LINES[0] === SOURCED[0] && LINES[N - 1] === SOURCED[SOURCED.length - 1], 'lines.json: 135\'s eleven, word for word, in order, first and last fixed (more allowed between)');
+say(NUM.every(Number.isInteger) && NUM[0] === 1 && NUM.every((n, i) => !i || n > NUM[i - 1]) && NUM[N - 1] === file.total && typeof file.atLeast === 'boolean', 'lines.json: every line has its n among all the tries: from 1, rising strictly, the last equal to total (' + file.total + (file.atLeast ? '+' : '') + ')');
+say(/placeholder/i.test(file.note) && /\bn\b/.test(file.note) && /rise strictly/.test(file.note), 'lines.json: its note says the n values and total are placeholders, and that a new line needs its n, rising strictly');
 say(WHY[0] === 'The first headline.', 'lines.json: the first line\'s why is its caption, "The first headline."');
 say(WHY.some(w => w.includes(HER)), 'lines.json: her note quoted character for character (with "arent")');
 say(/between the first and the last/.test(file.note) && /shoot\.mjs/.test(file.note) && /check\.cjs/.test(file.note) && /guesses/.test(file.note), 'lines.json: its note says how to add a line, to re-shoot and re-check, and that the whys are guesses');
@@ -40,6 +42,8 @@ say((A.match(/<h1/g) || []).length === 1 && A.includes('<h1 id="q">' + QUESTION 
 say(A.includes("fetch('lines.json'") && /\.lines;/.test(A), 'a: the headlines and their whys come from lines.json');
 const script = A.slice(A.indexOf('<script type="module">')).replace(/\/\/.*$/gm, '');
 say(!new RegExp('(^|[^\\w.])' + N + '([^\\w.]|$)').test(script), 'a: no count written into the page (' + N + ' appears nowhere in its script)');
+// the total, and the n list, never in the script (single n values are not searched for: 34 is also a layout gap, kept from 135)
+say(!new RegExp('(^|[^\\w.])' + file.total + '([^\\w.]|$)').test(script) && !new RegExp(NUM.slice(0, 3).join('\\D{1,4}')).test(script) && !/\d\+ headlines/.test(script), 'a: no n, total or count written into the page (' + file.total + ' and the list ' + NUM.slice(0, 3).join(', ') + '... appear nowhere in its script)');
 say(!SOURCED.slice(1, -1).some(l => A.includes(l.replace('’', '&rsquo;')) || script.includes(l)), 'a: no headline written into the page');
 say((A.match(/id="ai"/g) || []).length === 1, 'a: the word AI is one element');
 const ending = h => h.slice(h.indexOf('<section class="ans">'), h.indexOf('<script'));
@@ -56,14 +60,15 @@ function diff(a, b) {
   return { kept, going: A_.filter((x, i) => !used.has(i) && isWord(x)), coming: B_.filter(t => !kept.includes(keyOf(t))) };
 }
 const sorted = a => JSON.stringify(a.slice().sort());
-const tell = n => n + (n === 1 ? ' headline' : ' headlines');
+const tell = n => n + (n === file.total && file.atLeast ? '+' : '') + (n === 1 ? ' headline' : ' headlines');
+const numOf = c => +(String(c).match(/^(\d+)\+? headlines?$/) || [])[1];
 const hasAI = l => split(l).some(t => keyOf(t) === 'ai');
 
 const rep = JSON.parse(fs.readFileSync(path.join(here, 'report.json'), 'utf8'));
 for (const tag of ['wide', 'phone']) {
   const r = rep.pages && rep.pages.a && rep.pages.a[tag], t = 'a ' + tag;
   if (!r) { say(false, t + ': not in report.json (run shoot.mjs)'); continue; }
-  say(JSON.stringify(r.lines) === JSON.stringify(DATA), t + ': shot from this lines.json (every line and why as the file has them; re-run shoot.mjs after an edit)');
+  say(JSON.stringify(r.lines) === JSON.stringify(DATA) && r.file && r.file.total === file.total && r.file.atLeast === file.atLeast, t + ': shot from this lines.json (every line, why, n and the total as the file has them; re-run shoot.mjs after an edit)');
   const b = r.beats, all = Object.values(b);
   const want = ['question', 'set-0', ...Array.from({ length: N - 1 }, (_, i) => ['strike', 'mid', 'set'].map(n => n + '-' + (i + 1))).flat(), 'caption', 'page'];
   const missing = want.filter(n => !b[n]);
@@ -83,13 +88,13 @@ for (const tag of ['wide', 'phone']) {
   say(b.question.question && all.filter(m => m.question).length === 1 && b.question.line === '' && !b.question.count && !b.question.notes.length, t + ': the question on screen alone, once');
   // settled
   const unsettled = [];
-  for (let k = 0; k < N; k++) { const m = b['set-' + k]; if (!(m.line === LINES[k] && m.count === tell(k + 1) && m.notes.length === 1 && m.notes[0].i === k && m.notes[0].text === WHY[k] && m.ai.shown === hasAI(LINES[k]))) unsettled.push(k + ': ' + JSON.stringify([m.line, m.count, m.notes.map(n => n.text)])); }
-  say(!unsettled.length, t + ': each headline settles reading exactly as its line, with its count and its why under it (' + N + ')' + (unsettled.length ? ': ' + unsettled.slice(0, 2).join(' | ') : ''));
+  for (let k = 0; k < N; k++) { const m = b['set-' + k]; if (!(m.line === LINES[k] && m.count === tell(NUM[k]) && m.notes.length === 1 && m.notes[0].i === k && m.notes[0].text === WHY[k] && m.ai.shown === hasAI(LINES[k]))) unsettled.push(k + ': ' + JSON.stringify([m.line, m.count, m.notes.map(n => n.text)])); }
+  say(!unsettled.length, t + ': each headline settles reading exactly as its line, with its n as the count (the last "' + tell(NUM[N - 1]) + '") and its why under it (' + N + ')' + (unsettled.length ? ': ' + unsettled.slice(0, 2).join(' | ') : ''));
   // struck
   const strikes = [], mids = [];
   for (let k = 1; k < N; k++) {
     const d = diff(LINES[k - 1], LINES[k]), s = b['strike-' + k], m = b['mid-' + k], o = b['set-' + (k - 1)], n = b['set-' + k];
-    if (!(s.line === LINES[k - 1] && sorted(s.words.filter(w => w.struck).map(w => w.text)) === sorted(d.going) && s.notes.length === 1 && s.notes[0].text === WHY[k] && s.count === tell(k)))
+    if (!(s.line === LINES[k - 1] && sorted(s.words.filter(w => w.struck).map(w => w.text)) === sorted(d.going) && s.notes.length === 1 && s.notes[0].text === WHY[k] && numOf(s.count) >= NUM[k - 1] && numOf(s.count) < NUM[k]))
       strikes.push(k + ': struck ' + JSON.stringify(s.words.filter(w => w.struck).map(w => w.text)) + ' want ' + JSON.stringify(d.going) + ', note ' + JSON.stringify(s.notes.map(x => x.text)) + ', ' + s.count);
     // middle: the kept words, the same elements as before and after, each on its way; the arriving words not yet
     const oldBy = Object.fromEntries(o.words.map(w => [w.id, w])), newBy = Object.fromEntries(n.words.map(w => [w.id, w]));
@@ -115,6 +120,10 @@ for (const tag of ['wide', 'phone']) {
     }
     if (why) mids.push(k + ': ' + why);
   }
+  // the count: a jump rolls through the tries not shown, so mid-change it is strictly between; a step of one ticks
+  const rolls = [];
+  for (let k = 1; k < N; k++) { const c = numOf(b['mid-' + k].count), a = NUM[k - 1], z = NUM[k]; if (!(z - a > 1 ? c > a && c < z : c === a || c === z) || b['mid-' + k].count !== tell(c)) rolls.push(k + ': ' + a + ' to ' + z + ', mid-change ' + JSON.stringify(b['mid-' + k].count)); }
+  say(!rolls.length, t + ': mid-change the count rolls: strictly between the two numbers where it jumps, one of the two where it steps by one' + (rolls.length ? ': ' + rolls.slice(0, 3).join(' | ') : ''));
   say(!strikes.length, t + ': each change strikes exactly the words that go, with the old line still whole and the new why under it' + (strikes.length ? ': ' + strikes.slice(0, 2).join(' | ') : ''));
   say(!mids.length, t + ': mid-change, the kept words glide between where they were and where they go, past the struck words still standing (dimmed); by the settled beat those are gone' + (mids.length ? ': ' + mids.slice(0, 2).join(' | ') : ''));
   // AI
