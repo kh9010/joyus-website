@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Rachna Nivas, strategy consulting · Joyus</title><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Two of her own posts, eight months apart, with the line from her brand book between them. The first: a year in review, a few lines, hashtags. Then the value alone. Then the second: long, about the practice itself. Then the two counts side by side. Each count climbs from nothing as you scroll, and the comments under each post come out one at a time. */
+:root{--hi:#F2C94A;--bg:#fff;--ink:#2C3544;--soft:#54606F;--fade:#8892A0;--pink:#E91E7B;--pinkT:#B8155F;--rule:rgba(44,53,68,.14);--sans:'Space Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:18px/1.45 var(--sans);color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,40px);font-size:15px}
+.top .wm{font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.top nav{display:flex;gap:18px}.top nav a{text-decoration:none}
+#run{position:relative;height:640vh}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:var(--bg)}
+.layer{position:absolute;left:clamp(16px,5vw,80px);right:clamp(16px,5vw,80px);top:50%;transform:translateY(-50%);max-width:1240px;margin:0 auto}
+[data-a]{opacity:0}
+#q{max-width:17ch;text-align:center;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em;margin:0 auto}
+.lab{margin:0 0 clamp(10px,2vh,20px);font-size:14px;color:var(--soft)}
+.big{margin:0;font:700 clamp(1.5rem,3.6vw,3.2rem)/1.1 var(--sans);letter-spacing:-.032em}
+.num{margin:0;font:700 clamp(3.4rem,10vw,9rem)/.9 var(--sans);letter-spacing:-.05em}
+.num.p{color:var(--pinkT)}
+.sub{margin:8px 0 0;font-size:clamp(.95rem,1.3vw,1.15rem);line-height:1.3;color:var(--soft)}
+.said{margin:clamp(14px,3vh,28px) 0 0;font:500 clamp(1.05rem,1.7vw,1.5rem)/1.3 var(--sans);letter-spacing:-.015em;max-width:26ch}
+.num{font-variant-numeric:tabular-nums}
+.cms{margin:clamp(12px,2.4vh,24px) 0 0;display:grid;gap:7px;max-width:36ch}
+.cm{margin:0;font-size:15px;line-height:1.35;color:var(--soft);opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.cm b{color:var(--ink);font-weight:700}
+.cm.lit{opacity:1;transform:none}
+.cap{margin:clamp(12px,2.6vh,28px) 0 0;font:700 clamp(1.4rem,2.6vw,2.3rem)/1.1 var(--sans);letter-spacing:-.03em;max-width:30ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,3vw,48px);align-items:center}
+.two.top0{align-items:start}
+figure{margin:0}figure img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px var(--rule)}
+figcaption{margin-top:8px;font-size:14px;color:var(--soft)}
+.strike{background-image:linear-gradient(var(--pink),var(--pink));background-repeat:no-repeat;background-position:0 55%;background-size:0% .09em;transition:background-size .6s cubic-bezier(.2,.8,.2,1),color .6s}
+.strike.lit{background-size:100% .09em;color:var(--fade)}
+.mark{padding:.02em .1em;margin-left:-.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;background-image:linear-gradient(var(--hi),var(--hi));background-repeat:no-repeat;background-position:0 50%;background-size:0% 100%;transition:background-size .6s cubic-bezier(.2,.8,.2,1)}
+.mark.lit{background-size:100% 100%}
+.ans{padding:clamp(60px,14vh,150px) clamp(16px,4vw,60px) 0}
+.ans h2{margin:0;max-width:19ch;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em}
+.ans h2 u{text-decoration:none;box-shadow:inset 0 -.14em 0 var(--hi)}
+.ans p{margin:clamp(22px,4vh,40px) 0 0;max-width:30ch;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.3;font-weight:500;color:var(--soft)}
+.hi{padding:clamp(36px,7vh,80px) clamp(16px,4vw,60px) clamp(40px,8vh,90px)}
+.hi a{font:700 clamp(1.5rem,3.3vw,2.9rem)/1.05 var(--sans);letter-spacing:-.03em;text-decoration:none;border-bottom:4px solid var(--pink)}
+.foot{padding:0 clamp(16px,4vw,60px) 34px;color:var(--soft);font-size:14px}
+@media(max-width:760px){.top nav{display:none}.two{grid-template-columns:1fr;gap:14px}.num{font-size:3.4rem}.layer.two img{max-height:30vh;object-fit:cover;object-position:top right}.said{font-size:1rem}.cms{position:relative}.cm.old{display:none}.cm:not(.lit){position:absolute;left:0;right:0;top:0}}
+@media(prefers-reduced-motion:reduce){.strike,.mark,.cm{transition:none}}
+
+</style></head><body>
+<header class="top"><a class="wm" href="#">joyus</a><nav><a href="#">work</a><a href="#">about</a><a href="#">say hi</a></nav></header>
+<div id="run"><div id="stage">
+<h1 id="q" class="layer" data-a="-1" data-b="0.1">How do you grow an audience without making the work smaller?</h1>
+<div id="before" class="layer two" data-a=".12" data-b=".36"><figure><img src="img/post-before.jpg" alt="Her post of 31 December 2024: a year in review, a few lines and hashtags" width="1227" height="1197"><figcaption>31 December 2024</figcaption></figure>
+<div><p class="lab">Before.</p><p class="num" data-count="66" data-from=".14" data-to=".27">66</p><p class="sub">likes</p><p class="said">“Some highlights of performances this year in NYC.”</p>
+<div class="cms"><p class="cm" data-at=".17"><b>holtelton</b> Bless Up 🐢</p><p class="cm" data-at=".2"><b>jazzrootsdancecompany</b> Happy New Year!❤️</p><p class="cm" data-at=".23"><b>asap_shad90</b> Happy new year 2 u 🙏🏾💚😊</p><p class="cm" data-at=".26"><b>theculturetree</b> Happy new year Rachna. Can’t wait to see you soon💚</p></div></div></div>
+<div id="value" class="layer" data-a=".38" data-b=".58" style="text-align:center">
+<p class="lab">From her brand book.</p><p class="num">Fire.</p><p class="big" style="margin-top:clamp(14px,3vh,30px)"><span class="mark" data-at=".45">Never: soften for palatability.</span></p></div>
+<div id="after" class="layer two" data-a=".6" data-b=".84"><figure><img src="img/post-after.jpg" alt="Her post of 5 August 2025: Inside Riyaz Series, a long caption about her practice" width="1368" height="1230"><figcaption>5 August 2025</figcaption></figure>
+<div><p class="lab">After.</p><p class="num p" data-count="1377" data-from=".62" data-to=".77">1,377</p><p class="sub">likes</p><p class="said">I’ve always struggled with the term “content creation” when it comes to my craft.</p>
+<div class="cms"><p class="cm" data-at=".63"><b>aakashxoxo</b> transcending 🙏🏽</p><p class="cm" data-at=".655"><b>colinmovement</b> Aaannnnd, I’d be falling straight over after spinning that many times, and I would’ve spun through the wall too. Wildly impressive Rachna! 👏👏👏</p><p class="cm" data-at=".68"><b>ofcourseitsmaya</b> Amazing Rachna Didi!</p><p class="cm" data-at=".705"><b>kinnarseen</b> Wah 👏</p><p class="cm" data-at=".73"><b>salar_system</b> My sister @rachnanivas WE MUST share this on STAGE again!! Absolutely loved this session incredible artwork by the entire team. 🙌😊🙏</p><p class="cm" data-at=".755"><b>aprajitalal</b> You are so amazing and graceful. It’s a crime to blink one’s eyes when watching you perform ❤️</p></div></div></div>
+<div id="end" class="layer" data-a=".86" style="text-align:center">
+<p class="num">66 <span style="color:var(--fade)">→</span> <span style="color:var(--pinkT)">1,377</span></p><p class="cap" style="margin-left:auto;margin-right:auto">The longer one. The unclear one. Twenty times the likes.</p></div>
+</div></div>
+<section class="ans"><h2>We did not make the work smaller to fit the feed. <u>We wrote down what did not fit.</u></h2><p>When you’re exceptional, you won’t win when you try to copy everyone else.</p></section>
+<div class="hi"><a href="mailto:hello@joyus.studio">Say hi</a></div>
+<div class="foot">Rachna Nivas, strategy consulting, 2025</div>
+<script type="module">
+const stage = document.getElementById('stage'), run = document.getElementById('run');
+const fixed = new URLSearchParams(location.search).get('p');
+if (fixed !== null) run.style.height = '100dvh';
+const clamp = (a, x, b) => Math.min(b, Math.max(a, x)), ease = t => t * t * (3 - 2 * t);
+const ramp = (p, a, b) => ease(clamp(0, (p - a) / (b - a), 1));
+// every [data-a] comes in at that share of the scroll and, with data-b, leaves at that one; every [data-at] is marked from there on
+const timed = [...stage.querySelectorAll('[data-a]')], lit = [...stage.querySelectorAll('[data-at]')], counts = [...stage.querySelectorAll('[data-count]')], boxes = [...stage.querySelectorAll('.cms')];
+function draw() {
+  const p = fixed !== null ? +fixed : clamp(0, scrollY / Math.max(1, run.offsetHeight - stage.clientHeight), 1);
+  for (const e of timed) { const a = +e.dataset.a, b = e.dataset.b; e.style.opacity = Math.min(a < 0 ? 1 : ramp(p, a, a + .03), b ? 1 - ramp(p, +b - .03, +b) : 1); }
+  let n = 0; for (const e of lit) { const on = p >= +e.dataset.at; e.classList.toggle('lit', on); if (on) n++; }
+  // on a phone only the newest three comments of a post stay (.old is hidden there)
+  for (const box of boxes) { const out = [...box.children].filter(e => e.classList.contains('lit')); out.forEach((e, i) => e.classList.toggle('old', i < out.length - 3)); }
+  // every [data-count] climbs from nothing to its number between data-from and data-to
+  for (const e of counts) e.textContent = Math.round(ramp(p, +e.dataset.from, +e.dataset.to) * +e.dataset.count).toLocaleString('en-US');
+  window.__state = { p, n };
+}
+// what the check reads: of what is showing, is anything off the screen; does the page scroll sideways
+window.__measure = () => {
+  const W = document.documentElement.clientWidth, H = innerHeight;
+  const shown = (e) => { let o = 1; for (let x = e; x && x !== stage; x = x.parentElement) if (x.style.opacity !== '') o *= +x.style.opacity; return o > .5; };
+  const parts = [...stage.querySelectorAll('h1, p, img, figcaption')].filter(e => shown(e) && e.getClientRects().length);
+  const isQ = parts.length === 1 && parts[0].id === 'q';
+  const out = parts.map(e => e.getBoundingClientRect()).filter(r => r.left < -1 || r.right > W + 1 || r.top < (isQ ? 0 : 46) || r.bottom > H + 1).length;
+  return { p: +window.__state.p.toFixed(3), showing: [...new Set(parts.map(e => (e.closest('.layer') || e).id))], marked: window.__state.n, counts: counts.map(e => e.textContent), out, sideways: document.documentElement.scrollWidth > W + 1,
+    smallest: Math.min(...parts.filter(e => !e.matches('img')).map(e => parseFloat(getComputedStyle(e).fontSize))) };
+};
+const settle = () => { draw(); document.body.dataset.m = JSON.stringify(window.__measure()); window.__ready = 1; };
+addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
+addEventListener('resize', draw);
+settle();
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 3000))]).then(settle);
+addEventListener('load', settle);
+</script>
+</body></html>
