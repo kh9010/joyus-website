@@ -6,11 +6,13 @@
 //                 quoted: why it is not ours (a client's own words, a comment, the board as it was); no editing
 //                 options: [current, ...others], 92-style: tap one, or write your own
 //   index.html   the desk itself, readable with no server and no JS (every row, the current words)
+//   page.html    the page view: page.html?p=NN shows that study page as it is, its lines tappable (page.js)
 // The words are worked out the way each page's script builds them (138's tiles from its data block, 139's callouts
 // from callouts.json, 136's headlines and notes from lines.json, 133's count from its highlighted phrases).
 // shoot.mjs then opens each page in headless Chrome and confirms every row is in the rendered page (report.json);
 // check.cjs re-runs extract() against the sources with no Chrome, so the desk cannot go stale silently.
-// Kahran's notes save to notes.json through POST /api/study-141/note (note.cjs). The desk never changes a study.
+// Kahran's notes save to studies/words-desk/notes.json through POST /api/study-141/note (note.cjs). The desk never
+// changes a study.
 //   node studies/iterations/141/build.cjs
 const fs = require('node:fs');
 const path = require('node:path');
@@ -198,7 +200,7 @@ function rowHtml(r) {
 function page(lines) {
   const sections = STUDIES.map((s) => {
     const rows = lines.filter((l) => l.study === s.study);
-    return '<section class="study" id="s-' + s.study + '"><h2>' + esc(s.name) + '</h2><p class="meta">Study ' + s.study + ' · ' + rows.length + ' lines · <a href="../' + s.study + '/' + s.page + '" target="_blank">Open the page</a></p>\n<ol class="rows">\n' +
+    return '<section class="study" id="s-' + s.study + '"><h2>' + esc(s.name) + '</h2><p class="meta">Study ' + s.study + ' · ' + rows.length + ' lines · <a href="page.html?p=' + s.study + '">Edit on the page</a> · <a href="../' + s.study + '/' + s.page + '" target="_blank">Open the page</a></p>\n<ol class="rows">\n' +
       rows.map(rowHtml).join('\n') + '\n</ol></section>';
   }).join('\n');
   const editable = lines.filter((l) => !l.quoted).length;
@@ -226,17 +228,51 @@ ${sections}
 <p class="end">${lines.length} lines, ${editable} of them ours to change. Notes save to <code>notes.json</code> in this study.</p>
 </main>
 <script type="application/json" id="lines">${JSON.stringify(lines).replace(/</g, '\\u003c')}</script>
+<script src="store.js"></script>
 <script src="desk.js"></script>
 </body>
 </html>
 `;
 }
 
-module.exports = { extract, page, STUDIES };
+// the page view: one study page as it really is, in a frame, with its lines tappable (page.js)
+function pageView(lines) {
+  const studies = Object.fromEntries(STUDIES.map((s) => [s.study, { name: s.name, page: s.page }]));
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>141 / The words desk, on the page · Joyus homepage</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body class="pv">
+<header class="pbar">
+<div class="prow"><a class="back" id="back" href="index.html">List</a><button type="button" class="seg" id="which" aria-pressed="true">Showing your words</button><button type="button" class="copy" id="copy">Copy</button></div>
+<p class="pline"><b id="pname"></b> <span id="status" role="status">Opening the page.</span> <span id="found"></span></p>
+</header>
+<div class="copied" id="copied" hidden><p>Copy this and paste it to Claude.</p><textarea id="copytext" rows="6" readonly></textarea><button type="button" id="copyclose">Done</button></div>
+<iframe id="frame" title="The study page"></iframe>
+<section class="sheet" id="sheet" hidden aria-label="Edit this line"><div class="shead"><b id="slabel"></b><button type="button" id="sdone">Done</button></div><p class="snow" id="snow"></p><div id="sbody"></div></section>
+<script type="application/json" id="lines">${JSON.stringify(lines).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="studies">${JSON.stringify(studies)}</script>
+<script src="store.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
+`;
+}
+
+module.exports = { extract, page, pageView, STUDIES };
 if (require.main === module) {
   const lines = extract();
   fs.writeFileSync(path.join(HERE, 'lines.json'), JSON.stringify(lines, null, 1) + '\n');
   fs.writeFileSync(path.join(HERE, 'index.html'), page(lines));
+  fs.writeFileSync(path.join(HERE, 'page.html'), pageView(lines));
   const by = {}; for (const l of lines) by[l.study] = (by[l.study] || 0) + 1;
   console.log(lines.length + ' rows:', Object.entries(by).map(([k, v]) => k + '=' + v).join(' '), '· quoted', lines.filter((l) => l.quoted).length, '· placeholder', lines.filter((l) => l.placeholder).length);
 }

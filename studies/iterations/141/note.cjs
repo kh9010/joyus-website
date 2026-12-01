@@ -1,16 +1,19 @@
-// Study 141: POST /api/study-141/note, mounted by one line in studies/server.cjs (next to Study 92's).
+// Study 141: POST /api/study-141/note (save) and GET /api/study-141/notes (read), mounted by one line in
+// studies/server.cjs (next to Study 92's).
 // Body {row, save}: row is a lines.json id; save is null (clears the row) or an object with one or more of
 //   text  new words, a string of 1 to 2000 characters
 //   note  how the line should change, a string of 1 to 2000 characters
 //   pick  the index of one of the row's options (only rows that have options)
 // The server stamps `at`. A quoted row (a client's own words, a comment) is refused: those are not ours to change.
 // Anything else is a 400, a non-POST a 405, a cross-site Origin a 403, a body over 32 KB a 413.
-// notes.json is written atomically (a temp file, then a rename), in lines.json's order.
+// studies/words-desk/notes.json is written atomically (a temp file, then a rename), in lines.json's order.
 // NOTES=<path> points the writes at another file (check.cjs and shoot.mjs use a throwaway, never the real notes).
 const fs = require('node:fs');
 const path = require('node:path');
 const LINES = path.join(__dirname, 'lines.json');
-const notesFile = () => process.env.NOTES || path.join(__dirname, 'notes.json');
+// The notes live outside iterations/ (studies/words-desk/notes.json) so that saving them never counts as editing
+// an old study: verify.cjs's snapshot rule covers iterations/NN only.
+const notesFile = () => process.env.NOTES || path.join(__dirname, '..', '..', 'words-desk', 'notes.json');
 const MAX = 2000;
 
 function valid(lines, row, save) {
@@ -27,6 +30,14 @@ function valid(lines, row, save) {
 }
 
 module.exports = function note(req, res) {
+  // GET /api/study-141/notes: what is saved, read from the same file the POST writes (NOTES= included)
+  if (new URL(req.url, 'http://x').pathname === '/api/study-141/notes') {
+    if (req.method !== 'GET') { res.writeHead(405, { Allow: 'GET' }).end(); return; }
+    let notes = {};
+    try { notes = JSON.parse(fs.readFileSync(notesFile(), 'utf8')) || {}; } catch {}
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }).end(JSON.stringify(notes));
+    return;
+  }
   if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }).end(); return; }
   const origin = req.headers.origin;
   if (origin && origin !== 'http://' + req.headers.host) { res.writeHead(403).end(); return; }
@@ -59,3 +70,4 @@ module.exports = function note(req, res) {
   });
 };
 module.exports.valid = valid;
+module.exports.file = notesFile;

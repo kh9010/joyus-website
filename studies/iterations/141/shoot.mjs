@@ -15,6 +15,7 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chrome, sleep } from './cdp.mjs';
+import * as pv from './pageview.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const studies = path.resolve(here, '..', '..');
 const BASE = process.env.BASE || 'http://127.0.0.1:8794';
@@ -40,7 +41,7 @@ const click = (c, sel) => c.evaluate(`(() => { const e = document.querySelector(
 const type = (c, sel, v) => c.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('input')); return 1 })()`);
 const text = (c, sel) => c.evaluate(`(document.querySelector(${JSON.stringify(sel)}) || {}).textContent || ''`);
 
-const report = { at: new Date().toISOString(), hashes: Object.fromEntries(['lines.json', 'index.html', 'desk.js', 'desk.css', 'note.cjs'].map((f) => [f, hash(f)])), rendered: {}, desk: {}, e2e: {} };
+const report = { at: new Date().toISOString(), hashes: Object.fromEntries(['lines.json', 'index.html', 'page.html', 'store.js', 'desk.js', 'page.js', 'desk.css', 'note.cjs'].map((f) => [f, hash(f)])), rendered: {}, desk: {}, e2e: {}, pages: {}, pv: {} };
 const c = await chrome();
 let srv = null;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'study141-'));
@@ -90,7 +91,83 @@ try {
   report.desk.errors = c.errors.slice();
   console.log('desk', JSON.stringify(report.desk));
 
-  // 3. the save path, on a second server with a throwaway notes file
+  // 3. the page view on BASE: each study page as it is, every row found where it shows and tapped there (phone),
+  //    and found at wide; the stage still scrolls; links do not navigate. Nothing is saved here.
+  const frameEval = (expr) => c.evaluate(`(() => { const w = document.getElementById('frame').contentWindow, d = w.document; return (${expr}); })()`);
+  for (const s of [...new Set(LINES.map((l) => l.study))]) {
+    const rows = LINES.filter((l) => l.study === s), P = { phone: {}, wide: {}, tap: {}, covered: {}, quotedRefused: {} };
+    for (const [tag, w, h] of [['phone', 390, 844], ['wide', 1440, 900]]) {
+      c.errors.length = 0;
+      await pv.open(c, BASE, s, w, h);
+      const reach = await pv.scan(c), st = await pv.state(c);
+      P[tag] = { reach, modes: st.modes, errors: c.errors.slice() };
+      if (tag !== 'phone') continue;
+      // every row reached is tapped where it shows, with a real touch: the sheet must open on that row
+      for (const r of rows.filter((x) => reach[x.id])) {
+        const [i, x, y] = reach[r.id];
+        await pv.scrollFrame(c, i / pv.STEPS); await sleep(260);
+        await pv.tap(c, x, y, true);
+        const o = await pv.state(c);
+        P.tap[r.id] = o.open;
+        if (o.open === r.id) P.covered[r.id] = await c.evaluate('window.__page141.covered()');
+        if (r.quoted) P.quotedRefused[r.id] = await c.evaluate(`!document.querySelector('#sbody textarea') && document.getElementById('sbody').textContent.startsWith('Quoted, not ours')`);
+        await click(c, '#sdone');
+      }
+    }
+    P.listOnly = rows.filter((r) => !P.phone.reach[r.id]).map((r) => r.id);
+    report.pages[s] = P;
+    console.log('page', s, 'reached', Object.keys(P.phone.reach).length, '/', rows.length, 'wide', Object.keys(P.wide.reach).length, 'tapped right', rows.filter((r) => P.tap[r.id] === r.id).length, 'sheet covers', Object.values(P.covered).filter(Boolean).length, 'list only', P.listOnly.join(' '));
+  }
+  // what the page view reads for "N lines are only in the list" is this report: write it now, then take the pictures
+  fs.writeFileSync(path.join(here, 'report.json'), JSON.stringify(report, null, 1) + '\n');
+  for (const s of ['138', '140']) for (const [tag, w, h] of [['phone', 390, 844], ['wide', 1440, 900]]) {
+    await pv.open(c, BASE, s, w, h);
+    await pv.scrollFrame(c, s === '138' ? .3 : .42); await sleep(400);
+    await c.shot(path.join(here, 'shots', `page-${tag}-${s}.png`));
+  }
+  // the stage still scrolls under a finger, with the page view on and with the sheet open; links stay put
+  {
+    const V = report.pv;
+    await pv.open(c, BASE, '140', 390, 844);
+    const [fx, fy] = await pv.frameTop(c);
+    const before = await frameEval(`[w.scrollY, +getComputedStyle(d.getElementById('q')).opacity]`);
+    await c.send('Input.synthesizeScrollGesture', { x: 195, y: fy + 400, yDistance: -800, gestureSourceType: 'touch', speed: 1200 }); await sleep(600);
+    const after = await frameEval(`[w.scrollY, +getComputedStyle(d.getElementById('q')).opacity]`);
+    V.scroll = { before, after };
+    const reach = report.pages['140'].phone.reach, [i, x, y] = reach['140-note-1'];
+    await pv.scrollFrame(c, i / pv.STEPS); await sleep(300); await pv.tap(c, x, y, true);
+    V.sheetTop = (await pv.state(c)).sheetTop;
+    const sy = await frameEval('w.scrollY');
+    await c.send('Input.synthesizeScrollGesture', { x: 195, y: fy + 120, yDistance: -400, gestureSourceType: 'touch', speed: 1200 }); await sleep(600);
+    V.scrollWithSheet = { before: sy, after: await frameEval('w.scrollY'), open: (await pv.state(c)).open };
+    await click(c, '#sdone');
+    // links: the wordmark at the top (the nav words are hidden on a phone), and Say hi at the end
+    await pv.scrollFrame(c, 0); await sleep(300);
+    const href0 = (await pv.state(c)).href;
+    const nav = await frameEval(`(() => { const r = d.querySelector('.top .wm').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    await pv.tap(c, nav[0], nav[1], true);
+    await pv.scrollFrame(c, 1); await sleep(400);
+    const hi = await frameEval(`(() => { const r = d.querySelector('.on a, .hi a').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    await pv.tap(c, hi[0], hi[1], true);
+    const s1 = await pv.state(c);
+    V.links = { prevented: s1.prevented, same: s1.href === href0, href: s1.href };
+    // the page view's own bar and sheet on a phone
+    await pv.scrollFrame(c, reach['140-close-headline'][0] / pv.STEPS); await sleep(300);
+    await pv.tap(c, reach['140-close-headline'][1], reach['140-close-headline'][2], true);
+    await c.shot(path.join(here, 'shots', 'page-phone-140-tap.png'));
+    V.phoneSheet = { width: 390, ...(await c.evaluate(MEASURE)), open: (await pv.state(c)).open, options: await c.evaluate(`document.querySelectorAll('#sbody .opt').length`), fields: await c.evaluate(`document.querySelectorAll('#sbody textarea').length`), done: await c.evaluate(`(() => { const r = document.getElementById('sdone').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`) };
+    await click(c, '#sdone');
+    await pv.open(c, BASE, '138', 1440, 900);
+    const r138 = report.pages['138'].wide.reach;
+    const t = r138['138-joiner-tile-1'];
+    await pv.scrollFrame(c, t[0] / pv.STEPS); await sleep(300); await pv.tap(c, t[1], t[2], false);
+    await c.shot(path.join(here, 'shots', 'page-wide-138-tap.png'));
+    V.wideTap = (await pv.state(c)).open;
+    await click(c, '#sdone');
+    console.log('pv', JSON.stringify(V));
+  }
+
+  // 4. the save path, on a second server with a throwaway notes file
   fs.writeFileSync(NOTES, '{}\n');
   await startServer();
   const D2 = `http://127.0.0.1:${port}/studies/iterations/141/index.html`;
@@ -126,6 +203,40 @@ try {
   await c.visit(D2, 390, 844); await c.waitFor('window.__deskReady', 15000); await sleep(800);
   E.resent = notesNow()['98-line-1']?.note === 'Say it plainer' && await c.evaluate(`localStorage.getItem('study-141-pending') === '{}'`);
   E.errors = c.errors.slice();
+  // the page view saves the same way, and the two views see each other's notes
+  {
+    const V = report.pv, B2 = `http://127.0.0.1:${port}`;
+    const seen = (id) => c.evaluate(`window.__page141.shown(${JSON.stringify(id)})`);
+    c.errors.length = 0;
+    await pv.open(c, B2, '140', 390, 844);
+    const [i, x, y] = report.pages['140'].phone.reach['140-note-1'];
+    await pv.scrollFrame(c, i / pv.STEPS); await sleep(300); await pv.tap(c, x, y, true);
+    await type(c, '#sbody textarea[name=text]', 'There was no way in. Only an empty box.');
+    await type(c, '#sbody textarea[name=note]', 'Shorter');
+    await click(c, '#sbody .save'); await sleep(600);
+    const n = notesNow()['140-note-1'] || {};
+    V.pageSaved = n.text === 'There was no way in. Only an empty box.' && n.note === 'Shorter';
+    V.previewMine = await seen('140-note-1');
+    V.markedOnPage = await c.evaluate(`!!document.getElementById('frame').contentDocument.querySelector('[data-w141-saved]')`);
+    await c.shot(path.join(here, 'shots', 'page-phone-140-preview.png'));
+    await click(c, '#which'); await sleep(300);
+    V.previewTheirs = await seen('140-note-1');
+    await c.shot(path.join(here, 'shots', 'page-phone-140-original.png'));
+    await click(c, '#which'); await sleep(200);
+    V.pageStatus = await text(c, '#status');
+    // the list shows what the page view saved
+    await c.visit(`${B2}/studies/iterations/141/index.html`, 390, 844); await c.waitFor('window.__deskReady', 15000); await sleep(300);
+    V.listSeesPage = await c.evaluate(`document.getElementById('r-140-note-1').classList.contains('has') && document.querySelector('#r-140-note-1 .saved').textContent.includes('There was no way in.')`);
+    // and the page view shows what the list saved
+    await click(c, '#r-138-joiner-tile-1 .line'); await type(c, '#r-138-joiner-tile-1 textarea[name=text]', 'the café, all day'); await click(c, '#r-138-joiner-tile-1 .save'); await sleep(500);
+    for (const [tag, w, h] of [['phone', 390, 844], ['wide', 1440, 900]]) {
+      await pv.open(c, B2, '138', w, h);
+      await pv.scrollFrame(c, .3); await sleep(500);
+      V['pageSeesList_' + tag] = { shown: await seen('138-joiner-tile-1'), marked: await c.evaluate(`[...document.getElementById('frame').contentDocument.querySelectorAll('[data-w141-saved]')].map((e) => e.textContent)`) };
+      await c.shot(path.join(here, 'shots', `page-${tag}-138-saved.png`));
+    }
+    V.e2eErrors = c.errors.slice();
+  }
   srv.kill(); srv = null;
   // opened as a file: no server at all
   await c.visit(pathToFileURL(path.join(here, 'index.html')).href, 390, 844); await c.waitFor('window.__deskReady', 15000);
