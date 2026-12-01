@@ -17,7 +17,7 @@ const Q = JSON.parse(fs.readFileSync(path.join(here, '..', '102', 'questions.jso
 say(html.includes('<h1 id="q">' + Q.q + '</h1>'), 'the question is no. 14 from Study 102, word for word');
 say(html.includes('<p class="cap" id="c-end"><b>' + Q.close + '</b></p>'), 'the end caption is the question\'s closing line: ' + Q.close);
 const NOTES = ['There was no onboarding. Only an empty box to start in.', 'The UX needed clarity from depth, not clarity from simplicity.',
-  'The team wrote for the expert, forgetting the expert was once the beginner.', 'Not success on their first try, or even their first visit.'];
+  'The team wrote for the expert, forgetting the expert was once the beginner.', 'Success on their first try, not their first visit.'];
 const TAGS = ['An easy way in: tools from the community.', 'Context and grounding.', 'A prompt to encourage natural language.', 'Imitate before creating: Remix.'];
 say(html.includes('<h2>Read the brief as a map of <u>where it hurts.</u></h2>'), 'the close\'s headline: Read the brief as a map of where it hurts. (the last phrase underlined)');
 say(html.includes('</h2><p>What a team asks for is where they feel the problem is, not always where it originates.</p></section>'), 'the close\'s paragraph, and only that sentence');
