@@ -6,11 +6,12 @@
 // HOST=<address> serves on another address as well as being started a second time
 // (e.g. HOST=$(tailscale ip -4) to open a study on a phone over Tailscale); the
 // default stays 127.0.0.1, this machine only.
+// PORT=<n> serves on another port (a second checkout or worktree beside the one on 8794).
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const port = 8794;
+const port = +process.env.PORT || 8794;
 const host = process.env.HOST || '127.0.0.1';
 const types = {
   '.html': 'text/html; charset=utf-8',
