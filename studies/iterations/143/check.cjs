@@ -28,7 +28,7 @@ const WHYS = ['The first try. The frame of reference is the technology.',
   'The engineer’s frame. Accurate, and only an engineer understands it.',
   'The frame that fit. Everyone already knows how to hand work to someone else.'];
 const NS = [1, 9, 20, 60];
-const CAPTION = 'The headline that shipped.', CLOSE_H = 'A new thing needs <u>a familiar frame.</u>';
+const CAPTION = 'The headline that shipped.', CLOSE_H = 'A new thing needs a <u>familiar frame.</u>';
 const CLOSE_P = 'Sixty versions, and what changed each time was the frame of reference, not the wording. Outsourcing was the one people already knew.';
 const HER = '“these arent AI tools though. They are tools made with AI.”';
 
