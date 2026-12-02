@@ -1,10 +1,11 @@
-// Study 143: Agemo storytelling, five changes (Kahran, 2 Dec: "3-7 changes but each should really earn the change",
-// clear over poetic): Study 136 with six of its eleven headlines and new words; the page, layout and motion are 136's.
+// Study 143: Agemo storytelling, three changes (Kahran, 2 Dec: first "3-7 changes but each should really earn the change";
+// then fewer still, the story being many versions to find the right frame of reference): Study 136 with four of its
+// eleven headlines and new words; the page, layout and motion are 136's. Every change rolls the count (many versions).
 // Between two headlines: the words in both glide, the words that go are struck and drop away, the words that come rise
 // in, "AI" keeps its yellow mark, and a short note says why it changed. One page, a.html.
 // Reads lines.json, Study 136's lines.json and a.html, this a.html and report.json (written by shoot.mjs in a real
 // browser, wide and phone, at every beat the page lists, plus a sweep of every point of the scroll).
-//  - lines.json: the six headlines, each byte for byte a line of 136's lines.json, in 136's order (quoted evidence),
+//  - lines.json: the four headlines, each byte for byte a line of 136's lines.json, in 136's order (quoted evidence),
 //    each with its why word for word; the n kept from 136
 //  - a.html: noindex, the question asked once, the data read from lines.json, no count written into its script,
 //    "AI" one element, 136's ending with only the caption, the close headline and the paragraph changed, no em dashes
@@ -14,23 +15,21 @@
 //  - settled: the words read exactly as that line, the count is its place in the list, the note is its why
 //  - struck: the words struck are the ones that go, by this file's own reading of the two lines
 //  - middle: only the kept words show, each between where it was and where it goes
-//  - AI at the end of the line for the last two headlines; the ending as 136's (front page lit, the close)
+//  - AI at the end of the last headline (143 has no other line ending in AI); the ending as 136's (front page lit, the close)
 const fs = require('node:fs');
 const path = require('node:path');
 const here = __dirname;
 let bad = 0;
 const say = (ok, msg) => { if (!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL ') + msg); };
-const QUESTION = 'How do you write the headline for a new kind of product?';
-const SOURCED = ['AI-tools. For every Job.', 'There’s a tool for that.', 'Generated tools.', 'Generated Functions.', 'Tools built by AI', 'Outsource to AI.'];
-const WHYS = ['The first headline on the board.',
-  'Lead with what the reader gets. AI is how it is made, not why they come.',
-  'A familiar phrase says nothing new. Name what is different: the tool is generated.',
-  'More accurate, because the product writes functions. But only an engineer knows what that means.',
-  '“these arent AI tools though. They are tools made with AI.” Back to plain words. AI is the maker, not the product.',
-  'Stop describing the product. Tell the reader what to do with it.'];
-const NS = [1, 9, 18, 20, 51, 60];
-const CAPTION = 'The headline that shipped.', CLOSE_H = 'Simple words take <u>many drafts.</u>';
-const CLOSE_P = 'Finding simple words for complex ideas requires iteration, but is worth the investment when introducing a new paradigm.';
+const QUESTION = 'How do you describe something nobody has seen before?';
+const SOURCED = ['AI-tools. For every Job.', 'There’s a tool for that.', 'Generated Functions.', 'Outsource to AI.'];
+const WHYS = ['The first try. The frame of reference is the technology.',
+  'A borrowed frame: the app store. Familiar, but it says nothing new.',
+  'The engineer’s frame. Accurate, and only an engineer understands it.',
+  'The frame that fit. Everyone already knows how to hand work to someone else.'];
+const NS = [1, 9, 20, 60];
+const CAPTION = 'The headline that shipped.', CLOSE_H = 'A new thing needs <u>a familiar frame.</u>';
+const CLOSE_P = 'Sixty versions, and what changed each time was the frame of reference, not the wording. Outsourcing was the one people already knew.';
 const HER = '“these arent AI tools though. They are tools made with AI.”';
 
 // lines.json
@@ -39,7 +38,7 @@ say(Array.isArray(DATA) && DATA.every(d => d && typeof d.line === 'string' && d.
 const LINES = DATA.map(d => d.line), WHY = DATA.map(d => d.why), NUM = DATA.map(d => d.n), N = LINES.length;
 say(new Set(LINES).size === N, 'lines.json: ' + N + ' headlines, all different');
 let j = 0; for (const l of LINES) if (l === SOURCED[j]) j++;
-say(N === SOURCED.length && j === SOURCED.length, 'lines.json: the six headlines, word for word, in order (' + N + ')');
+say(N === SOURCED.length && j === SOURCED.length, 'lines.json: the four headlines, word for word, in order (' + N + ')');
 // quoted evidence cannot drift: every headline byte-identical to a line in 136's lines.json, in 136's order, with 136's n
 const OLD_DATA = JSON.parse(fs.readFileSync(path.join(here, '..', '136', 'lines.json'), 'utf8')).lines, OLD_LINES = OLD_DATA.map(d => d.line);
 const at136 = LINES.map(l => OLD_LINES.findIndex(o => Buffer.compare(Buffer.from(o, 'utf8'), Buffer.from(l, 'utf8')) === 0));
@@ -47,9 +46,11 @@ say(at136.every(i => i >= 0) && at136.every((i, k) => !k || i > at136[k - 1]) &&
 say(JSON.stringify(WHY) === JSON.stringify(WHYS) && JSON.stringify(NUM) === JSON.stringify(NS) && file.total === 60 && file.atLeast === true, 'lines.json: each why word for word as written for 143; n ' + NS.join(', ') + ', total 60+');
 say(NUM.every(Number.isInteger) && NUM[0] === 1 && NUM.every((n, i) => !i || n > NUM[i - 1]) && NUM[N - 1] === file.total && typeof file.atLeast === 'boolean', 'lines.json: every line has its n among all the tries: from 1, rising strictly, the last equal to total (' + file.total + (file.atLeast ? '+' : '') + ')');
 say(/placeholder/i.test(file.note) && /\bn\b/.test(file.note) && /rise strictly/.test(file.note), 'lines.json: its note says the n values and total are placeholders, and that a new line needs its n, rising strictly');
-say(WHY[0] === 'The first headline on the board.', 'lines.json: the first line\'s why is its caption, "The first headline on the board."');
-say(WHY.some(w => w.includes(HER)), 'lines.json: her note quoted character for character (with "arent")');
-say(/between the first and the last/.test(file.note) && /shoot\.mjs/.test(file.note) && /check\.cjs/.test(file.note) && /Six of the headlines/.test(file.note) && /five changes/.test(file.note) && /Claude's drafts for Kahran/.test(file.note) && /character for character/.test(file.note) && /Kahran's own sentence/.test(file.note), 'lines.json: its note says six lines for five changes, the whys are Claude\'s drafts, her note is quoted exactly, the close paragraph is Kahran\'s, and how to add a line');
+say(WHY[0] === WHYS[0], 'lines.json: the first line\'s why is its caption, "' + WHYS[0] + '"');
+// many versions: every change skips tries, so the count rolls on each one, ending on 60+
+say(NUM.every((n, i) => !i || n - NUM[i - 1] > 1) && file.atLeast && NUM[N - 1] === 60, 'lines.json: every change skips tries (n ' + NUM.join(' to ') + '), so the count rolls on each, ending on 60+');
+say(!WHY.some(w => w.includes(HER)) && !WHY.some(w => /“/.test(w)), 'lines.json: no quoted note (Divya\'s note and "Tools built by AI" are dropped from 143)');
+say(/between the first and the last/.test(file.note) && /shoot\.mjs/.test(file.note) && /check\.cjs/.test(file.note) && /Four of the headlines/.test(file.note) && /three changes/.test(file.note) && /frame of reference/.test(file.note) && /Claude's drafts for Kahran/.test(file.note) && /close on the page/.test(file.note), 'lines.json: its note says four lines for three changes of frame, the whys and the close are Claude\'s drafts, and how to add a line');
 
 // a.html
 const A = fs.readFileSync(path.join(here, 'a.html'), 'utf8'), OLD = fs.readFileSync(path.join(here, '..', '136', 'a.html'), 'utf8');
@@ -64,7 +65,7 @@ say(!SOURCED.slice(1, -1).some(l => A.includes(l.replace('’', '&rsquo;')) || s
 say((A.match(/id="ai"/g) || []).length === 1, 'a: the word AI is one element');
 const ending = h => h.slice(h.indexOf('<section class="ans">'), h.indexOf('<script'));
 const newEnding = ending(OLD).replace('<h2>Many tries, <u>one line.</u></h2>', '<h2>' + CLOSE_H + '</h2>').replace('<p>The first words are rarely the right ones. We write the headline as a design problem, until the product fits inside it.</p>', '<p>' + CLOSE_P + '</p>');
-say(ending(A) === newEnding && newEnding !== ending(OLD) && A.includes('<p class="sub" id="s4">' + CAPTION + '</p>') && A.includes('src="img/front-page.png"'), 'a: the ending as 136\'s with only the words changed: "' + CAPTION + '", the front page, the close "Simple words take many drafts." with Kahran\'s paragraph whole, Say hi, the footer');
+say(ending(A) === newEnding && newEnding !== ending(OLD) && A.includes('<p class="sub" id="s4">' + CAPTION + '</p>') && A.includes('src="img/front-page.png"'), 'a: the ending as 136\'s with only the words changed: "' + CAPTION + '", the front page, the close "A new thing needs a familiar frame." and its paragraph, Say hi, the footer');
 // the page's design is 136's: only the question, the caption and the close words differ
 const words136 = h => h.replace(/<h1 id="q">[^<]*<\/h1>/, '').replace(/<p class="sub" id="s4">[^<]*<\/p>/, '').replace(/<section class="ans">[\s\S]*?<\/section>/, '').replace(/\/\* Study 1\d\d:[^\n]*\n/, '');
 say(words136(A) === words136(OLD), 'a: everything else is byte for byte 136\'s a.html (layout, timing, motion)');
@@ -147,14 +148,14 @@ for (const tag of ['wide', 'phone']) {
   say(!strikes.length, t + ': each change strikes exactly the words that go, with the old line still whole and the new why under it' + (strikes.length ? ': ' + strikes.slice(0, 2).join(' | ') : ''));
   say(!mids.length, t + ': mid-change, the kept words glide between where they were and where they go, past the struck words still standing (dimmed); by the settled beat those are gone' + (mids.length ? ': ' + mids.slice(0, 2).join(' | ') : ''));
   // AI
-  say(b['set-' + (N - 2)].ai.last && b['set-' + (N - 1)].ai.last, t + ': AI at the end of the line for the last two ("' + LINES[N - 2] + '", "' + LINES[N - 1] + '")');
+  say(b['set-' + (N - 1)].ai.last && !b['set-' + (N - 2)].ai.shown, t + ': AI at the end of the last line ("' + LINES[N - 1] + '"), coming back after "' + LINES[N - 2] + '", which has none');
   const aiPath = LINES.map((l, k) => b['set-' + k].ai.shown ? 1 : 0).join('');
   say(aiPath === LINES.map(l => hasAI(l) ? 1 : 0).join(''), t + ': AI shows exactly in the headlines that have it (' + aiPath + ')');
   // ending
   const L_ = LINES[N - 1];
   say(b.caption.caption === CAPTION && b.caption.line === L_ && !b.caption.notes.length && !b.caption.page, t + ': then "' + L_ + '" stays, with "' + CAPTION + '" under it');
   say(b.page.page && b.page.lit && b.page.line === L_ && b.page.ai.marked, t + ': the front page comes up with its headline marked, the line above it');
-  say(r.close && r.close.h2 === CLOSE_H && r.close.p === CLOSE_P && r.close.hi === 'Say hi' && r.close.foot === 'Agemo, storytelling, 2024', t + ': the close: Simple words take many drafts., Kahran\'s paragraph, Say hi, the footer');
+  say(r.close && r.close.h2 === CLOSE_H && r.close.p === CLOSE_P && r.close.hi === 'Say hi' && r.close.foot === 'Agemo, storytelling, 2024', t + ': the close: A new thing needs a familiar frame., its paragraph, Say hi, the footer');
 }
 const st = rep.pages && rep.pages.a && rep.pages.a.still;
 say(st && st.errors.length === 0 && st.m.line === LINES[N - 1] && st.m.page && st.m.lit && !st.m.question, 'reduced motion: the final state, as 136 shows it (the last line, the front page lit)');
