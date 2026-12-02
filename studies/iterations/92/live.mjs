@@ -21,9 +21,17 @@ try {
     await c.waitFor(`document.getElementById('status').textContent.includes('changed from 91 a')`);
     await c.waitFor(draftReady);
     const r = {};
+    // On a phone the draft is one tap away. A frame that is not shown has no boxes to measure (Chrome, since Nov 2026),
+    // so open it, read the smallest text, and close it again.
+    const draftFont = async () => {
+      if (w === 390) { await c.evaluate(`document.getElementById('see').click(), true`); await sleep(400); }
+      const v = await c.evaluate(minFont(`document.getElementById('draft').contentDocument`));
+      if (w === 390) { await c.evaluate(`document.getElementById('back').click(), true`); await sleep(200); }
+      return v;
+    };
     r.pageWidth = await c.evaluate(`document.documentElement.scrollWidth`);
     r.deskFont = await c.evaluate(minFont('document'));
-    r.draftFont = await c.evaluate(minFont(`document.getElementById('draft').contentDocument`));
+    r.draftFont = await draftFont();
     r.h1 = await c.evaluate(`document.getElementById('draft').contentDocument.querySelector('h1').textContent`);
     if (w === 390) {
       r.draftHiddenAtFirst = await c.evaluate(`getComputedStyle(document.querySelector('.preview')).display === 'none'`);
@@ -34,7 +42,7 @@ try {
     await sleep(800); await c.waitFor(draftReady);
     r.status = await c.evaluate(`document.getElementById('status').textContent`);
     r.h1After = await c.evaluate(`document.getElementById('draft').contentDocument.querySelector('h1').textContent`);
-    r.draftFontLast = await c.evaluate(minFont(`document.getElementById('draft').contentDocument`));
+    r.draftFontLast = await draftFont();
     r.draftWidthLast = await c.evaluate(`document.getElementById('draft').contentDocument.documentElement.scrollWidth`);
     if (w === 390) {
       await c.evaluate(`document.getElementById('see').click(), true`); await sleep(400);
