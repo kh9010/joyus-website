@@ -1,4 +1,4 @@
-// Study 161: 154 with two changes, both Kahran's (3 Dec, on 154 on his phone).
+// Study 165: 154 with two changes, both Kahran's (3 Dec, on 154 on his phone).
 //  1. screen 2's large line is his: "Plenty of people want to be called dancers. She shares why she's dancing."
 //  2. one highlight the whole time: on the shared sentence the mark runs from "my work" to "pleasure." on screen 1 and screen 2 alike.
 // Holds:
@@ -41,7 +41,7 @@ console.log('the page is 154 with two changes');
 for (const f of ['case.css', 'd.js', 'parse.cjs', 'cdp.mjs', 'timing.cjs', 'beats.json']) say(read(f) === read154(f), f + ' is 154\'s, byte for byte');
 // the changes, written out here (not taken from build.cjs), so a change to the build shows here
 const CH = [
-  ["/* 161: 154 with two changes on Kahran's word (3 Dec): screen 2's line is his, and one highlight on the shared sentence the whole time. */\n", ''],
+  ["/* 165: 154 with two changes on Kahran's word (3 Dec): screen 2's line is his, and one highlight on the shared sentence the whole time. */\n", ''],
   ['data-ph="c.say-2">' + NEW2 + '</p>', 'data-ph="c.say-2">' + OLD2 + '</p>'],
   ['<span class="mark" data-at=".640625">' + MARK + '</span></span></p></div>\n</div>\n<div id="s2"', '<span class="mark" data-at=".640625">my work</span> begins in joy, play, and rhythmic pleasure.</span></p></div>\n</div>\n<div id="s2"'],
   ['forms, <span class="mark" data-at=".640625">' + MARK + '</span></span></p></div>\n</div>\n</div></div>', 'forms, my work begins in <span class="mark" data-at=".875">joy, play, and rhythmic pleasure.</span></span></p></div>\n</div>\n</div></div>'],
@@ -50,7 +50,7 @@ let back = html, each = true;
 for (const [a, b] of CH) { if (back.split(a).length !== 2) each = false; back = back.replace(a, () => b); }
 say(each, 'each of the four changes (comment line, screen 2 line, screen 1 mark, screen 2 mark) is in case.html exactly once');
 let at = 0; while (at < src.length && src[at] === back[at]) at++;
-say(back === src, 'with those changes undone, case.html is 154\'s byte for byte: every other word, mark-up, style rule and timeline point' + (back === src ? '' : '; first difference at ' + at + ': 154 "' + src.slice(at, at + 60) + '" / 161 "' + back.slice(at, at + 60) + '"'));
+say(back === src, 'with those changes undone, case.html is 154\'s byte for byte: every other word, mark-up, style rule and timeline point' + (back === src ? '' : '; first difference at ' + at + ': 154 "' + src.slice(at, at + 60) + '" / 165 "' + back.slice(at, at + 60) + '"'));
 const ids = (h) => [...h.matchAll(/<(?:div|h1|section)\b([^>]*)>/g)].map(m => m[1]).filter(x => /class="[^"]*\b(?:layer|after)\b/.test(x)).map(x => x.match(/\bid="(\w+)"/)[1]).join();
 say(ids(html) === ids(src) && ids(html) === 'q,had,s1,s2,close,plain', 'sections in 154\'s order (' + ids(html) + ')');
 const T = timing(path.join(here, 'case.html')), T4 = timing(path.join(old, 'case.html'));
@@ -106,11 +106,11 @@ for (const view of ['wide', 'phone', 'short']) {
   say(first && !still.length, view + ': the shared sentence holds still, on both screens, through the handover');
 }
 
-console.log('a steady scroll, 161 and 154 alike (shoot.mjs)');
+console.log('a steady scroll, 165 and 154 alike (shoot.mjs)');
 const newest = Math.max(...['case.html', 'd.js', 'case.css', 'beats.json'].map(f => fs.statSync(path.join(here, f)).mtimeMs));
 say(fs.statSync(path.join(here, 'report.json')).mtimeMs >= newest, 'report.json is newer than the page (re-run shoot.mjs after a change)');
 for (const view of ['wide', 'phone', 'short']) {
-  const a = rep.walk['161/case'][view], b = rep.walk['154/case'][view];
+  const a = rep.walk['165/case'][view], b = rep.walk['154/case'][view];
   say(a.order.join() === b.order.join() && a.order.join() === 'q,had,s1,s2,close', view + ': the screens show in 154\'s order (' + a.order.join(' > ') + ')');
   say(JSON.stringify(a.blank) === JSON.stringify(b.blank), view + ': blank scroll between screens exactly where 154 has it (' + a.blank.map(([x, y]) => x + '-' + y).join(', ') + 'vh)');
   say(!a.sideways, view + ': never sideways, all the way to the close');
@@ -143,7 +143,7 @@ for (const k of ['q', 'count', 'after', 's1', 's2', 'close']) wantN[k + '.px'] =
 const off = Object.entries(wantN).filter(([k, v]) => shown[k] === undefined || +shown[k] !== +v).map(([k, v]) => k + ' page ' + shown[k] + ' code ' + v);
 const extra = Object.keys(shown).filter(k => !(k in wantN));
 say(!off.length && !extra.length, Object.keys(wantN).length + ' numbers on the front page, each the code\'s or the measurement\'s' + (off.length ? '; WRONG: ' + off.join(' | ') : '') + (extra.length ? '; unchecked: ' + extra.join(', ') : ''));
-say(JSON.stringify(rep.close['161/case'].phone) === JSON.stringify(cl), 'the close stays up as long in 161 as in 154 (' + cl.vh + 'vh on a phone)');
+say(JSON.stringify(rep.close['165/case'].phone) === JSON.stringify(cl), 'the close stays up as long in 165 as in 154 (' + cl.vh + 'vh on a phone)');
 const text = index.replace(/<[^>]+>/g, '');
 for (const [re, what] of [
   [/This is 154 with two changes, both Kahran's/, 'it is 154 with two changes, his'],

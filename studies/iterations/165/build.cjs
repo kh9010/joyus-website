@@ -1,4 +1,4 @@
-// Study 161: writes case.html from Study 154's case.html with two named changes, and the front page (index.html).
+// Study 165: writes case.html from Study 154's case.html with two named changes, and the front page (index.html).
 // node build.cjs, then node shoot.mjs (pictures and measurements), then node build.cjs again (the front page carries the measurements), then node check.cjs.
 // The two changes (Kahran, 3 Dec, on 154 on his phone):
 //   1. screen 2's large line is his: "Plenty of people want to be called dancers. She shares why she's dancing."
@@ -17,7 +17,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function once(s, a, b) { if (s.split(a).length !== 2) throw new Error('not found once: ' + a.slice(0, 80)); return s.replace(a, () => b); }
 
 const CHANGES = {
-  comment: ['/* 154: 153 d,', "/* 161: 154 with two changes on Kahran's word (3 Dec): screen 2's line is his, and one highlight on the shared sentence the whole time. */\n/* 154: 153 d,"],
+  comment: ['/* 154: 153 d,', "/* 165: 154 with two changes on Kahran's word (3 Dec): screen 2's line is his, and one highlight on the shared sentence the whole time. */\n/* 154: 153 d,"],
   'screen 2 line': ['data-ph="c.say-2">Plenty of people want to be called a dancer. She wants to be dancing. The new one starts there.</p>',
     'data-ph="c.say-2">Plenty of people want to be called dancers. She shares why she\'s dancing.</p>'],
   'screen 1 highlight': ['<span class="mark" data-at=".640625">my work</span> begins in joy, play, and rhythmic pleasure.</span>',
@@ -47,7 +47,7 @@ const fig = (file, cap) => `<figure><a class="zoom" href="shots/${file}.png"><im
 const wrow = (x) => `<tr${x.placeholder ? ' class="ph"' : ''}><td>${esc(x.id.split('.')[1])}</td><td><span data-w="${x.id}">${esc(x.now)}</span>${x.placeholder ? ' <b class="phm" data-placeholder="' + x.id + '">Placeholder</b>' : ''}<br><em>${esc(x.whose)}${x.underline ? '. Underlined: "' + esc(x.underline) + '"' : ''}</em></td></tr>`;
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>161 / Rachna: his line on screen 2, one highlight</title>
+<title>165 / Rachna: his line on screen 2, one highlight</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap">
@@ -80,7 +80,7 @@ table.w em { font-style: normal; color: var(--ink-2); font-size: 12px }
 <p>Under the close he said "we helped her write the way she speaks, and that seems fine". The page says "We helped her write the voice she speaks in." It is unchanged, since he may have been paraphrasing.</p>
 <p>For Divya: the count sits too far from the card.</p>
 <p>No placeholders of Claude's are left on the page: every line in the table at the foot is Kahran's or kept on his say.</p>
-<h2>How long each part stays up (154 and 161 alike)</h2>
+<h2>How long each part stays up (154 and 165 alike)</h2>
 <table class="t"><tr><th></th><th>Scroll</th><th>On a 390x844 phone</th><th></th></tr>
 ${row('The question', 'q', L('q').hold, 'fully up from the top, then a ' + n('fade', T.fadeVh, 'vh') + ' fade')}
 ${row('The old biography, while it counts', 'count', T.countVh, 'first phrase lit to the last, ' + n('phrases', T.phrases) + ' phrases ' + n('step', T.stepVh, 'vh') + ' apart; the card is fully up ' + n('card', L('had').hold, 'vh') + ' in all')}

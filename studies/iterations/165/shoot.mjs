@@ -1,10 +1,10 @@
-// Study 161: pictures and measurements, one headless Chrome over the DevTools protocol (cdp.mjs: --use-mock-keychain --password-store=basic).
+// Study 165: pictures and measurements, one headless Chrome over the DevTools protocol (cdp.mjs: --use-mock-keychain --password-store=basic).
 // Needs the live studies server on 8794. node shoot.mjs; writes shots/ and report.json. 154's shoot.mjs with these changes:
-//  - the steady scroll compares 161 with 154 (154's compared itself with 153 d); no removed-words pass (nothing was removed)
+//  - the steady scroll compares 165 with 154 (154's compared itself with 153 d); no removed-words pass (nothing was removed)
 //  - the highlight: at the s1 and s2 beats (?p=), the visible mark on the shared sentence, its text and its rectangles (one per line it wraps over);
 //    and a real scroll through the handover (p .70 to .90, every .0025, after a 1s settle) recording both marks' text, rectangles, background-size,
 //    lit class and opacity (through every parent), and the shared sentence's position on each screen
-//  - the close: where its two lines are fully on screen, in vh and px of scroll (for 161 and 154, phone)
+//  - the close: where its two lines are fully on screen, in vh and px of scroll (for 165 and 154, phone)
 import fs from 'node:fs';
 import path from 'node:path';
 import { chrome, sleep } from './cdp.mjs';
@@ -12,7 +12,7 @@ const here = path.dirname(new URL(import.meta.url).pathname);
 const BEATS = JSON.parse(fs.readFileSync(path.join(here, 'beats.json'), 'utf8')).case;
 const VIEWS = { wide: [1440, 900], phone: [390, 844], short: [390, 664] };
 const URL0 = 'http://localhost:8794/studies/iterations/';
-const report = { at: new Date().toISOString(), pages: { case: {} }, marks: {}, handover: {}, close: { '161/case': {}, '154/case': {} }, walk: { '161/case': {}, '154/case': {} } };
+const report = { at: new Date().toISOString(), pages: { case: {} }, marks: {}, handover: {}, close: { '165/case': {}, '154/case': {} }, walk: { '165/case': {}, '154/case': {} } };
 const ready = 'window.__ready && document.fonts.status === "loaded"';
 
 const LOOK = `(() => { const H = innerHeight; let best = 0, who = null;
@@ -33,14 +33,14 @@ try {
     report.pages.case[view] = {};
     report.marks[view] = {};
     for (const [beat, p] of Object.entries(BEATS)) {
-      await c.visit(URL0 + '161/case.html?p=' + p, w, h);
+      await c.visit(URL0 + '165/case.html?p=' + p, w, h);
       await c.waitFor(ready);
       await sleep(800);
       report.pages.case[view][beat] = await c.evaluate('window.__measure()');
       if (beat === 's1' || beat === 's2') report.marks[view][beat] = await c.evaluate(MARKS);
       await c.shot(path.join(here, 'shots', `case-${view}-${beat}.png`));
     }
-    await c.visit(URL0 + '161/case.html', w, h);
+    await c.visit(URL0 + '165/case.html', w, h);
     await c.waitFor(ready);
     const max = await c.evaluate("document.getElementById('run').offsetHeight - document.getElementById('stage').clientHeight");
     // the handover, scrolled for real
@@ -54,7 +54,7 @@ try {
       await sleep(500);
       await c.shot(path.join(here, 'shots', `case-${view}-toclose-${k}.png`));
     }
-    for (const pg of ['161/case', '154/case']) {
+    for (const pg of ['165/case', '154/case']) {
       await c.visit(URL0 + pg + '.html', w, h);
       await c.waitFor(ready);
       await sleep(300);
