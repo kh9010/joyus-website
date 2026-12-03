@@ -88,7 +88,9 @@ say(notes && typeof notes === 'object' && !Array.isArray(notes), 'studies/words-
 process.env.NOTES = '';
 say(require('./note.cjs').file() === NOTESFILE && !fs.existsSync(path.join(here, 'notes.json')), 'the endpoint writes studies/words-desk/notes.json, not a file in this study (there is no 141/notes.json)');
 if (notes) {
-  const wrong = Object.entries(notes).filter(([id, v]) => { if (!v || typeof v.at !== 'string') return true; const { at, ...rest } = v; return note.valid(lines, id, rest) !== ''; }).map(([id]) => id);
+  // Study 144's desk shares this file (3 Dec): a note on one of 144's rows (142's, 143's) is judged by 144's lines
+  let later = []; try { later = JSON.parse(read('../144/lines.json')); } catch {}
+  const wrong = Object.entries(notes).filter(([id, v]) => { if (!v || typeof v.at !== 'string') return true; const { at, ...rest } = v; return note.valid(lines, id, rest) !== '' && note.valid(later, id, rest) !== ''; }).map(([id]) => id);
   say(!wrong.length, 'every note in notes.json is one the desk could have saved (' + Object.keys(notes).length + ')' + (wrong.length ? ': ' + wrong.join(', ') : ''));
 }
 
