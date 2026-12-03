@@ -7,7 +7,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 const parts = [...new Set(S.map(s => s.part))];
 
 const spine = (s) => `<div class="item" data-id="${s.n}"><input type="checkbox" id="${s.n}"><div class="body">
-<p class="form">${esc(s.form)}</p>
+<p class="form">${esc(s.form)}</p>${s.pick ? `\n<p class="pick">${esc(s.pick)}, 3 Dec</p>` : ''}
 <h3><label for="${s.n}"><span class="n">${s.n}</span> ${esc(s.q)}</label></h3>
 <p class="subject">${esc(s.subject)}</p>
 <table class="rows c${s.heads.length}">${s.heads.some(Boolean) ? `<thead><tr>${s.heads.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>
@@ -41,6 +41,7 @@ main { max-width: 1240px }
 .item input { width: 18px; height: 18px; margin: 6px 0 0; accent-color: #222; cursor: pointer }
 .item.picked { background: var(--surface); margin: 0 -14px; padding-left: 14px; padding-right: 14px }
 .form { margin: 0 0 6px; font-size: 23px; line-height: 1.2; font-weight: 600; max-width: 34ch }
+.pick { margin: 0 0 4px; font-size: 12.5px; color: var(--ink-2) }
 .item h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.35; font-weight: 400 } .item h3 label { cursor: pointer }
 .item h3 .n { color: var(--ink-2); font-size: 13px; margin-right: 6px }
 .subject { margin: 0 0 16px; font-size: 13.5px; color: var(--ink-2); max-width: 80ch }

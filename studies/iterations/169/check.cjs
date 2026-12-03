@@ -3,6 +3,7 @@
 //  - no two share a form, a subject, column heads or an ending (one template nine times was "too similar", Study 103)
 //  - every quoted line is in ../167/told.txt word for word
 //  - every spine says where it is from
+//  - Kahran's picks of 3 Dec are marked: 01, 04, 15. The other twelve he found too narrow (see the handoff)
 //  - the company is not named anywhere in this study's files; no money or order figures
 //  - measured: the two spines that share the most words, printed
 const fs = require('node:fs');
@@ -36,6 +37,7 @@ const hits = files.flatMap(f => named(fs.readFileSync(path.join(here, f), 'utf8'
 say(!hits.length, 'no file here names the company, its people, its rival or its city (' + files.length + ' files)' + (hits.length ? ': ' + hits.join(', ') : ''));
 const figs = figures(JSON.stringify(S));
 say(!figs.length, 'no money or order figures' + (figs.length ? ': ' + figs.join(', ') : ''));
+say(S.filter(s => s.pick).map(s => s.n).join(' ') === '01 04 15' && (html.match(/class="pick"/g) || []).length === 3, "Kahran's three picks of 3 Dec are marked: 01 04 15");
 say(!/class="(eyebrow|lede)"/.test(html) && /<meta name="robots" content="noindex/.test(html), 'nothing above the title; noindex');
 const words = (s) => new Set([s.form, s.subject, s.end, ...s.rows.flat()].join(' ').toLowerCase().replace(/“[^”]+”/g, ' ').split(/[^a-z]+/).filter(w => w.length > 4));
 let top = [0, '', ''];
