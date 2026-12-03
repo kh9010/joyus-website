@@ -43,13 +43,13 @@ table.s small { color: var(--ink-2); font-size: 12px; font-weight: 400 }
 <body>
 <main>
 <h1>Every current case page, against the bet</h1>
-<p class="why">Kahran, 3 Dec: score the pages we have finalised or nearly, find what holds them down, and come back with options. Twelve pages, each read on a phone by strangers who saw only screenshots: two for the first screen, two for the whole page and the bet's 21 questions (<a href="judge-brief.md">what they were told</a>). Then three options for ten of them (the two Pratham pages were rebuilt in the bet's order tonight, Study 174, and are here to compare), each adding to the page and changing nothing Kahran or Divya picked, read the same way.</p>
+<p class="why">Kahran, 3 Dec: score the pages we have finalised or nearly, find what holds them down, and come back with options. Twelve pages that night, and three more scored since (Tatsam branding 180, Tatsam strategy 181, and a Rachna strategy page still on its own branch), each read on a phone by strangers who saw only screenshots: two for the first screen, two for the whole page and the bet's 21 questions (<a href="judge-brief.md">what they were told</a>). Then three options for ten of them (the two Pratham pages were rebuilt in the bet's order tonight, Study 174, and are here to compare), each adding to the page and changing nothing Kahran or Divya picked, read the same way.</p>
 <h2>The scores, of 42</h2>
 <div class="wrap"><table class="s"><tr><th>Page</th><th class="n">Now</th><th class="n">1 · say hi and the tag</th><th class="n">2 · and plain words</th><th class="n">3 · and the situation up top</th><th class="n">First screen, now</th><th class="n">First screen, 3</th></tr>
 `;
 for (const r of rows) {
-  h += `<tr data-row="${r.p.slug}" data-scores="${r.vals.join(',')}"><td><a href="../${r.p.study}/${r.p.file}" target="_blank">${esc(r.p.title)}</a> <small>${r.p.study}</small></td><td class="n">${r.vals[0]}</td>` +
-    (r.p.ref ? ['<td class="n" colspan="3"><small>already built in the bet\'s order (Study 174)</small></td>'] : [1, 2, 3].map(k => `<td class="n" ${shade(r.vals[k] - r.vals[0], 14)}><a href="o/${r.p.slug}-${k}.html" target="_blank">${r.vals[k]}</a> <small>${r.vals[k] - r.vals[0] >= 0 ? '+' : ''}${Math.round((r.vals[k] - r.vals[0]) * 10) / 10}</small></td>`)).join('') +
+  h += `<tr data-row="${r.p.slug}" data-scores="${r.vals.join(',')}"><td>${r.p.nolink ? esc(r.p.title) : `<a href="../${r.p.study}/${r.p.file}" target="_blank">${esc(r.p.title)}</a>`} <small>${r.p.label || r.p.study}</small></td><td class="n">${r.vals[0]}</td>` +
+    (r.p.ref ? [`<td class="n" colspan="3"><small>${esc(r.p.note || "already built in the bet's order (Study 174)")}</small></td>`] : [1, 2, 3].map(k => `<td class="n" ${shade(r.vals[k] - r.vals[0], 14)}><a href="o/${r.p.slug}-${k}.html" target="_blank">${r.vals[k]}</a> <small>${r.vals[k] - r.vals[0] >= 0 ? '+' : ''}${Math.round((r.vals[k] - r.vals[0]) * 10) / 10}</small></td>`)).join('') +
     `<td class="n">${ten(r.now)}</td><td class="n">${ten(r.o[2])}</td></tr>\n`;
 }
 h += `<tr><th>Mean of the ten with options</th>${[0, 1, 2, 3].map(k => `<th class="n">${avg(rows.filter(r => !r.p.ref).map(r => r.vals[k]))}</th>`).join('')}<th></th><th></th></tr></table></div>
