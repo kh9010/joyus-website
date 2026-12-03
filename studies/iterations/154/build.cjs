@@ -4,6 +4,8 @@
 //   - the whole of screen 3 (#s3: the large line and the quote from her new site under it) is removed;
 //   - its share of the scroll comes out of the run: screen 2 no longer fades out, it stays up to the end of the run and scrolls away as the close comes,
 //     exactly as screen 3 did in d. d's run was 432vh of scroll; screen 2 started to go at 345.6vh; that is where 154's run ends.
+//   - one word change (Kahran, 3 Dec: "We just make it all true at once"): the note under the count, "All of it true at once." becomes "All true at once.",
+//     the underline still on "at once"; reading his note as that change is Claude's.
 //   - every other point on the timeline is d's, in vh of scroll. d's page states them as shares of its run (data-a, data-b, data-at, body data-fade),
 //     so each is turned back into vh with d's run and into a share of the shorter run; nothing else is touched.
 const fs = require('node:fs');
@@ -26,6 +28,7 @@ h = h.replace(S3, '');
 h = once(h, 'data-a=".6" data-b=".8375" data-align=', 'data-a=".6" data-align=');            // screen 2: no fade out, it is the last screen now
 h = once(h, '#run{height:532vh}', `#run{height:${SCROLL + 100}vh}`);
 h = once(h, '/* 153 d:', "/* 154: 153 d, Kahran's pick, with screen 3 removed on his word (3 Dec) and its share of the scroll taken out of the run. */\n/* 153 d:");
+h = once(h, 'data-ph="c.note">All of it true <u>at once</u>.</p>', 'data-ph="c.note">All true <u>at once</u>.</p>');  // Kahran, 3 Dec: "We just make it all true at once"
 h = h.replace(/ (data-(?:a|b|at|fade))="(\.\d+)"/g, (_, k, v) => ` ${k}="${share(toVh(v))}"`);
 const f = path.join(here, 'case.html');
 if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== h) fs.writeFileSync(f, h);
@@ -69,8 +72,9 @@ table.w em { font-style: normal; color: var(--ink-2); font-size: 12px }
 @media (max-width: 800px) { .v, .v.ph { grid-template-columns: 1fr 1fr } }
 </style></head><body><main>
 <h1>Rachna: 153 d, the third screen out</h1>
-<p>This is 153 d, Kahran's pick (3 Dec). The third screen is removed on his word: "remove this punchline its too much and too slow". Removing the whole screen, quote included, is Claude's reading; the other reading (keep the quote, drop only the large line) was not built. Kahran's note that the count sits too far from the card is still open, for Divya. The label ("OLD BIOGRAPHY") and screen 2's line are still Claude's placeholders, waiting for Kahran's words.</p>
-<p>Everything else is d's: words, mark-up, look, and every point of the timeline in vh of scroll. Screen 2 now stays up to the end of the run and scrolls away as the close comes in, as screen 3 did in d.</p>
+<p>This is 153 d, Kahran's pick (3 Dec). The third screen is removed on his word: "remove this punchline its too much and too slow". Removing the whole screen, quote included, is Claude's reading; the other reading (keep the quote, drop only the large line) was not built. Kahran's note that the count sits too far from the card is still open, for Divya. The label ("OLD BIOGRAPHY") is Kahran's now: "old biography is fine". Screen 2's line is still Claude's placeholder, waiting for Kahran's words.</p>
+<p>Kahran, 3 Dec: "All of it true at once." became "All true at once."; the reading of his dictated note ("We just make it all true at once") as that wording change is Claude's. The underline stays on "at once".</p>
+<p>Everything else is d's: the other words, mark-up, look, and every point of the timeline in vh of scroll. Screen 2 now stays up to the end of the run and scrolls away as the close comes in, as screen 3 did in d.</p>
 <a class="open" href="case.html" target="_blank">Open the page and scroll</a>
 <div class="v ph">${fig('case-phone-s2', 'Phone, screen 2 (placeholder line)')}${fig('case-phone-toclose-1', 'Phone, screen 2 going up, the close coming')}${fig('case-phone-toclose-2', 'Phone, the close')}${fig('case-short-toclose-1', 'Short phone (390x664), the same handover')}</div>
 <div class="v">${fig('case-wide-s2', 'Wide, screen 2')}${fig('case-wide-toclose-1', 'Wide, screen 2 going up, the close coming')}${fig('case-wide-counted', 'Wide, the count')}</div>

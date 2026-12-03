@@ -9,6 +9,8 @@
 //  - a steady scroll (shoot.mjs, 154 and 153 d alike): screens in d's order without screen 3, and no blank stretch from screen 2 to the close longer
 //    than d's longest handover; the other handovers as d's
 //  - report.json: at every beat and the close, wide and phone, nothing off screen, overlapping, sideways or under 14px; 390x664 never sideways
+//  - one word change (Kahran, 3 Dec: "We just make it all true at once"): the note under the count is "All true at once." where d has "All of it true at once.",
+//    the underline still on "at once"; and the "OLD BIOGRAPHY" tag is Kahran's now ("old biography is fine"), no longer a placeholder
 //  - the front page says what it is, whose reading the removal is, what was not built and what is open; its numbers are the code's and the measurement's
 const fs = require('node:fs');
 const path = require('node:path');
@@ -24,7 +26,7 @@ const LINES = {
   'c.question': 'How do you sound like yourself on paper?',
   'c.had-label': 'Old biography',
   'c.tally': 'things she is',
-  'c.note': 'All of it true at once.',
+  'c.note': 'All true at once.',
   'c.say-1': 'The old biography talked about her. The new one talks as her.',
   'c.who-before': 'Before',
   'c.who-after': 'After',
@@ -46,10 +48,12 @@ const asVh = (h, S) => h.replace(/ (data-(?:a|b|at|fade))="(\.\d+)"/g, (_, k, v)
 const n154 = asVh(html, SCROLL), nd = asVh(d, D_SCROLL);
 const s3from = nd.indexOf('<div id="s3"'), s3to = nd.indexOf('</div></div>\n<section');
 const COMMENT = "/* 154: 153 d, Kahran's pick, with screen 3 removed on his word (3 Dec) and its share of the scroll taken out of the run. */\n";
-const want = (nd.slice(0, s3from) + nd.slice(s3to)).replace('<div id="s2" class="layer arg" data-a="@259.2vh" data-b="@361.8vh" data-align=', '<div id="s2" class="layer arg" data-a="@259.2vh" data-align=');
+const NOTE_D = 'data-ph="c.note">All of it true <u>at once</u>.</p>', NOTE = 'data-ph="c.note">All true <u>at once</u>.</p>';
+const want = (nd.slice(0, s3from) + nd.slice(s3to)).replace(NOTE_D, NOTE).replace('<div id="s2" class="layer arg" data-a="@259.2vh" data-b="@361.8vh" data-align=', '<div id="s2" class="layer arg" data-a="@259.2vh" data-align=');
 const got = n154.replace(COMMENT, '');
 let at = 0; while (at < want.length && want[at] === got[at]) at++;
-say(s3from > 0 && s3to > s3from && want === got, 'outside screen 3, screen 2\'s fade out and the run\'s length, case.html is d.html: every word, mark-up, style rule and timeline point (in vh)' + (want === got ? '' : '; first difference at ' + at + ': d "' + want.slice(at, at + 60) + '" / 154 "' + got.slice(at, at + 60) + '"'));
+say(nd.split(NOTE_D).length === 2, '(d has the old note once, so the comparison below takes exactly the one word change)');
+say(s3from > 0 && s3to > s3from && want === got, 'outside screen 3, screen 2\'s fade out, the run\'s length and the note\'s words, case.html is d.html: every word, mark-up, style rule and timeline point (in vh)' + (want === got ? '' : '; first difference at ' + at + ': d "' + want.slice(at, at + 60) + '" / 154 "' + got.slice(at, at + 60) + '"'));
 say(n154.includes(COMMENT), 'the one comment line saying what 154 is');
 say(new RegExp('#run\\{height:' + (SCROLL + 100) + 'vh\\}').test(html), 'the run is ' + (SCROLL + 100) + 'vh tall (d: 532vh)');
 const ids = (h) => [...h.matchAll(/<(?:div|h1|section)\b([^>]*)>/g)].map(m => m[1]).filter(x => /class="[^"]*\b(?:layer|after)\b/.test(x)).map(x => x.match(/\bid="(\w+)"/)[1]).join();
@@ -64,6 +68,10 @@ say(GONE.every(g => d.includes(g)), '(they were in d, so the two checks above ca
 const rep = JSON.parse(read('report.json'));
 say(['wide', 'phone', 'short'].every(v => Array.isArray(rep.removed[v]) && !rep.removed[v].length), 'as rendered in Chrome (wide, phone, short phone): none of them on the page');
 
+console.log('the note under the count (Kahran, 3 Dec)');
+say(!html.includes('All of it true') && !pageText.includes('All of it true'), 'the old note ("All of it true at once.") is not in case.html, source or text');
+say(html.split(NOTE).length === 2 && pageText.replace(/ \./g, '.').split('All true at once.').length === 2, 'the new note ("All true at once.") is in case.html once, source and text');
+
 console.log('our words');
 const ph = parse(html).els.filter(e => e.attrs['data-ph'] !== undefined).map(e => ({ id: e.attrs['data-ph'], text: e.text, inner: e.inner }));
 const words = JSON.parse(read('words.json')).lines, w153 = JSON.parse(read153('words.json')).lines;
@@ -74,11 +82,15 @@ for (const [id, t] of Object.entries(LINES)) {
 }
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 const from153 = w153.filter(w => w.page !== 'a/b' && w.id !== 'c.say-3' && w.id !== 'c.who-site');
-say(JSON.stringify(words) === JSON.stringify(from153), 'words.json is 153\'s entries for d, unchanged, less screen 3\'s two lines');
+const strip = (w) => w.id === 'c.note' ? { ...w, was: undefined, now: undefined, whose: undefined } : w.id === 'c.had-label' ? { ...w, placeholder: undefined, whose: undefined } : w;
+const wn = words.find(w => w.id === 'c.note'), wl = words.find(w => w.id === 'c.had-label');
+say(JSON.stringify(words.map(strip)) === JSON.stringify(from153.map(strip)), 'words.json is 153\'s entries for d, less screen 3\'s two lines; only the note and the label\'s whose changed');
+say(wn && wn.was === 'All of it true at once.' && wn.now === 'All true at once.' && wn.underline === 'at once' && /Kahran's, 3 Dec/.test(wn.whose) && /We just make it all true at once/.test(wn.whose), 'words.json: the note was "All of it true at once.", now "All true at once.", "at once" underlined, Kahran\'s with his words');
+say(wl && wl.placeholder === false && /^Kahran's/.test(wl.whose) && /old biography is fine/.test(wl.whose), 'words.json: the label is Kahran\'s now, with his words, not a placeholder');
 const note = ph.find(p => p.id === 'c.note'), close = ph.find(p => p.id === 'c.close');
-say(note && note.inner === 'All of it true <u>at once</u>.' && close && close.inner === 'In person she was unmistakable. <u>On paper she seemed unremarkable.</u>', 'the underlines as d\'s ("at once"; the close\'s second line)');
+say(note && note.inner === 'All true <u>at once</u>.' && close && close.inner === 'In person she was unmistakable. <u>On paper she seemed unremarkable.</u>', 'the underlines as d\'s ("at once"; the close\'s second line)');
 const wph = words.filter(w => w.placeholder).map(w => w.id), fph = [...index.matchAll(/data-placeholder="([^"]+)"/g)].map(m => m[1]);
-say(wph.join() === 'c.had-label,c.say-2' && fph.join() === wph.join(), 'placeholders, in words.json and on the front page: the label and screen 2, nothing else (' + fph.join(', ') + ')');
+say(wph.join() === 'c.say-2' && fph.join() === wph.join(), 'placeholders, in words.json and on the front page: screen 2\'s line, nothing else (' + fph.join(', ') + ')');
 say(!/[—–]/.test(index.replace(/<[^>]+>/g, '')), 'no em or en dashes on the front page');
 
 console.log('Rachna\'s lines');
@@ -133,7 +145,8 @@ say(!off.length && !extra.length, Object.keys(wantN).length + ' numbers on the f
 const text = index.replace(/<[^>]+>/g, '');
 for (const [re, what] of [[/This is 153 d, Kahran's pick/, 'it is 153 d, Kahran\'s pick'], [/removed on his word: "remove this punchline its too much and too slow"/, 'removed on his word, quoted'],
   [/Removing the whole screen, quote included, is Claude's reading/, 'the whole-screen reading is Claude\'s'], [/keep the quote, drop only the large line\) was not built/, 'the other reading was not built'],
-  [/count sits too far from the card is still open, for Divya/, 'the count\'s distance from the card is open, for Divya'], [/still Claude's placeholders/, 'the label and screen 2 are still Claude\'s placeholders']])
+  [/count sits too far from the card is still open, for Divya/, 'the count\'s distance from the card is open, for Divya'], [/"OLD BIOGRAPHY"\) is Kahran's now/, 'the label is Kahran\'s now'], [/Screen 2's line is still Claude's placeholder/, 'screen 2\'s line is still Claude\'s placeholder'],
+  [/Kahran, 3 Dec: "All of it true at once\." became "All true at once\."; the reading of his dictated note \("We just make it all true at once"\) as that wording change is Claude's/, 'the note\'s change, his, and whose reading']])
   say(re.test(text), 'front page: ' + what);
 for (const f of [...index.matchAll(/src="(shots\/[^"]+)"/g)].map(m => m[1])) say(fs.existsSync(path.join(here, f)), 'front page picture exists: ' + f);
 process.exitCode = bad ? 1 : 0;
