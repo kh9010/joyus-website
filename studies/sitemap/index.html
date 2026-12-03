@@ -217,7 +217,7 @@ Promise.all([getJSON('pages.json'), getJSON('bet.json')]).then(([D, B]) => {
   // how far: the stages finished in a row from the start, then what comes next
   const howFar = list => {
     let last = null;
-    for (const f of FOUR) { if (roll(list, f.ids) !== 'd') return last ? 'Done up to ' + last : 'Nothing done yet'; last = f.name; }
+    for (const f of FOUR) { if (roll(list, f.ids) !== 'd') return last ? 'Done up to ' + last : (list.some(p => Object.values(p.s).some(v => v[0] !== '0')) ? 'In progress' : 'Nothing done yet'); last = f.name; }
     return 'All done';
   };
   const status = list => '<span class="status"><span class="path">' + FOUR.map(f => { const v = roll(list, f.ids); return tk(v, f.icon, f.name + ': ' + WORD[v]); }).join('') + '</span><span class="say">' + howFar(list) + '</span></span>';

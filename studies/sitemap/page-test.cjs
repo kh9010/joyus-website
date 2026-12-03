@@ -16,7 +16,7 @@ const nodes = n => [n, ...(n.kids || []).flatMap(nodes)];
 const all = D.tree.flatMap(leaves);
 const FOUR = ['UX', 'UI', 'Content', 'Refinement'].map(name => ({ name, ids: D.stages.filter(s => s.stage === name).map(s => s.id) }));
 const roll = (list, ids) => { const v = list.flatMap(p => ids.map(id => p.s[id][0])); return v.every(x => x === 'd') ? 'd' : v.includes('w') ? 'w' : v.some(x => x !== '0') ? 's' : '0'; };
-const howFar = list => { let last = null; for (const f of FOUR) { if (roll(list, f.ids) !== 'd') return last ? 'Done up to ' + last : 'Nothing done yet'; last = f.name; } return 'All done'; };
+const howFar = list => { let last = null; for (const f of FOUR) { if (roll(list, f.ids) !== 'd') return last ? 'Done up to ' + last : (list.some(p => Object.values(p.s).some(v => v[0] !== '0')) ? 'In progress' : 'Nothing done yet'); last = f.name; } return 'All done'; };
 const ready = page => page.waitForFunction(() => document.body.dataset.ready, { timeout: 15000 });
 
 (async () => {
