@@ -9,7 +9,9 @@
 </style></head><body><div class="shell"><aside><div><h1>Joyus homepage</h1></div>
 <nav class="modes" aria-label="Mode"><a href="#" data-mode="studies">Studies</a><a href="sitemap/index.html" target="study" data-mode="sitemap">Site map</a></nav>
 <nav class="history" aria-label="Study history">
-<a href="iterations/150/index.html" target="study" aria-current="page"><strong>150 / TomboyX storytelling: all four at once</strong><small>3 December 2026</small></a>
+<a href="iterations/156/index.html" target="study" aria-current="page"><strong>156 / EWC: the six names add up to the club</strong><small>3 December 2026</small></a>
+<a href="iterations/155/index.html" target="study"><strong>155 / EWC: the people first, the club written in</strong><small>3 December 2026</small></a>
+<a href="iterations/150/index.html" target="study"><strong>150 / TomboyX storytelling: all four at once</strong><small>3 December 2026</small></a>
 <a href="iterations/149/index.html" target="study"><strong>149 / TomboyX, the same words three ways</strong><small>3 December 2026</small></a>
 <a href="iterations/148/index.html" target="study"><strong>148 / TomboyX storytelling: all of these versions are true, no ring</strong><small>3 December 2026</small></a>
 <a href="iterations/147/index.html" target="study"><strong>147 / TomboyX storytelling: all of these versions are true</strong><small>3 December 2026</small></a>
@@ -161,5 +163,5 @@
 <a href="iterations/01/index.html" target="study"><strong>01 / Where we started</strong><small>22 September 2026</small></a>
 </nav>
 </aside>
-<iframe title="Study" name="study" src="iterations/150/index.html"></iframe></div>
+<iframe title="Study" name="study" src="iterations/156/index.html"></iframe></div>
 <script>document.querySelectorAll('.history a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.history a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','page');}));</script><script>/* Site map tab (2 Nov 2026), after Motion Jigsaw's: the map in the same frame; Studies returns to the study last chosen; #sitemap opens on it */(function(){var modes=document.querySelectorAll('.modes a'),hist=document.querySelector('.history'),fr=document.querySelector('iframe[name=study]');function mode(m){modes.forEach(function(x){x.toggleAttribute('aria-current',x.dataset.mode===m)});hist.style.display=m==='studies'?'':'none';}modes[0].addEventListener('click',function(e){e.preventDefault();var cur=document.querySelector('.history a[aria-current]')||document.querySelector('.history a');fr.src=cur.getAttribute('href');mode('studies');history.replaceState(null,'',location.pathname);});modes[1].addEventListener('click',function(){mode('sitemap');history.replaceState(null,'','#sitemap');});function fromHash(){if(location.hash==='#sitemap'){fr.src=modes[1].getAttribute('href');mode('sitemap');}}fromHash();addEventListener('hashchange',fromHash);})();</script></body></html>
