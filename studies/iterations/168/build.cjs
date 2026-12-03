@@ -7,7 +7,7 @@ const id = (i) => String(i + 1).padStart(2, '0');
 const parts = [...new Set(S.map(s => s.part))];
 
 const item = (s, i) => `<div class="item" data-id="${id(i)}"><input type="checkbox" id="${id(i)}"><div class="words">
-<h3><label for="${id(i)}"><span class="n">${id(i)}</span> ${esc(s.q)}</label></h3>
+<h3><label for="${id(i)}"><span class="n">${id(i)}</span> ${esc(s.q)}</label></h3>${s.pick ? `\n<p class="pick">${esc(s.pick)}, 3 Dec</p>` : ''}
 ${s.lines.map(l => `<p class="run">${esc(l)}</p>`).join('\n')}
 <p class="close">${esc(s.close)}</p>
 <p class="from">“${esc(s.quote)}” <span>${esc(s.from)}</span></p>
@@ -37,6 +37,7 @@ main { max-width: 1240px }
 .item.picked { background: var(--surface); margin: 0 -14px; padding-left: 14px; padding-right: 14px }
 .item h3 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; font-weight: 600; max-width: 30ch } .item h3 label { cursor: pointer }
 .item h3 .n { color: var(--ink-2); font-weight: 400; font-size: 15px; margin-right: 8px; vertical-align: middle }
+.pick { margin: -6px 0 10px; font-size: 12.5px; color: var(--ink-2) }
 .run { margin: 0 0 4px; font-size: 16px; max-width: 60ch }
 .close { margin: 12px 0 12px; font-size: 16px; font-weight: 600; max-width: 60ch }
 .from { margin: 0; font-size: 13px; color: var(--ink-2); max-width: 66ch } .from span { margin-left: 4px } .from span::before { content: '· ' }

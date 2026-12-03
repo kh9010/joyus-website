@@ -5,7 +5,7 @@
 //  - each has three running lines and a close that says what Joyus does
 //  - every quote is in ../167/told.txt word for word, and "from" says whose it is as told.txt does
 //  - the company is not named anywhere in this study's files; no money or order figures
-//  - no picks are marked yet: nobody has ticked
+//  - Kahran's fifteen picks of 3 Dec are marked; Divya has not ticked yet
 const fs = require('node:fs');
 const path = require('node:path');
 const { named, figures } = require('../167/anon.cjs');
@@ -43,5 +43,6 @@ const hits = files.flatMap(f => named(fs.readFileSync(path.join(here, f), 'utf8'
 say(!hits.length, 'no file here names the company, its people, its rival or its city (' + files.length + ' files)' + (hits.length ? ': ' + hits.join(', ') : ''));
 const figs = figures(JSON.stringify(S));
 say(!figs.length, 'no money or order figures' + (figs.length ? ': ' + figs.join(', ') : ''));
-say(S.every(s => !s.pick) && !/class="pick"/.test(html), 'no picks marked: nobody has ticked yet');
+const picks = S.map((s, i) => s.pick ? String(i + 1).padStart(2, '0') : '').filter(Boolean).join(' ');
+say(picks === '01 04 05 08 09 12 13 15 16 17 18 19 20 23 25' && (html.match(/class="pick"/g) || []).length === 15, "Kahran's picks of 3 Dec are marked: " + picks);
 process.exitCode = bad ? 1 : 0;
