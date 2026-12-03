@@ -9,11 +9,13 @@
 </style></head><body><div class="shell"><aside><div><h1>Joyus homepage</h1></div>
 <nav class="modes" aria-label="Mode"><a href="#" data-mode="studies">Studies</a><a href="sitemap/index.html" target="study" data-mode="sitemap">Site map</a></nav>
 <nav class="history" aria-label="Study history">
-<a href="iterations/172/index.html" target="study" aria-current="page"><strong>172 / Tatsam strategy: a headcount</strong><small>3 December 2026</small></a>
-<a href="iterations/171/index.html" target="study"><strong>171 / Tatsam branding: the opening screen, a piece at a time</strong><small>3 December 2026</small></a>
-<a href="iterations/170/index.html" target="study"><strong>170 / Tatsam, five spines</strong><small>3 December 2026</small></a>
-<a href="iterations/169/index.html" target="study"><strong>169 / Tatsam, 25 questions</strong><small>3 December 2026</small></a>
-<a href="iterations/168/index.html" target="study"><strong>168 / Tatsam, what we built for them</strong><small>3 December 2026</small></a>
+<a href="iterations/181/index.html" target="study" aria-current="page"><strong>181 / Tatsam strategy: a headcount, figures anyone understands</strong><small>3 December 2026</small></a>
+<a href="iterations/180/index.html" target="study"><strong>180 / Tatsam branding: the opening screen, and why each piece</strong><small>3 December 2026</small></a>
+<a href="iterations/179/index.html" target="study"><strong>179 / Tatsam strategy: a headcount</strong><small>3 December 2026</small></a>
+<a href="iterations/178/index.html" target="study"><strong>178 / Tatsam branding: the opening screen, a piece at a time</strong><small>3 December 2026</small></a>
+<a href="iterations/177/index.html" target="study"><strong>177 / Tatsam, five spines</strong><small>3 December 2026</small></a>
+<a href="iterations/176/index.html" target="study"><strong>176 / Tatsam, 25 questions</strong><small>3 December 2026</small></a>
+<a href="iterations/175/index.html" target="study"><strong>175 / Tatsam, what we built for them</strong><small>3 December 2026</small></a>
 <a href="iterations/167/index.html" target="study"><strong>167 / XTDB branding: one at a time, unfolding</strong><small>3 December 2026</small></a>
 <a href="iterations/166/index.html" target="study"><strong>166 / XTDB branding: a feeling into a brief</strong><small>3 December 2026</small></a>
 <a href="iterations/165/index.html" target="study"><strong>165 / Rachna: his line on screen 2, one highlight</strong><small>3 December 2026</small></a>
@@ -183,5 +185,5 @@
 <a href="iterations/01/index.html" target="study"><strong>01 / Where we started</strong><small>22 September 2026</small></a>
 </nav>
 </aside>
-<iframe title="Study" name="study" src="iterations/172/index.html"></iframe></div>
+<iframe title="Study" name="study" src="iterations/181/index.html"></iframe></div>
 <script>document.querySelectorAll('.history a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.history a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','page');}));</script><script>/* Site map tab (2 Nov 2026), after Motion Jigsaw's: the map in the same frame; Studies returns to the study last chosen; #sitemap opens on it */(function(){var modes=document.querySelectorAll('.modes a'),hist=document.querySelector('.history'),fr=document.querySelector('iframe[name=study]');function mode(m){modes.forEach(function(x){x.toggleAttribute('aria-current',x.dataset.mode===m)});hist.style.display=m==='studies'?'':'none';}modes[0].addEventListener('click',function(e){e.preventDefault();var cur=document.querySelector('.history a[aria-current]')||document.querySelector('.history a');fr.src=cur.getAttribute('href');mode('studies');history.replaceState(null,'',location.pathname);});modes[1].addEventListener('click',function(){mode('sitemap');history.replaceState(null,'','#sitemap');});function fromHash(){if(location.hash==='#sitemap'){fr.src=modes[1].getAttribute('href');mode('sitemap');}}fromHash();addEventListener('hashchange',fromHash);})();</script></body></html>
