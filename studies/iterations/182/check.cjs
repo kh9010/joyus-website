@@ -32,7 +32,14 @@ for (const p of pages) {
   const m = html.match(new RegExp(`data-row="${p.slug}" data-scores="([^"]+)"`));
   if (!m || m[1] !== vals.join(',')) { wrong++; fail(`front page row ${p.slug}: ${m && m[1]} is not ${vals.join(',')}`); }
 }
-missing ? fail(missing + ' reader files missing') : ok('two whole-page readers on disk for every page and every option (80)');
+let refs = 0;
+for (const p of every.filter(p => p.ref)) {
+  const v = cell(p.slug, 'shots'); refs++;
+  const m = html.match(new RegExp(`data-row="${p.slug}" data-scores="([^"]+)"`));
+  if (!m || m[1] !== String(v)) { wrong++; fail(`front page row ${p.slug}: ${m && m[1]} is not ${v}`); }
+  for (const k of [1, 2]) { const f = path.join(here, `scores/shots/${p.slug}.page.${k}.json`); if (fs.existsSync(f) && /not found/i.test(JSON.parse(fs.readFileSync(f, 'utf8')).say_back)) fail(`${p.slug} reader ${k} was shown a missing page`); }
+}
+missing ? fail(missing + ' reader files missing') : ok(`two whole-page readers on disk for every page and every option (${(pages.length * 4 + refs) * 2})`);
 if (!wrong) ok('the front page scores are the readers\' scores');
 console.log(bad ? `\n${bad} FAILED` : '\nPASS');
 process.exit(bad ? 1 : 0);
