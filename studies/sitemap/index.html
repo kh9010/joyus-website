@@ -78,7 +78,7 @@ details[open] > summary > .caret { transform: rotate(90deg) }
 .key > span { display: inline-flex; align-items: center; gap: 7px }
 .stages { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin: 20px 0 0; max-width: 860px; --tk: 34px }
 .stages div { display: grid; justify-items: center; gap: 4px; text-align: center; font-size: 11px; color: var(--ink-2); line-height: 1.25 }
-.stages i { font-style: normal; color: var(--ink-3); display: block }
+.stages i, .stages .more { font-style: normal; color: var(--ink-3); display: block }
 .stages b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums }
 .stages .tk { background: #efefec; border: 0; color: var(--ink) }
 .tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 26px 0 12px; align-items: center }
@@ -251,8 +251,8 @@ Promise.all([getJSON('pages.json'), getJSON('bet.json')]).then(([D, B]) => {
   const all = D.tree.flatMap(leaves), pages = all.filter(p => p.kind !== 'shape');
   const work = D.tree[0], workPages = counted(work);
   document.getElementById('lede').textContent = 'One tree, Work first: ' + workPages.length + ' things in Work, as of ' + D.asOf + '.';
-  // Work's progress, one number per stage
-  document.getElementById('stages').innerHTML = S.map(s => '<div data-stage="' + s.id + '"><span class="tk">' + svg(s.id) + '</span><b>' + workPages.filter(p => st(p, s.id) === 'd').length + '/' + workPages.length + '</b>' + esc(s.sub || s.stage) + (s.owner ? '<i>' + OWNER(s.owner) + '</i>' : '') + '</div>').join('');
+  // Work's progress, one number per stage (done), and under it how many wait on a person and how many have something
+  document.getElementById('stages').innerHTML = S.map(s => '<div data-stage="' + s.id + '"><span class="tk">' + svg(s.id) + '</span><b>' + workPages.filter(p => st(p, s.id) === 'd').length + '/' + workPages.length + '</b><span class="more">' + workPages.filter(p => st(p, s.id) === 'w').length + ' waiting<br>' + workPages.filter(p => st(p, s.id) === 's').length + ' started</span>' + esc(s.sub || s.stage) + (s.owner ? '<i>' + OWNER(s.owner) + '</i>' : '') + '</div>').join('');
   document.getElementById('key').innerHTML = ['d', 'w', 's', '0'].map(k => '<span>' + tk(k, 'writing', WORD[k]) + WORD[k] + (k === 's' ? ' (an old page, a template, a draft)' : '') + '</span>').join('');
 
   // retired stays on the tree, struck through, so it is plain what left

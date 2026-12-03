@@ -46,7 +46,7 @@ const ready = page => page.waitForFunction(() => document.body.dataset.ready, { 
         statusHeads: document.querySelectorAll('.leaf[data-id="gliitch-identity"] .sub-h').length,
         tree: document.querySelectorAll('.tree ul').length,
         table: document.querySelectorAll('.cells, .heads, .totals').length,
-        stages: [...document.querySelectorAll('#stages [data-stage]')].map(d => ({ id: d.dataset.stage, n: d.querySelector('b').textContent })),
+        stages: [...document.querySelectorAll('#stages [data-stage]')].map(d => ({ id: d.dataset.stage, n: d.querySelector('b').textContent, more: (d.querySelector('.more') || {}).innerHTML })),
         badges: document.querySelectorAll('.badge svg').length,
       };
     });
@@ -67,6 +67,10 @@ const ready = page => page.waitForFunction(() => document.body.dataset.ready, { 
     const wrongS = got.stages.filter(s => s.n !== workPages.filter(p => p.s[s.id][0] === 'd').length + '/' + workPages.length);
     say(got.stages.length === 8 && !wrongS.length, 'the head counts Work per stage: ' + got.stages.map(s => s.n).join(' '));
     say(got.stages.find(s => s.id === 'ui').n.startsWith('0/'), 'no UI is done in Work');
+    // Kahran, 3 Dec: the head showed only done, so a day that moved many pieces to started or waiting did not show
+    const n = (id, k) => workPages.filter(p => p.s[id][0] === k).length;
+    const wrongM = got.stages.filter(s => s.more !== n(s.id, 'w') + ' waiting<br>' + n(s.id, 's') + ' started');
+    say(!wrongM.length, 'under each done count, how many wait on a person and how many have something: ' + got.stages.map(s => (s.more || '?').replace('<br>', ' / ')).join(', '));
 
     // Divya, 2 Nov: "Why are Coming Soon and 404 so tall?" A tag shared a class name with study.css. No row may be that tall again.
     const tall = await page.evaluate(() => { document.querySelectorAll('#tree details').forEach(d => { d.dataset.was = d.open; d.open = false; }); document.querySelectorAll('#tree details').forEach(d => { d.open = true; }); const rows = [...document.querySelectorAll('#tree summary.node')].map(s => ({ h: s.getBoundingClientRect().height, n: s.querySelector('.name').textContent })); document.querySelectorAll('#tree details').forEach(d => { d.open = d.dataset.was === 'true'; }); return rows.filter(r => r.h > 110).map(r => r.n + ' ' + Math.round(r.h)); });
