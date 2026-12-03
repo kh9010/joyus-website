@@ -1,4 +1,4 @@
-// Study 167: writes index.html from questions.json, so the page cannot drift from the list.
+// Study 169: writes index.html from questions.json, so the page cannot drift from the list.
 // 162's page, with a head over each of the site map's pieces (the whole project, then the four Tatsam items).
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,7 +13,7 @@ ${s.lines.map(l => `<p class="run">${esc(l)}</p>`).join('\n')}
 <p class="close">${esc(s.close)}</p>
 <p class="from">“${esc(s.quote)}” <span>${esc(s.from)}</span></p>
 </div>
-<a class="zoom" href="../166/img/${s.img}"><img src="../166/img/${s.img}" alt="${esc(s.alt)}" loading="lazy"></a>
+<a class="zoom" href="../168/img/${s.img}"><img src="../168/img/${s.img}" alt="${esc(s.alt)}" loading="lazy"></a>
 </div></div>`).join('\n');
 
 const html = `<!doctype html>
@@ -22,7 +22,7 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>167 / Tatsam, ${S.length} questions — Joyus homepage</title>
+<title>169 / Tatsam, ${S.length} questions — Joyus homepage</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap">
@@ -57,7 +57,7 @@ const html = `<!doctype html>
 ${items}
 </main>
 <script type="module">
-const KEY = 'study-167-picks';
+const KEY = 'study-169-picks';
 const boxes = [...document.querySelectorAll('.item input[type=checkbox]')];
 const count = document.getElementById('count');
 let picks = new Set();

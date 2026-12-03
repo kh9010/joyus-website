@@ -1,4 +1,4 @@
-// Study 168: writes index.html from spines.json. A spine for each of the five Tatsam questions Kahran picked from Study 167. The page is 163's.
+// Study 170: writes index.html from spines.json. A spine for each of the five Tatsam questions Kahran picked from Study 169. The page is 163's.
 // Each brings its own form: its own column heads, its own number of rows, its own three real pictures.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,7 +9,7 @@ const spine = (s) => `<div class="item" data-id="${s.n}"><input type="checkbox" 
 <p class="form">${esc(s.form)}</p>
 <h3><label for="${s.n}"><span class="n">${s.n}</span> ${esc(s.q)}</label></h3>${s.also ? `\n<p class="also">${esc(s.also)}</p>` : ''}
 <p class="subject">${esc(s.subject)}</p>
-<div class="v">${s.frames.map(([f, cap]) => `<figure><a class="zoom" href="../166/img/${f}"><img src="../166/img/${f}" alt="${esc(cap)}" loading="lazy"></a><figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div>
+<div class="v">${s.frames.map(([f, cap]) => `<figure><a class="zoom" href="../168/img/${f}"><img src="../168/img/${f}" alt="${esc(cap)}" loading="lazy"></a><figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div>
 <table class="rows c${s.heads.length}">${s.heads.some(Boolean) ? `<thead><tr>${s.heads.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>
 ${s.rows.map(row => `<tr>${row.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table>
@@ -24,7 +24,7 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>168 / Tatsam, five spines — Joyus homepage</title>
+<title>170 / Tatsam, five spines — Joyus homepage</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap">
@@ -67,7 +67,7 @@ main { max-width: 1180px }
 ${S.map(spine).join('\n')}
 </main>
 <script type="module">
-const KEY = 'study-168-picks';
+const KEY = 'study-170-picks';
 const boxes = [...document.querySelectorAll('.item input[type=checkbox]')];
 const count = document.getElementById('count');
 let picks = new Set();

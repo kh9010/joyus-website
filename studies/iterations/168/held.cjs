@@ -1,4 +1,4 @@
-// Shared by the checks of Studies 166 to 168 (Tatsam): the source text the quotes are held to,
+// Shared by the checks of Studies 168 to 170 (Tatsam): the source text the quotes are held to,
 // and a test that the surveyed employer is not named. The name is kept here as a digest of its two
 // words, not spelled out, so this file does not name it either.
 const fs = require('node:fs');

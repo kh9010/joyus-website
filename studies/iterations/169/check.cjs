@@ -1,15 +1,15 @@
-// Study 167: Tatsam, as questions.
+// Study 169: Tatsam, as questions.
 //  - 25, under five heads: the whole project, then the site map's four Tatsam items in its order
 //  - each opens on a "How do you …?" about what someone is trying to do, and names no page or deliverable
 //  - no two share a question, a close, a picture, a quote or an opening line
 //  - each has three running lines, a close that says what Joyus does, and a picture that exists
-//  - every quote is in the real material, word for word (../166/sources.txt)
+//  - every quote is in the real material, word for word (../168/sources.txt)
 //  - Kahran's picks of 3 Dec are marked: 07 08 16 20, and 22 as a maybe
 //  - the surveyed employer is not named; no fee, no revenue figure
 const fs = require('node:fs');
 const path = require('node:path');
 const here = __dirname;
-const H = require('../166/held.cjs');
+const H = require('../168/held.cjs');
 let bad = 0;
 const say = (ok, msg) => { if (!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL ') + msg); };
 const S = JSON.parse(fs.readFileSync(path.join(here, 'questions.json'), 'utf8'));
@@ -26,7 +26,7 @@ const uniq = (k, f) => { const v = S.map(f); const d = v.filter((x, i) => v.inde
 uniq('a question', s => s.q); uniq('a close', s => s.close); uniq('a picture', s => s.img); uniq('a quote', s => s.quote); uniq('an opening line', s => s.lines[0]);
 say(S.every(s => s.lines.length === 3), 'three running lines each');
 say(S.every(s => /^We /.test(s.close)), 'each close says what we do ("We …")');
-const missing = S.filter(s => !fs.existsSync(path.join(here, '..', '166', 'img', s.img))).map(s => s.img);
+const missing = S.filter(s => !fs.existsSync(path.join(here, '..', '168', 'img', s.img))).map(s => s.img);
 say(!missing.length, 'every picture exists' + (missing.length ? ': ' + missing.join(', ') : ''));
 const dec = (t) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const page = dec(html);
