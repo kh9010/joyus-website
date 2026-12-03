@@ -1,0 +1,38 @@
+/* Study 146: the skeleton, type, close and footer of 133 and 137 (after 105/106), shared by the three pages. Each page adds only its own middle. */
+:root{--hi:#F2C94A;--bg:#fff;--ink:#2C3544;--soft:#54606F;--fade:#8892A0;--pink:#E91E7B;--pinkT:#B8155F;--rule:rgba(44,53,68,.14);--sans:'Space Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:18px/1.45 var(--sans);color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,40px);font-size:15px;background:linear-gradient(var(--bg) 70%,transparent)}
+.top .wm{font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.top nav{display:flex;gap:18px}.top nav a{text-decoration:none}
+#run{position:relative;height:640vh}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:var(--bg)}
+.layer{position:absolute;left:clamp(16px,5vw,80px);right:clamp(16px,5vw,80px);top:50%;transform:translateY(-50%);max-width:1240px;margin:0 auto}
+[data-a]{opacity:0}
+#q{max-width:17ch;text-align:center;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em;margin:0 auto}
+.lab{margin:0 0 clamp(10px,2vh,20px);font-size:14px;color:var(--soft)}
+.big{margin:0;font:700 clamp(1.5rem,3.6vw,3.2rem)/1.1 var(--sans);letter-spacing:-.032em}
+.num{margin:0;font:700 clamp(3.4rem,10vw,9rem)/.9 var(--sans);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.num.p{color:var(--pinkT)}
+.sub{margin:8px 0 0;font-size:clamp(.95rem,1.3vw,1.15rem);line-height:1.3;color:var(--soft)}
+.said{margin:clamp(14px,3vh,28px) 0 0;font:500 clamp(1.05rem,1.7vw,1.5rem)/1.3 var(--sans);letter-spacing:-.015em}
+.cap{margin:clamp(12px,2.6vh,28px) 0 0;font:700 clamp(1.4rem,2.6vw,2.3rem)/1.1 var(--sans);letter-spacing:-.03em;max-width:30ch}
+figure{margin:0}figure img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px var(--rule)}
+figcaption{margin-top:8px;font-size:14px;color:var(--soft)}
+.mark{padding:.02em .1em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;background-image:linear-gradient(var(--hi),var(--hi));background-repeat:no-repeat;background-position:0 50%;background-size:0% 100%;transition:background-size .6s cubic-bezier(.2,.8,.2,1)}
+.mark.lit,.lit .mark{background-size:100% 100%}
+.fact{display:inline-block;margin-top:10px;padding:2px 8px;font-size:14px;line-height:1.4;color:var(--pinkT);border:1px dashed var(--pinkT);border-radius:4px}
+.ans{padding:clamp(60px,14vh,150px) clamp(16px,4vw,60px) 0}
+.ans h2{margin:0;max-width:19ch;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em}
+.ans h2 u{text-decoration:none;box-shadow:inset 0 -.14em 0 var(--hi)}
+.ans p{margin:clamp(22px,4vh,40px) 0 0;max-width:30ch;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.3;font-weight:500;color:var(--soft)}
+/* Divya, 1 Dec: at the end, a block that "just describes everything in plain words" */
+.plain{margin:clamp(48px,9vh,100px) clamp(16px,4vw,60px) 0;padding-top:18px;border-top:2px solid var(--ink);max-width:68ch}
+.plain h3{margin:0 0 10px;font-size:14px;font-weight:500;color:var(--soft)}
+.plain p{margin:0;font-size:clamp(1rem,1.3vw,1.15rem);line-height:1.55}
+.hi{padding:clamp(36px,7vh,80px) clamp(16px,4vw,60px) clamp(40px,8vh,90px)}
+.hi a{font:700 clamp(1.5rem,3.3vw,2.9rem)/1.05 var(--sans);letter-spacing:-.03em;text-decoration:none;border-bottom:4px solid var(--pink)}
+.foot{padding:0 clamp(16px,4vw,60px) 34px;color:var(--soft);font-size:14px}
+@media(max-width:760px){.top nav{display:none}.num{font-size:3.4rem}.said{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){.mark,.cm,.row{transition:none}}
