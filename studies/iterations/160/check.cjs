@@ -1,4 +1,4 @@
-// Study 160: Pratham USA Reactivation and retention, as questions (the way the work deck puts it is no. 01 of 159).
+// Study 160: Pratham USA Donor retention, as questions (the way the work deck puts it is no. 01 of 159).
 //  - 16: as many as stayed different from each other; each opens on a question about what someone is trying to do, not on a page of the product
 //  - no two share a question, a close, a picture, a quote or an opening line
 //  - each has three running lines, a close that says what Joyus does, and a picture that exists

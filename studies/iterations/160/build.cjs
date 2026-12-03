@@ -21,7 +21,7 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>160 / Pratham USA Reactivation and retention, ${S.length} questions — Joyus homepage</title>
+<title>160 / Pratham USA Donor retention, ${S.length} questions — Joyus homepage</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap">
@@ -47,7 +47,7 @@ const html = `<!doctype html>
 </head>
 <body>
 <main>
-<h1>Pratham USA Reactivation and retention, ${S.length} questions</h1>
+<h1>Pratham USA Donor retention, ${S.length} questions</h1>
 <div class="picks"><span class="count" id="count">0 picked</span><button id="copy">Copy picks</button><button class="quiet" id="clear">Clear</button></div>
 
 ${items}

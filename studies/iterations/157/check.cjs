@@ -1,6 +1,6 @@
 // Study 157: Pratham, the thesis page for both pieces, and the line between them.
 //  - They had, They asked for, The line, then the two pieces side by side, each with We found, We built and a thesis
-//  - the two pieces carry the site map's names, in the site map's order
+//  - the two pieces in the site map's order; the second under the name Kahran gave it on 3 Dec
 //  - every picture is a link to its own full file, and exists
 //  - every quoted line is in sources.txt, word for word (the work deck's pages 33-36, the pictures of the
 //    deliverables, Kahran's 2021 write-up, and Kahran's and Divya's own spoken lines)
@@ -16,7 +16,7 @@ const src = fs.readFileSync(path.join(here, 'sources.txt'), 'utf8');
 const steps = [...html.matchAll(/<section class="step[^"]*">\s*<h2>([^<]+)<\/h2>/g)].map(m => m[1]);
 say(steps.join(' / ') === 'They had / They asked for / The line', 'the shared steps in order: ' + steps.join(' / '));
 const pieces = [...html.matchAll(/<section class="piece" id="[ab]">\s*<h2>([^<]+)<\/h2>/g)].map(m => m[1]);
-say(pieces.join(' / ') === 'Pratham USA Donor research / Pratham USA Reactivation and retention', 'two pieces, named as on the site map: ' + pieces.join(' / '));
+say(pieces.join(' / ') === 'Pratham USA Donor research / Pratham USA Donor retention', 'two pieces, the second under the name Kahran gave it on 3 Dec (the site map still has the old one): ' + pieces.join(' / '));
 const parts = html.split('<section class="piece"').slice(1);
 say(parts.length === 2 && parts.every(p => { const h = [...p.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m => m[1]).join(' / '); return h === 'We found / We built' && p.indexOf('class="thesis"') > p.lastIndexOf('<h3>'); }), 'each piece: We found, We built, then its thesis');
 say(parts.every(p => (p.split('class="thesis"')[1].split('</div>')[0].match(/<p>/g) || []).length === 3), 'three lines to a thesis');

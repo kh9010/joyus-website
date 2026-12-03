@@ -11,7 +11,7 @@ const say = (ok, msg) => { if (!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL
 const T = JSON.parse(fs.readFileSync(path.join(here, 'told.json'), 'utf8'));
 const html = fs.readFileSync(path.join(here, 'index.html'), 'utf8');
 const all = [...T.a.lines, ...T.b.lines, ...T.both];
-say(T.a.title === 'Pratham USA Donor research' && T.b.title === 'Pratham USA Reactivation and retention', 'the two pieces, named as on the site map');
+say(T.a.title === 'Pratham USA Donor research' && T.b.title === 'Pratham USA Donor retention', 'the two pieces, the second under the name Kahran gave it on 3 Dec (the site map still has the old one)');
 say(T.a.lines.length === 6 && T.b.lines.length === 6 && T.both.length === 2, 'six lines a piece, two for both');
 say(all.every(l => /^(Kahran|Divya)$/.test(l.who) && /20\d\d/.test(l.when)), 'each line says who and when');
 say(new Set(all.map(l => l.say)).size === all.length, 'no line twice');
