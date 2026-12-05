@@ -10,7 +10,7 @@
 //  - reduced motion: the reel stands still (no animation, the repeat set hidden, scrollable by hand); otherwise it moves;
 //  - report.json (1440x900, 390x844, 390x844 reduced): no page error, nothing sideways or off the screen, nothing under 14px,
 //    every picture loads; in b the story has not started while the section is on screen, and on both pages the names still
-//    land 0, 2, 6 at the story's beats; pictures newer than the pages.
+//    land 0, 2, 6 at the story's beats; report.json is of the pages as they are now (sha1 of each, not file times).
 //   node studies/iterations/191/check.cjs
 const fs = require('node:fs'), path = require('node:path'), here = __dirname;
 let failures = 0;
@@ -18,6 +18,7 @@ const say = (c, m) => { if (!c) failures++; console.log((c ? '  ok   ' : '  FAIL
 const read = (f) => fs.readFileSync(path.join(here, f), 'utf8');
 const c156 = read('../156/c.html'), index = read('index.html'), words = JSON.parse(read('words.json')), r = JSON.parse(read('report.json'));
 const W = words.lines;
+const sha = (f) => require('node:crypto').createHash('sha1').update(fs.readFileSync(path.join(here, f))).digest('hex');
 const SEC = /<!--191-->\n[\s\S]*?<!--\/191-->\n/g, CSS = /\/\*191:[\s\S]*?\/\*\/191\*\/\n/g;
 const SCROLL = ['clamp(0, scrollY / Math.max(1,', 'clamp(0, (scrollY - run.offsetTop) / Math.max(1,'];
 const tag182 = (read('../182/o/ewc-1.html').match(/<div class="b182 b182-tag">\n?([^<]+)<\/div>/) || [])[1];
@@ -60,7 +61,7 @@ for (const pg of ['a', 'b']) {
   say(!digits.length, 'no figure in any line but the tag' + (digits.length ? ': ' + digits.join(', ') : ''));
   say(/@media\(prefers-reduced-motion:reduce\)\{\.strip\{animation:none\}\.reel\{overflow-x:auto\}\.strip img\[aria-hidden\]\{display:none\}\}/.test(c[0] || ''), 'reduced motion: the reel stops, scrolls by hand, the repeat set hidden');
   // what was seen
-  say(new Date(r.at) >= fs.statSync(path.join(here, pg + '.html')).mtime, 'the pictures are newer than the page');
+  say(r.pages[pg].sha === sha(pg + '.html'), 'report.json measured the page as it is now (sha1)');
   for (const tag of ['wide', 'phone', 'still']) {
     const v = r.pages[pg][tag], S = v.sum;
     say(!v.errors.length, tag + ': no page error' + (v.errors.length ? ': ' + v.errors[0] : ''));

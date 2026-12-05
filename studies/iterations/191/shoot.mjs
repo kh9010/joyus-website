@@ -2,6 +2,7 @@
 //   node studies/iterations/191/shoot.mjs                              wide, phone, and phone with reduced motion -> shots/, report.json
 //   BASE=http://127.0.0.1:8795 node studies/iterations/191/shoot.mjs   another server (default: the studies server on 8794)
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chrome, sleep } from './cdp.mjs';
@@ -55,7 +56,8 @@ try {
       views[tag] = v;
       console.log(pg, tag, 'errors', v.errors.length, v.errors[0] || '');
     }
-    report.pages[pg] = views;
+    // the page's sha1 goes in the report, so the check knows the pictures are of the page as it is (not by file times)
+    report.pages[pg] = { ...views, sha: crypto.createHash('sha1').update(fs.readFileSync(path.join(here, pg + '.html'))).digest('hex') };
   }
   fs.writeFileSync(path.join(here, 'report.json'), JSON.stringify(report, null, 1));
 } finally { c.close(); }
