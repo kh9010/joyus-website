@@ -111,7 +111,8 @@ test(!badState.length, rows.length + ' items × ' + STAGES.length + ' cells: eve
 
 // 5. every study cited exists
 const cited = new Set();
-for (const m of JSON.stringify(D.tree).matchAll(/Stud(?:y|ies) (\d\d(?:(?:, | and | to )\d\d)*)/g)) (m[1].match(/\d\d/g) || []).forEach(n => cited.add(n));
+// two or three digits: Study 174 is 174, not 17
+for (const m of JSON.stringify(D.tree).matchAll(/Stud(?:y|ies) (\d{2,3}(?:(?:, | and | to )\d{2,3})*)/g)) (m[1].match(/\d{2,3}/g) || []).forEach(n => cited.add(n));
 const gone = [...cited].filter(n => !fs.existsSync(path.join(here, '../iterations', n)));
 test(!gone.length, cited.size + ' studies cited, all exist' + (gone.length ? ': not ' + gone.join(', ') : ''));
 

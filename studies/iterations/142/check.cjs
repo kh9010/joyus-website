@@ -13,8 +13,8 @@ const repo = path.resolve(here, '..', '..', '..');
 let bad = 0;
 const say = (ok, msg) => { if (!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL ') + msg); };
 const html = fs.readFileSync(path.join(here, 'case.html'), 'utf8');
-const Q = JSON.parse(fs.readFileSync(path.join(here, '..', '102', 'questions.json'), 'utf8'))[13];
-say(html.includes('<h1 id="q">' + Q.q + '</h1>'), 'the question is no. 14 from Study 102, word for word');
+const QUESTION = 'How do you fix onboarding?';
+say(html.includes('<h1 id="q">' + QUESTION + '</h1>'), 'the question is Kahran\'s (2 Dec), word for word: ' + QUESTION);
 const CAP = 'Unknown unknown can always be cut into known unknowns with the right tools and model.';
 say(html.includes('<p class="cap" id="c-end"><b>' + CAP + '</b></p>'), 'the end caption is Kahran\'s, word for word: ' + CAP);
 const NOTES = ['Onboarding for a diverse consumer base requires building many doors.', 'UX needs to ground and contextualize the user, especially when the product narrative is unfamiliar.',
