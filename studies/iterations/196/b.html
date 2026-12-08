@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quiet, windowed, deep — Joyus homepage</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500&display=swap" rel="stylesheet">
+<!--
+  ART DIRECTION, written before the CSS.
+  Idea       The blank in "We reimagine ____" is an opening, and the work is what you see through it.
+             Stones are windows cut into a white page.
+  Feeling    A quiet white wall with the work glowing behind it. The studio steps back.
+  Bold thing The blank is a real opening the width of the headline, with the client's work inside it.
+  Type       Space Grotesk 300, very large and tight; 500 only where something is chosen or named.
+  Colour     None of our own. Ink on white. Every colour on the page belongs to a client.
+  Surface    One depth: the windows are cut in, lit from above. Nothing is raised, nothing has a border.
+  Shape      Only the windows are stones. Words, links and fields have no container at all.
+  Pictures   One picture seen through several openings at once.
+  Motion     The picture behind the openings changes; the openings stay.
+-->
+<style>
+:root { --ink: #222; --soft: #76716b; --line: #dedad5 }
+* { box-sizing: border-box; margin: 0 }
+body { background: #fff; color: var(--ink); font-family: 'Space Grotesk', sans-serif; font-weight: 300; -webkit-font-smoothing: antialiased }
+.board { width: 1440px; margin: 0 auto; padding: 64px 72px 120px }
+b, strong { font-weight: 500 }
+
+.top { display: flex; align-items: baseline; justify-content: space-between; height: 60px }
+.mark { font-weight: 500; font-size: 26px; letter-spacing: -.04em }
+.top nav { display: flex; gap: 44px; font-size: 18px }
+
+.hero { margin-top: 110px }
+.hero h1 { font-weight: 300; font-size: 168px; line-height: .88; letter-spacing: -.065em }
+.hero .said { display: block; margin-left: -8px }
+.opening { position: relative; display: block; height: 214px; margin: 26px 0 0 -6px; width: 1180px }
+.opening span { position: absolute; z-index: 1; left: 44px; bottom: 30px; color: var(--ink); font-weight: 500; font-size: 150px; line-height: .88; letter-spacing: -.06em }
+.hero p { margin-top: 44px; font-size: 24px; line-height: 1.3; letter-spacing: -.02em; color: var(--soft); max-width: 28em }
+
+.pills { margin-top: 128px; display: flex; gap: 46px; align-items: center; font-size: 22px; letter-spacing: -.02em; color: var(--soft) }
+.pills .on { position: relative; color: var(--ink); padding: 16px 30px 19px 28px; margin-right: -8px }
+.pills .on b { position: relative; z-index: 1 }
+
+.work { margin-top: 34px; display: grid; grid-template-columns: 884px 1fr; gap: 64px; align-items: end }
+.wall { position: relative; height: 560px }
+.work .say { font-size: 40px; line-height: 1.06; letter-spacing: -.045em }
+.work .meta { margin-top: 32px; font-size: 18px; line-height: 1.4; color: var(--soft) }
+.work .meta b { color: var(--ink); display: block; font-size: 20px }
+.work a { display: inline-block; margin-top: 26px; color: var(--ink); font-weight: 500; font-size: 20px; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px }
+
+.label { margin: 140px 0 34px; font-size: 22px; letter-spacing: -.02em; color: var(--soft) }
+.logos { display: grid; grid-template-columns: repeat(6, 1fr); column-gap: 24px; font-size: 27px; letter-spacing: -.045em; line-height: 1; white-space: nowrap }
+.logos span { padding: 26px 0 30px; border-top: 1px solid var(--line) }
+.logos span:nth-child(n+7) { border-bottom: 1px solid var(--line) }
+
+.two { display: grid; grid-template-columns: 600px 1fr; gap: 96px; align-items: start }
+.who { position: relative; height: 430px }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; font-size: 18px; line-height: 1.35; color: var(--soft) }
+.names b { display: block; color: var(--ink); font-size: 30px; font-weight: 300; letter-spacing: -.05em; line-height: 1.1 }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+.field { position: relative; display: block; height: 92px; padding: 0 34px } .field.f2 { margin-left: -14px; padding-left: 48px } .field.f3 { grid-column: 1 / -1; height: 230px; padding: 26px 36px }
+.field > :not(svg) { position: relative; z-index: 1; height: 100% }
+.form input, .form textarea { min-width: 0; width: 100%; font: inherit; font-size: 30px; letter-spacing: -.04em; color: var(--ink); background: none; border: 0; outline: 0; resize: none; padding: 0 }
+.form input, .form textarea { font-size: 24px }
+.form ::placeholder { color: var(--soft); opacity: 1 }
+.send { position: relative; margin-top: 34px; padding: 20px 40px 24px 36px; font: inherit; font-weight: 500; font-size: 22px; letter-spacing: -.02em; color: var(--ink); background: none; border: 0; cursor: pointer }
+.send span { position: relative; z-index: 1 }
+</style>
+</head>
+<body>
+<div class="board">
+
+<div class="top">
+  <div class="mark">joyus</div>
+  <nav><span>Work</span><span>About</span><span>Say hi</span></nav>
+</div>
+
+<div class="hero" data-shot="hero" data-shot-pad="60">
+  <h1><span class="said">We reimagine</span>
+  <span class="opening" id="opening" data-img="../70/img/everything.jpg" data-cut="0,7 99,0 100,90 1.2,100" data-r="50" data-pos="xMidYMid"><span>brand &amp; identity</span></span></h1>
+  <p>[the two-line description: still to write]</p>
+</div>
+
+<div class="pills" data-shot="pills">
+  <span class="on"><b>Brand &amp; Identity</b></span>
+  <span>Website &amp; Product</span><span>Strategy</span><span>Storytelling</span><span>Experiments</span>
+</div>
+
+<div class="work" data-shot="work">
+  <div class="wall" id="wall" data-img="../70/img/everything.jpg"></div>
+  <div>
+    <p class="say">For Secret Senses, we drew the identity, illustrations and packaging for an Indian hair-care brand.</p>
+    <p class="meta"><b>Secret Senses</b>Identity, packaging, illustration</p>
+    <a href="../70/branding.html">See the work</a>
+  </div>
+</div>
+
+<div class="label">Who we’ve worked with</div>
+<div class="logos" data-shot="logos">
+  <span>Klydo</span><span>TomboyX</span><span>Agemo</span><span>Pratham USA</span><span>ConveGenius</span><span>Rachna Nivas</span>
+  <span>Tatsam</span><span>XTDB</span><span>Gliitch</span><span>Secret Senses</span><span>EWC</span><span>[logo]</span>
+</div>
+
+<div class="label">About</div>
+<div class="two" data-shot="people">
+  <div>
+    <div class="who" id="who"></div>
+    <div class="names"><div><b>Kahran Singh</b>[one line]</div><div><b>Divya Tak</b>[one line]</div></div>
+  </div>
+  <div>
+    <div class="form">
+      <label class="field" data-cut="0,5 100,0 95,100 1,96"><input placeholder="Name" aria-label="Name"></label><label class="field f2" data-cut="5,0 99,4 100,100 0,100"><input placeholder="Email" aria-label="Email"></label>
+      <label class="field f3" data-cut="0,2 100,0 99,97 1.5,100"><textarea placeholder="What’s on your mind" aria-label="What’s on your mind"></textarea></label>
+    </div>
+    <button class="send" id="send" data-cut="3,6 100,0 97,100 0,93" data-r="22"><span>Send</span></button>
+  </div>
+</div>
+
+</div>
+<script type="module">
+import { S, el, roundPath, pct, under, pictureIn, bbox } from './kit.js';
+await document.fonts.ready;
+
+// an opening cut into the page: what is behind it, and the shade its own edge throws, from above
+function opening(svg, d, behind) {
+  const g = el('g', {}, svg); behind(g, d);
+  const id = 'in' + Math.random().toString(36).slice(2), defs = el('defs', {}, svg), cp = el('clipPath', { id }, defs); el('path', { d }, cp);
+  const f = el('filter', { id: id + 'f', x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs); el('feGaussianBlur', { stdDeviation: 4 }, f);
+  const inner = el('g', { 'clip-path': `url(#${id})` }, svg);
+  el('path', { d, fill: 'none', stroke: 'rgba(30,22,14,.2)', 'stroke-width': 9, filter: `url(#${id}f)`, transform: 'translate(0 4)' }, inner);
+}
+const picture = (href, box, pos) => (g, d) => pictureIn(g, d, href, box, pos);
+
+// the blank
+const o = document.getElementById('opening'), ow = o.offsetWidth, oh = o.offsetHeight, od = roundPath(pct(o.dataset.cut, ow, oh), +o.dataset.r);
+opening(under(o), od, (g, d) => { pictureIn(g, d, o.dataset.img, { x: -ow * 1.6, y: 0, w: ow * 3.333, h: ow * 2.222 }, 'xMidYMid'); });
+
+// the work: one picture, seven openings
+const wall = document.getElementById('wall'), ww = wall.offsetWidth, wh = wall.offsetHeight, shape = S.rrect(0, 0, ww, wh, 46);
+// one large opening holds the whole picture; two small ones beside it hold two more
+const seeds = [[ww * .36, wh * .5], [ww * .9, wh * .2], [ww * .88, wh * .8]], unit = ww * wh / 3, wsvg = under(wall), cells = S.cells(seeds, shape, 22, [unit * .62, -unit * .1, -unit * .1]);
+const shown = [[wall.dataset.img, 'xMidYMid'], ['../70/img/hero.jpg', 'xMidYMid'], ['../70/img/label.jpg', 'xMidYMid']];
+cells.forEach((c, i) => { if (c.length > 2) opening(wsvg, roundPath(c, 48), picture(shown[i][0], bbox(c), shown[i][1])); });
+
+// the two of us: openings waiting for their photos
+const who = document.getElementById('who'), hw = who.offsetWidth, hh = who.offsetHeight, hshape = S.rrect(0, 0, hw, hh, 50), hsvg = under(who);
+const grad = el('linearGradient', { id: 'wait', x1: 0, y1: 0, x2: 0, y2: 1 }, el('defs', {}, hsvg)); el('stop', { offset: 0, 'stop-color': '#e9e5df' }, grad); el('stop', { offset: 1, 'stop-color': '#f6f3ef' }, grad);
+S.cells([[hw * .23, hh * .44], [hw * .77, hh * .56]], hshape, 22).forEach((c, i) => {
+  opening(hsvg, roundPath(c, 54), (g, d) => el('path', { d, fill: 'url(#wait)' }, g));
+  const m = S.centre(c), t = el('text', { x: m[0], y: m[1], 'text-anchor': 'middle', 'font-size': 16, fill: '#76716b' }, hsvg); t.textContent = '[photo]';
+});
+
+// the one thing you press
+const send = document.getElementById('send'); el('path', { d: roundPath(pct(send.dataset.cut, send.offsetWidth, send.offsetHeight), +send.dataset.r), fill: '#f25aa3' }, under(send));
+document.querySelectorAll('.field').forEach(f => opening(under(f), roundPath(pct(f.dataset.cut, f.offsetWidth, f.offsetHeight), 26), (g, d) => el('path', { d, fill: '#f4f2ef' }, g)));
+const on = document.querySelector('.pills .on'); el('path', { d: roundPath(pct('2,8 100,0 98,100 0,90', on.offsetWidth, on.offsetHeight), 22), fill: '#f25aa3' }, under(on));
+
+window.__report = () => [];
+window.__ready = true;
+</script>
+</body>
+</html>
