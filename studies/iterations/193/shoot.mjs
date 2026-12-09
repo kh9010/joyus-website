@@ -1,0 +1,214 @@
+// Study 193: the desk driven in headless Chrome, end to end; writes report.json, which check.cjs reads (so verify.cjs
+// needs no Chrome). Starts its own studies server on PORT (default 8798) with NOTES= on a throwaway file seeded with
+// other desks' notes, so the real studies/words-desk/notes.json is never written. node studies/iterations/193/shoot.mjs
+//  - every page and variant opens in the frame; every row's selector finds exactly one element (also: its second place),
+//    with the row's words, and no element is two rows' (audit)
+//  - focusing each row takes the page to where that line is shown (D193.seen of 1 = all of it on screen and shown)
+//  - typing in a row changes that line in the page; "Page's words" puts the page's own back
+//  - a click on a line in the page focuses its row; quoted rows have nothing to type in
+//  - wide (1440x900) and phone (390x844): no sideways scroll, nothing under 15px, taps 44px+, fields 16px+;
+//    on a phone a tap on a line opens it in the sheet, and typing there changes the page
+//  - saving: typed words reach notes.json through the server and the other desks' notes stay; a failed save keeps the
+//    words in the browser and says "not saved"; a reload brings them back and sends them
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { chrome, sleep } from './cdp.mjs';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const PORT = +process.env.PORT || 8798, BASE = 'http://127.0.0.1:' + PORT;
+let visits = 0;
+const DESKAT = () => BASE + '/studies/iterations/193/index.html?v=' + ++visits;   // a fresh address each time: a change of #hash alone fires no load
+const { pages } = JSON.parse(fs.readFileSync(path.join(here, 'pages.json'), 'utf8'));
+const lines = JSON.parse(fs.readFileSync(path.join(here, 'lines.json'), 'utf8'));
+const only = process.env.ONLY ? process.env.ONLY.split(',') : null;      // ONLY=tatsam,ewc for a quick run (the report says so)
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'study193-shoot-'));
+const NOTES = path.join(tmp, 'notes.json');
+const FOREIGN = { '140-close-headline': { pick: 3, at: '2026-12-01T00:00:00.000Z' }, '143-why-2': { note: 'say app store', at: '2026-12-02T00:00:00.000Z' } };
+fs.writeFileSync(NOTES, JSON.stringify(FOREIGN, null, 1) + '\n');
+const srv = spawn(process.execPath, [path.join(here, '..', '..', 'server.cjs')], { env: { ...process.env, PORT: String(PORT), NOTES }, stdio: 'ignore' });
+for (let i = 0; i < 50; i++) { try { if ((await fetch(BASE + '/api/study-193/notes')).ok) break; } catch {} await sleep(100); }
+
+const rep = { at: new Date().toISOString(), only, files: {}, wide: {}, phone: {}, e2e: {}, errors: [] };
+const c = await chrome();
+const ev = (s) => Promise.race([c.evaluate(s), sleep(45000).then(() => { throw new Error('no answer in 45s: ' + s.slice(0, 120)); })]);
+const ready = (file) => c.waitFor(`window.__desk193 && __desk193.ready === ${JSON.stringify(file)}`, 30000);
+const settle = async (id) => { await c.waitFor(`__desk193.seeking === null && ${JSON.stringify(id)} in __desk193.seen`, 30000); };
+const focus = async (id) => { await ev(`delete __desk193.seen[${JSON.stringify(id)}]; __desk193.focusRow(null); __desk193.focusRow(${JSON.stringify(id)}, { from: 'list' })`); await settle(id); };
+const log = (...a) => { if (process.env.VERBOSE) console.log(new Date().toISOString().slice(11, 19), ...a); };
+// the desk's own measure of itself: sideways scroll, smallest words, smallest tap, smallest field
+const MEASURE = `(() => { const vis = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && r.bottom > 0 && r.top < innerHeight; };
+  const texts = [...document.querySelectorAll('body *')].filter((e) => !e.closest('iframe') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && vis(e));
+  const taps = [...document.querySelectorAll('button, select, textarea, a')].filter(vis);
+  const small = texts.reduce((m, e) => { const f = parseFloat(getComputedStyle(e).fontSize); return f < m.f ? { f, w: e.textContent.trim().slice(0, 30) } : m; }, { f: 99, w: '' });
+  const tap = taps.reduce((m, e) => { const r = e.getBoundingClientRect(), v = Math.min(r.width, r.height); return v < m.v ? { v: Math.round(v), w: (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 30) } : m; }, { v: 999, w: '' });
+  const fields = [...document.querySelectorAll('textarea, select')].filter(vis).map((e) => parseFloat(getComputedStyle(e).fontSize));
+  return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth, smallest: small.f, smallestWhat: small.w, tapMin: tap.v, tapWhat: tap.w, fieldMin: fields.length ? Math.min(...fields) : 99 }; })()`;
+async function typeInto(selector, text) {
+  if (!(await ev(`(() => { const t = document.querySelector(${JSON.stringify(selector)}); if (!t) return false; t.focus(); t.select(); return true; })()`))) throw new Error('nothing to type in at ' + selector);
+  await c.send('Input.insertText', { text });
+}
+async function clickAt(x, y) {
+  for (const type of ['mousePressed', 'mouseReleased']) await c.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+  // and the pointer back over the list, where his is when he types: left over the page, it hovers (150 dims the
+  // versions the pointer is not on, which hid two of them from the next page's look)
+  await c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 8, y: 8 });
+}
+
+try {
+  // ---- wide: every page, every variant, every row ---------------------------------------------------------
+  await c.visit(DESKAT() + '#tatsam', 1440, 900);
+  await ready(pages[0].files[0][0]);
+  rep.wide.desk = await ev(MEASURE);
+  for (const P of pages) {
+    if (only && !only.includes(P.id)) continue;
+    for (const [file] of P.files) {
+      await ev(`__desk193.open(${JSON.stringify(P.id)}, ${JSON.stringify(file)})`);
+      await ready(file);
+      const R = rep.files[file] = { page: P.id, audit: await ev('__desk193.audit()'), seen: {}, locked: {}, typed: null, clicked: null };
+      const rows = lines.filter((l) => l.at[file]);
+      for (const l of rows) {
+        const t0 = Date.now();
+        await focus(l.id);
+        log(file, l.id, Date.now() - t0 + 'ms');
+        R.seen[l.id] = await ev(`__desk193.seen[${JSON.stringify(l.id)}]`);
+        if (l.kind === 'q') R.locked[l.id] = await ev(`!document.querySelector('#r-${l.id} textarea') && !!document.querySelector('#r-${l.id} .qt')`);
+      }
+      // typing reaches the page: the first line of ours the page shows as plain words
+      const t = rows.find((l) => l.kind !== 'q' && !l.live && !l.appended);
+      if (t) {
+        await focus(t.id);
+        log('typing', t.id);
+        const words = 'Typed on the desk ' + P.id;
+        await typeInto(`#r-${t.id} textarea.words`, words);
+        await sleep(50);
+        const shown = await ev(`__desk193.shown(${JSON.stringify(t.id)})`);
+        await ev(`document.querySelector('#r-${t.id} .acts button').click()`);
+        await c.waitFor(`__desk193.state().drafts[${JSON.stringify(t.id)}] === undefined`, 10000);
+        const back = await ev(`__desk193.shown(${JSON.stringify(t.id)})`);
+        log('typed', t.id);
+        R.typed = { id: t.id, words, shown, back, text: t.text };
+      }
+      // the appended closing section: typed words show in it too
+      const a = rows.find((l) => l.appended === 'came');
+      if (a) {
+        await focus(a.id);
+        await typeInto(`#r-${a.id} textarea.words`, 'A result, in his words');
+        await sleep(50);
+        R.endTyped = { id: a.id, shown: await ev(`__desk193.shown(${JSON.stringify(a.id)})`), seen: await ev(`D193.best(document.getElementById('frame').contentWindow, __desk193.els(${JSON.stringify(a.id)}))`) };
+        await ev(`document.querySelector('#r-${a.id} .acts button').click()`);
+        await c.waitFor(`__desk193.state().drafts[${JSON.stringify(a.id)}] === undefined`, 10000);
+      }
+      // a click on a line in the page focuses its row: the last line focused that is shown now
+      const k = [...rows].reverse().find((l) => !l.appended && !l.seekWith && l.kind !== 'q');
+      log('clicking');
+      if (k) {
+        log('k', k.id);
+        await focus(k.id);
+        await ev(`__desk193.focusRow(${JSON.stringify(rows[0].id)}, { from: 'page' })`);     // move the focus away without moving the page
+        const pt = await ev(`(() => { const f = document.getElementById('frame').getBoundingClientRect(); const e = __desk193.els(${JSON.stringify(k.id)}).find((x) => D193.seen(document.getElementById('frame').contentWindow, x) > 0.9); if (!e) return null; const r = e.getClientRects()[0]; return [f.left + r.left + Math.min(r.width / 2, 24), f.top + r.top + r.height / 2]; })()`);
+        if (pt) await clickAt(pt[0], pt[1]);
+        log('clicked', JSON.stringify(pt));
+        await sleep(100);
+        R.clicked = { id: k.id, focus: await ev('__desk193.state().focus'), pt, active: await ev('document.activeElement && document.activeElement.dataset.row || null') };
+      }
+    }
+  }
+
+  // ---- saving, wide ----------------------------------------------------------------------------------------
+  const E = rep.e2e;
+  await ev(`__desk193.open('tomboyx')`); await ready('150/case.html');
+  await focus('150-open-when');
+  await typeInto('#r-150-open-when textarea.words', 'A company everyone loved, out of runway');
+  await c.waitFor(`document.querySelector('#r-150-open-when').dataset.state !== 'saved'`, 5000);
+  await c.waitFor(`document.querySelector('#r-150-open-when').dataset.state === 'saved'`, 10000);
+  let file = JSON.parse(fs.readFileSync(NOTES, 'utf8'));
+  E.saved = file['150-open-when'] && file['150-open-when'].text === 'A company everyone loved, out of runway' && !!file['150-open-when'].at;
+  E.foreignKept = Object.keys(FOREIGN).every((k) => JSON.stringify(file[k]) === JSON.stringify(FOREIGN[k]));
+  E.order = Object.keys(file);
+  E.status = await ev(`document.getElementById('status').textContent`);
+  // another desk writes while this one is open: the next save here keeps it (the handler reads the file fresh)
+  file['142-tag-1'] = { note: 'shorter', at: '2026-12-09T00:00:00.000Z' };
+  fs.writeFileSync(NOTES, JSON.stringify(file, null, 1) + '\n');
+  await focus('150-open-when');
+  await typeInto('#r-150-open-when textarea.note', 'his note');
+  await c.waitFor(`document.querySelector('#r-150-open-when').dataset.state !== 'saved'`, 5000);
+  await c.waitFor(`document.querySelector('#r-150-open-when').dataset.state === 'saved'`, 10000);
+  file = JSON.parse(fs.readFileSync(NOTES, 'utf8'));
+  log('file', JSON.stringify(file));
+  E.midKept = !!(file['142-tag-1'] && file['142-tag-1'].note === 'shorter' && file['150-open-when'] && file['150-open-when'].note === 'his note');
+  // a save that fails: the words stay, the row says so, the status warns
+  await ev(`window.__f = window.fetch; window.fetch = (u, o) => (String(u).includes('/api/study-193/note') && o && o.method === 'POST' ? Promise.reject(new TypeError('down')) : __f(u, o))`);
+  await focus('150-r1-did');
+  await typeInto('#r-150-r1-did textarea.words', 'A down round, the hardest conversation');
+  await c.waitFor(`/not saved/.test(document.querySelector('#r-150-r1-did .tag.st').textContent) && !document.querySelector('#r-150-r1-did').dataset.state.startsWith('saving')`, 10000);
+  await sleep(900);
+  E.failedTag = await ev(`document.querySelector('#r-150-r1-did .tag.st').textContent`);
+  E.failedStatus = await ev(`document.getElementById('status').textContent`);
+  E.failedWarn = await ev(`document.getElementById('status').classList.contains('warn')`);
+  E.failedKept = await ev(`JSON.parse(localStorage.getItem('study-193-drafts'))['150-r1-did'].text`);
+  E.failedNotWritten = !('150-r1-did' in JSON.parse(fs.readFileSync(NOTES, 'utf8')));
+  E.failedPreview = await ev(`__desk193.shown('150-r1-did')`);
+  // reload: the unsaved words come back and are sent
+  await c.visit(DESKAT() + '#tomboyx', 1440, 900); await ready('150/case.html');
+  await c.waitFor(`document.querySelector('#r-150-r1-did').dataset.state === 'saved'`, 10000);
+  E.reloadValue = await ev(`document.querySelector('#r-150-r1-did textarea.words').value`);
+  E.reloadSent = JSON.parse(fs.readFileSync(NOTES, 'utf8'))['150-r1-did']?.text === 'A down round, the hardest conversation';
+  E.reloadSavedValue = await ev(`document.querySelector('#r-150-open-when textarea.words').value`);
+  E.reloadPreview = await ev(`__desk193.shown('150-open-when')`);
+  E.owedAfter = await ev(`__desk193.owed('150-open-when')`);
+  // a shared row (144's id): saved here, it is the note 144's desk shows for the same line
+  await ev(`__desk193.open('agemo-strategy')`); await ready('142/case.html');
+  E.sharedSeen = await ev(`document.querySelector('#r-142-tag-1 textarea.note').value`);
+  rep.wide.after = await ev(MEASURE);
+
+  // ---- phone ----------------------------------------------------------------------------------------------
+  await c.visit(DESKAT() + '#agemo-strategy', 390, 844); await ready('142/case.html');
+  rep.phone.page = await ev(MEASURE);
+  rep.phone.sideHidden = await ev(`getComputedStyle(document.getElementById('side')).display === 'none'`);
+  // tap a line where it shows: the question, at the top
+  await focus('142-question');
+  await ev(`__desk193.focusRow('142-footer', { from: 'page' })`); await ev(`document.getElementById('sdone').click()`);
+  const pt = await ev(`(() => { const f = document.getElementById('frame').getBoundingClientRect(); const e = __desk193.els('142-question')[0]; const r = e.getClientRects()[0]; return [f.left + r.left + Math.min(r.width / 2, 24), f.top + r.top + r.height / 2]; })()`);
+  await clickAt(pt[0], pt[1]); await sleep(150);
+  rep.phone.sheet = await ev(`({ open: !document.getElementById('sheet').hidden, row: document.querySelector('#sbody [data-id]')?.dataset.id, fields: document.querySelectorAll('#sbody textarea').length })`);
+  rep.phone.sheetMeasure = await ev(MEASURE);
+  await typeInto('#sbody textarea.words', 'How do you fix a first try?');
+  await sleep(50);
+  rep.phone.sheetTyped = await ev(`__desk193.shown('142-question')`);
+  await ev(`document.querySelector('#sbody .acts button').click()`);
+  await c.waitFor(`__desk193.state().drafts['142-question'] === undefined`, 10000);
+  await ev(`document.getElementById('sdone').click()`);
+  // a quoted line tapped on a phone: the sheet shows it, nothing to type in
+  await focus('142-ask-1');
+  const q = await ev(`(() => { const f = document.getElementById('frame').getBoundingClientRect(); const e = __desk193.els('142-ask-1').find((x) => D193.seen(document.getElementById('frame').contentWindow, x) > 0.9); if (!e) return null; const r = e.getClientRects()[0]; return [f.left + r.left + Math.min(r.width / 2, 24), f.top + r.top + r.height / 2]; })()`);
+  if (q) { await clickAt(q[0], q[1]); await sleep(150); }
+  rep.phone.quoted = await ev(`({ row: document.querySelector('#sbody [data-id]')?.dataset.id, fields: document.querySelectorAll('#sbody textarea').length, qt: !!document.querySelector('#sbody .qt') })`);
+  await ev(`document.getElementById('sdone').click()`);
+  await ev(`document.getElementById('lines').click()`); await sleep(100);
+  rep.phone.lines = await ev(MEASURE);
+  rep.phone.linesShown = await ev(`getComputedStyle(document.getElementById('side')).display !== 'none' && getComputedStyle(document.getElementById('view')).display === 'none'`);
+  // the variants switch on a phone
+  await ev(`document.getElementById('lines').click()`);
+  await ev(`(() => { const s = document.getElementById('psel'); s.value = 'pratham'; s.dispatchEvent(new Event('change')); })()`); await ready('192/a.html');
+  await ev(`(() => { const s = document.getElementById('vsel'); s.value = '192/c.html'; s.dispatchEvent(new Event('change')); })()`); await ready('192/c.html');
+  rep.phone.variant = await ev(`({ file: __desk193.state().file, shown: !document.getElementById('vsel').hidden })`);
+  rep.phone.pratham = await ev(MEASURE);
+  rep.errors = c.errors.slice();
+} catch (e) {
+  // a run that stops part way still writes its report, saying so: check.cjs fails on it rather than reading an old one
+  rep.errors = [...c.errors, 'shoot.mjs stopped: ' + e.message];
+  rep.stopped = e.message;
+  console.log('stopped:', e.message);
+} finally {
+  c.close(); srv.kill();
+}
+rep.realNotesUntouched = true;   // NOTES= was a throwaway; check.cjs compares the real file itself
+const hash = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(here, f))).digest('hex').slice(0, 16);
+rep.hashes = Object.fromEntries(['index.html', 'desk.js', 'desk.css', 'seek.js', 'lines.json', 'pages.json', 'note.cjs'].map((f) => [f, hash(f)]));
+fs.writeFileSync(path.join(here, 'report.json'), JSON.stringify(rep, null, 1) + '\n');
+fs.rmSync(tmp, { recursive: true, force: true });
+console.log('report.json written', only ? '(only ' + only.join(',') + ')' : '', rep.errors.length ? rep.errors.length + ' errors' : '');

@@ -35,6 +35,8 @@ http.createServer((req, res) => {
   // so both go through 144's note.cjs, which keeps the other desk's notes (141's own note.cjs dropped ids it did not know)
   if (pathname === '/api/study-141/note' || pathname === '/api/study-141/notes') { require('./iterations/144/note.cjs')(req, res); return; }
   if (pathname === '/api/study-144/note' || pathname === '/api/study-144/notes') { require('./iterations/144/note.cjs')(req, res); return; }
+  // Study 193's writing desk writes the same file through its own note.cjs, which keeps every note it does not own
+  if (pathname === '/api/study-193/note' || pathname === '/api/study-193/notes') { require('./iterations/193/note.cjs')(req, res); return; }
   if (pathname === '/') { res.writeHead(302, { Location: '/studies/' }).end(); return; }
   if (pathname.endsWith('/')) pathname += 'index.html';
   const file = path.resolve(root, '.' + pathname);
