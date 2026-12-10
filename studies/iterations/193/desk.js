@@ -1,0 +1,414 @@
+// Study 193, the writing desk: every line of the case pages Kahran and Divya are finishing, in one place, with the
+// real page beside them changing as he types. The pages are never changed: his words are put into the page in its
+// frame, at runtime, and saved to studies/words-desk/notes.json through note.cjs (the file 141's and 144's desks share).
+//   pages.json   the pages and their variants          lines.json  every line: where it is (a selector per file), whose
+//   seek.js      finds where on a scroll-driven page a line is shown, and goes there
+//   options.json words offered for a row; a row whose words differ from the page's, or that has options, gets a
+//                dropdown: the page's words, his own, each option (picking one saves it as typing does)
+// Wide: the lines on the left, the page on the right. Typing in a row changes that line in the page at once; focusing a
+// row takes the page to where that line is shown; clicking a line in the page focuses its row. Phone (760 and under):
+// the page fills the screen; tapping a line opens it in a sheet (144's edit-on-the-page); Lines shows the list.
+// Saving: each row is sent a moment after typing stops, and on leaving it. Until the server has it, the row's words are
+// kept in this browser (localStorage) and the row says "not saved"; they are sent again when the desk next opens.
+(() => {
+  const API = '/api/study-193/note', NOTES = '../../words-desk/notes.json', KEY = 'study-193-drafts', MAX = 2000;
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const phone = () => matchMedia('(max-width:760px)').matches;
+  const S = { pages: [], lines: [], byId: {}, opts: {}, saved: {}, drafts: {}, sending: {}, failed: {}, server: null, page: null, file: null, focus: null, owed: false };
+  const timers = {}, inputs = {};          // row id -> save timer; row id -> its textareas (the list's and the sheet's)
+
+  // ---- the state of a row -----------------------------------------------------------------------------
+  try { S.drafts = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { S.drafts = {}; }
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S.drafts)); } catch {} };
+  const cur = (id) => S.drafts[id] || S.saved[id] || null;
+  const words = (id) => { const v = cur(id); return v && typeof v.text === 'string' ? v.text : null; };   // null: the page's own words
+  const noteOf = (id) => (cur(id) || {}).note || '';
+  const owed = (id) => S.byId[id].kind === 'ph' && words(id) == null;
+  const want = (id) => { const d = S.drafts[id]; if (!d) return undefined; const o = {}; if (d.text != null && d.text.trim() && d.text !== S.byId[id].text) o.text = d.text; if (d.note && d.note.trim()) o.note = d.note; return Object.keys(o).length ? o : null; };
+  const state = (id) => (S.sending[id] ? 'saving' : id in S.drafts ? 'not saved' : S.saved[id] ? 'saved' : '');
+
+  async function send(id) {
+    clearTimeout(timers[id]);
+    if (!(id in S.drafts) || S.sending[id]) return;
+    if (S.server === false) { S.failed[id] = 'no studies server'; paintRow(id); return; }
+    const sent = JSON.stringify(S.drafts[id]), save = want(id);
+    S.sending[id] = true; paintRow(id);
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ row: id, save }) });
+      if (!r.ok) throw new Error('the server said ' + r.status);
+      const back = await r.json();
+      if (back.saved) S.saved[id] = back.saved; else delete S.saved[id];
+      if (JSON.stringify(S.drafts[id]) === sent) delete S.drafts[id];       // typed again while it was going: keep the newer words
+      delete S.failed[id]; keep(); S.server = true;
+    } catch (e) { S.failed[id] = e.message.startsWith('the server') ? e.message : 'no answer from the server'; }
+    S.sending[id] = false;
+    paintRow(id); paintCounts();
+    if (id in S.drafts && !S.failed[id]) later(id);
+  }
+  const later = (id, ms = 700) => { clearTimeout(timers[id]); timers[id] = setTimeout(() => send(id), ms); };
+  function edit(id, field, value) {
+    const d = S.drafts[id] || { text: words(id) ?? S.byId[id].text, note: noteOf(id) };
+    d[field] = value;
+    S.drafts[id] = d; keep(); delete S.failed[id];
+    if (field === 'text') apply(id);
+    for (const t of inputs[id] || []) if (t.dataset.f === field && t !== document.activeElement) t.value = value;
+    paintRow(id); paintCounts();
+    later(id);
+  }
+  function clearRow(id, keepNote) {
+    const note = keepNote ? noteOf(id) : '';
+    S.drafts[id] = { text: S.byId[id].text, note }; keep();
+    for (const t of inputs[id] || []) t.value = t.dataset.f === 'text' ? S.byId[id].text : note;
+    apply(id); paintRow(id); paintCounts(); send(id);
+  }
+
+  // ---- the choices (options.json): where his words differ from the page's, or where there are options ----
+  const cut = (t) => (t.length > 64 ? t.slice(0, 63).trimEnd() + '…' : t);
+  function choices(id) {
+    const l = S.byId[id]; if (!l || l.kind === 'q') return [];
+    const opts = (S.opts[id] || []).filter((o) => o && typeof o.text === 'string' && o.text.trim() && o.text !== l.text);
+    const w = words(id), changed = w != null && w !== l.text;
+    if (!changed && !opts.length) return [];
+    const out = [{ text: l.text, page: true, label: l.text ? 'As on the page: ' + cut(l.text) : 'Empty, as on the page' }];
+    if (changed && !opts.some((o) => o.text === w)) out.push({ text: w, label: 'Your own words: ' + (w ? cut(w) : '(empty)') });
+    for (const o of opts) out.push({ text: o.text, label: cut(o.text) + (o.why ? ' · ' + o.why : '') });
+    return out;
+  }
+  function paintChoices(sel, id) {
+    const cs = choices(id), now = words(id) ?? S.byId[id].text;
+    sel.hidden = !cs.length;
+    const sig = JSON.stringify(cs.map((c) => c.label));
+    if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.replaceChildren(...cs.map((c, i) => { const o = el('option', '', c.label); o.value = String(i); return o; })); }
+    const at = cs.findIndex((c) => c.text === now);
+    if (at >= 0) sel.value = String(at);
+  }
+  function choose(id, i) {
+    const c = choices(id)[i]; if (!c) return;
+    if (c.page) clearRow(id, true); else edit(id, 'text', c.text);
+  }
+
+  // ---- the rows ---------------------------------------------------------------------------------------
+  const rowsOf = (file) => S.lines.filter((l) => l.at[file]);
+  const pageRows = (p) => S.lines.filter((l) => l.page === p.id);
+  function editor(l, inSheet) {
+    const box = el('div', 'ed');
+    if (l.kind === 'q') { box.append(el('p', 'qt', l.text)); return box; }
+    const t = el('textarea', 'words'); t.dataset.f = 'text'; t.dataset.row = l.id; t.rows = 1; t.maxLength = MAX;
+    t.value = words(l.id) ?? l.text;
+    t.setAttribute('aria-label', l.label);
+    const n = el('textarea', 'note'); n.dataset.f = 'note'; n.dataset.row = l.id; n.rows = 1; n.maxLength = MAX; n.placeholder = 'Note';
+    n.value = noteOf(l.id); n.classList.toggle('has', !!n.value);
+    n.setAttribute('aria-label', 'Note on ' + l.label);
+    const sel = el('select', 'opts'); sel.hidden = true; sel.setAttribute('aria-label', 'Words for ' + l.label);
+    sel.addEventListener('change', () => choose(l.id, +sel.value));
+    sel.addEventListener('focus', () => focusRow(l.id, { from: inSheet ? 'sheet' : 'list' }));
+    const was = el('p', 'was');
+    const acts = el('div', 'acts'), clear = el('button', '', 'Page\'s words'); clear.type = 'button';
+    acts.append(clear);
+    for (const x of [t, n]) {
+      (inputs[l.id] ||= new Set()).add(x);
+      x.addEventListener('input', () => edit(l.id, x.dataset.f, x.value));
+      x.addEventListener('focus', () => focusRow(l.id, { from: inSheet ? 'sheet' : 'list' }));
+      x.addEventListener('blur', () => { if (l.id in S.drafts) send(l.id); });
+    }
+    clear.addEventListener('click', () => clearRow(l.id));
+    box.append(t, sel, n, was, acts);
+    return box;
+  }
+  function rowEl(l) {
+    const li = el('li', 'row k-' + l.kind + (l.blurb ? ' end' : '')); li.id = 'r-' + l.id; li.dataset.id = l.id;
+    const head = el('div', 'head');
+    head.append(el('span', 'lab', l.label), el('span', 'tag w', l.kind === 'q' ? 'quoted · ' + l.whose : l.whose), el('span', 'tag st'));
+    li.append(head, editor(l, false));
+    li.addEventListener('pointerdown', (e) => { if (!e.target.closest('textarea,button,select')) focusRow(l.id, { from: 'list' }); });
+    return li;
+  }
+  function paintRow(id) {
+    const l = S.byId[id];
+    for (const li of document.querySelectorAll('[data-id="' + id + '"]')) {
+      const st = li.querySelector('.tag.st'), s = state(id);
+      if (st) { st.textContent = s === 'not saved' && S.failed[id] ? 'not saved · ' + S.failed[id] : s; st.classList.toggle('saved', s === 'saved'); }
+      li.classList.toggle('done', !owed(id));
+      li.dataset.state = s;
+      const w = words(id), was = li.querySelector('.was');
+      if (was) was.textContent = w != null && w !== l.text ? 'On the page: ' + l.text : '';
+      const acts = li.querySelector('.acts');
+      if (acts) acts.classList.toggle('has', w != null || !!noteOf(id));
+      const n = li.querySelector('textarea.note'); if (n) n.classList.toggle('has', !!n.value);
+      const sel = li.querySelector('select.opts'); if (sel) paintChoices(sel, id);
+    }
+  }
+  const owedIn = (rows) => rows.filter((l) => owed(l.id)).length;
+  function paintCounts() {
+    for (const b of document.querySelectorAll('.pick button')) { const n = owedIn(pageRows(S.pages.find((p) => p.id === b.dataset.page))); const s = b.querySelector('.n'); s.textContent = n; s.classList.toggle('z', !n); }
+    for (const b of document.querySelectorAll('.vars button')) { const n = owedIn(rowsOf(b.dataset.file)); const s = b.querySelector('.n'); s.textContent = n; s.classList.toggle('z', !n); }
+    for (const o of $('psel').options) { const p = S.pages.find((x) => x.id === o.value); o.textContent = p.title + ' · ' + owedIn(pageRows(p)); }
+    for (const o of $('vsel').options) o.textContent = o.dataset.name + ' · ' + owedIn(rowsOf(o.value));
+    const rows = rowsOf(S.file), unsaved = Object.keys(S.drafts).length;
+    let s = owedIn(rows) + ' owed · ' + rows.filter((l) => words(l.id) != null).length + ' changed';
+    if (S.server === false) s += ' · not saved to disk: no studies server; kept in this browser';
+    else if (unsaved) s += ' · ' + unsaved + ' not saved';
+    else if (S.server) s += ' · saved';
+    for (const x of [$('status'), $('pstatus')]) { x.textContent = s; x.classList.toggle('warn', S.server === false || unsaved > 0); }
+  }
+
+  // ---- the page picker --------------------------------------------------------------------------------
+  function paintPicker() {
+    const nav = $('pick'); nav.replaceChildren();
+    const psel = $('psel'); psel.replaceChildren();
+    for (const cat of [...new Set(S.pages.map((p) => p.cat))]) {
+      nav.append(el('h2', '', cat));
+      const og = el('optgroup'); og.label = cat; psel.append(og);
+      for (const p of S.pages.filter((x) => x.cat === cat)) {
+        const b = el('button'); b.type = 'button'; b.dataset.page = p.id;
+        b.append(el('span', '', p.title), el('span', 'n'));
+        b.addEventListener('click', () => open(p.id));
+        nav.append(b);
+        const o = el('option', '', p.title); o.value = p.id; og.append(o);
+      }
+    }
+    psel.addEventListener('change', () => open(psel.value));
+    $('vsel').addEventListener('change', () => open(S.page.id, $('vsel').value));
+  }
+  function open(pageId, file) {
+    const p = S.pages.find((x) => x.id === pageId) || S.pages[0];
+    file = p.files.some(([f]) => f === file) ? file : p.files[0][0];
+    if (S.page === p && S.file === file) return;
+    for (const id of Object.keys(S.drafts)) if (S.byId[id] && S.byId[id].page === (S.page && S.page.id)) send(id);
+    S.page = p; S.file = file; S.focus = null; closeSheet();
+    try { localStorage.setItem('study-193-at', JSON.stringify([p.id, file])); } catch {}
+    history.replaceState(null, '', '#' + p.id + (p.files.length > 1 ? '/' + file.split('/')[1].replace('.html', '') : ''));
+    for (const b of document.querySelectorAll('.pick button')) b.setAttribute('aria-current', String(b.dataset.page === p.id));
+    $('psel').value = p.id;
+    const vars = $('vars'); vars.replaceChildren();
+    const vsel = $('vsel'); vsel.replaceChildren(); vsel.hidden = p.files.length < 2;
+    if (p.files.length > 1) for (const [f, name] of p.files) {
+      const b = el('button'); b.type = 'button'; b.dataset.file = f; b.setAttribute('aria-pressed', String(f === file));
+      b.append(el('span', '', name), el('span', 'n')); b.addEventListener('click', () => open(p.id, f)); vars.append(b);
+      const o = el('option', '', name); o.value = f; o.dataset.name = name; vsel.append(o);
+    }
+    vsel.value = file;
+    for (const k of Object.keys(inputs)) delete inputs[k];
+    $('rows').replaceChildren(...rowsOf(file).map(rowEl));
+    rowsOf(file).forEach((l) => paintRow(l.id));
+    paintCounts();
+    load(file);
+  }
+
+  // ---- the page in its frame --------------------------------------------------------------------------
+  const frame = $('frame');
+  const F = { W: null, D: null, els: new Map(), orig: new Map(), live: new Set(), mo: null, file: null, ready: false };
+  const strip = (t) => String(t).normalize('NFC').replace(/\s+/g, '');
+  function load(file) {
+    F.ready = false; F.file = file; F.els = new Map(); F.orig = new Map(); F.live = new Set(); if (F.mo) F.mo.disconnect();
+    frame.onload = () => {
+      const t0 = Date.now();
+      const wait = () => { let ok = false; try { ok = frame.contentWindow.__ready || Date.now() - t0 > 8000; } catch {} if (ok && F.file === file) attach(); else if (F.file === file) setTimeout(wait, 80); };
+      wait();
+    };
+    frame.src = '../' + file;
+  }
+  function els(id) {
+    const l = S.byId[id], at = l && l.at[F.file];
+    if (!at || !F.D) return [];
+    let list = F.els.get(id);
+    if (!list || list.some((e) => !e.isConnected)) {
+      list = [at.sel, ...(at.also || [])].map((s) => F.D.querySelector(s)).filter(Boolean);
+      F.els.set(id, list);
+      list.forEach((e) => e.setAttribute('data-d193-row', id));
+    }
+    return list;
+  }
+  // the closing section, where the page has none: 191's form (who, what, in short, what came of it, the tag), in this page only
+  function appendEnd() {
+    appendHome();
+    const rows = rowsOf(F.file).filter((l) => l.appended && l.appended !== 'home');
+    if (!rows.length) return;
+    const D = F.D, css = D.createElement('style');
+    css.textContent = '[data-d193-end]{margin-top:clamp(40px,8vh,90px);padding:clamp(40px,8vh,90px) clamp(16px,4vw,60px) 0;border-top:1.5px solid rgba(44,53,68,.16);font-family:inherit;color:inherit;text-align:left}' +
+      '[data-d193-end] dl{margin:0;max-width:1180px}[data-d193-end] dl>div{display:grid;grid-template-columns:11ch minmax(0,1fr);column-gap:clamp(12px,2vw,32px);padding:14px 0;border-top:1.5px solid rgba(44,53,68,.16)}' +
+      '[data-d193-end] dt{padding-top:.35em;opacity:.7;font-size:14px}[data-d193-end] dd{margin:0;max-width:40ch;min-height:1.3em;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.3;font-weight:500}' +
+      '[data-d193-end] .came dd{max-width:22ch;font-weight:700;font-size:clamp(1.5rem,3.3vw,2.9rem);line-height:1.05;letter-spacing:-.03em}' +
+      '[data-d193-end] p{margin:0;padding:14px 0 clamp(36px,7vh,80px);opacity:.7;font-size:14px}' +
+      '@media(max-width:760px){[data-d193-end] dl>div{grid-template-columns:minmax(0,1fr);row-gap:4px}[data-d193-end] dt{padding-top:0}}';
+    D.head.append(css);
+    const sec = D.createElement('section'); sec.setAttribute('data-d193-end', ''); sec.setAttribute('aria-label', 'The project, in short');
+    const dl = D.createElement('dl');
+    for (const [k, lab] of [['who', 'Who'], ['what', 'What'], ['short', 'In short'], ['came', 'What came of it']]) {
+      const d = D.createElement('div'); if (k === 'came') d.className = 'came';
+      const dt = D.createElement('dt'); dt.textContent = lab;
+      const dd = D.createElement('dd'); dd.setAttribute('data-d193', k); dd.textContent = (rows.find((l) => l.appended === k) || {}).text || '';
+      d.append(dt, dd); dl.append(d);
+    }
+    const tag = D.createElement('p'); tag.setAttribute('data-d193', 'tag'); tag.textContent = (rows.find((l) => l.appended === 'tag') || {}).text || '';
+    sec.append(dl, tag);
+    const before = D.querySelector('body > .on, body > .hi, body > .foot');
+    if (before) before.before(sec); else D.body.append(sec);
+  }
+  // the homepage blurb (10 Dec): the desk's own neutral block at the very end of the page, after everything, so the line
+  // can be written beside its page; not a design for the homepage's Work section (that is open, and Divya's)
+  function appendHome() {
+    const l = rowsOf(F.file).find((x) => x.appended === 'home');
+    if (!l) return;
+    const D = F.D, css = D.createElement('style');
+    css.textContent = '[data-d193-home]{margin:clamp(40px,8vh,90px) 0 0;padding:clamp(24px,5vh,48px) clamp(16px,4vw,60px) clamp(36px,7vh,80px);border-top:1.5px dashed rgba(44,53,68,.4);font-family:inherit;color:inherit;text-align:left}' +
+      '[data-d193-home] small{display:block;margin:0 0 12px;font-size:15px;opacity:.7}[data-d193-home] b{display:block;font-size:17px;font-weight:600;margin:0 0 4px}' +
+      '[data-d193-home] p{margin:0;max-width:60ch;min-height:1.4em;font-size:17px;line-height:1.4}';
+    D.head.append(css);
+    const sec = D.createElement('aside'); sec.setAttribute('data-d193-home', ''); sec.setAttribute('aria-label', 'On the homepage, the desk\'s preview');
+    const lab = D.createElement('small'); lab.textContent = 'On the homepage';
+    const t = D.createElement('b'); t.textContent = S.page.title;
+    const p = D.createElement('p'); p.setAttribute('data-d193', 'home'); p.textContent = l.text;
+    sec.append(lab, t, p);
+    D.body.append(sec);
+  }
+  function attach() {
+    F.W = frame.contentWindow; F.D = frame.contentDocument;
+    const D = F.D;
+    const css = D.createElement('style');
+    css.textContent = '[data-d193-row]{cursor:text}[data-d193-on]{outline:2px solid #2C3544 !important;outline-offset:3px;background-color:rgba(242,201,74,.28) !important}[data-d193-changed]{outline:2px solid #E91E7B;outline-offset:3px}';
+    D.head.append(css);
+    appendEnd();
+    rowsOf(F.file).forEach((l) => els(l.id));
+    // the page's own script rewriting a line (143's count): that line is only marked, never swapped
+    F.mo = new F.W.MutationObserver((ms) => {
+      for (const m of ms) {
+        const e = m.type === 'characterData' ? m.target.parentElement : m.target;
+        for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const id = x.getAttribute('data-d193-row'); if (id && S.byId[id] && !F.live.has(id)) { F.live.add(id); unswap(id); } }
+      }
+    });
+    for (const l of rowsOf(F.file)) if (l.live) F.live.add(l.id);
+    F.mo.observe(D.body, { childList: true, characterData: true, subtree: true });
+    rowsOf(F.file).forEach((l) => apply(l.id, true));
+    F.mo.takeRecords();
+    F.W.dispatchEvent(new F.W.Event('resize'));
+    D.addEventListener('click', (ev) => {
+      if (ev.target.closest && ev.target.closest('a')) ev.preventDefault();
+      const h = hit(ev.clientX, ev.clientY);
+      if (h) { ev.preventDefault(); ev.stopPropagation(); focusRow(h, { from: 'page' }); }
+    }, true);
+    F.ready = true;
+    window.__desk193.ready = F.file;
+    if (S.focus) focusRow(S.focus, { from: 'load' });
+  }
+  function unswap(id) { for (const e of els(id)) if (F.orig.has(e)) { e.innerHTML = F.orig.get(e); F.orig.delete(e); } }
+  // a line's words into the page: the element's words replaced (its inner marks, an underline, go while new words show)
+  function apply(id, quiet) {
+    if (!F.D || !S.byId[id] || !S.byId[id].at[F.file]) return;
+    const w = words(id), list = els(id);
+    for (const e of list) e.toggleAttribute('data-d193-changed', w != null);
+    if (F.live.has(id) || S.byId[id].kind === 'q') return;
+    let moved = false;
+    for (const e of list) {
+      if (w != null) { if (!F.orig.has(e)) F.orig.set(e, e.innerHTML); if (e.textContent !== w) { e.textContent = w; moved = true; } }
+      else if (F.orig.has(e)) { e.innerHTML = F.orig.get(e); F.orig.delete(e); moved = true; }
+    }
+    if (F.mo) F.mo.takeRecords();
+    if (moved && !quiet) { clearTimeout(apply.t); apply.t = setTimeout(() => { F.W.dispatchEvent(new F.W.Event('resize')); if (F.mo) F.mo.takeRecords(); }, 120); }
+  }
+  // what is under a click: the smallest line shown there (the pages stack faded lines over shown ones)
+  function hit(x, y) {
+    let best = null, area = Infinity;
+    for (const l of rowsOf(F.file)) for (const e of els(l.id)) {
+      const rs = [...e.getClientRects()];
+      if (!rs.some((r) => x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 4 && y <= r.bottom + 4)) continue;
+      if (D193.seen(F.W, e) <= 0) continue;
+      const a = rs.reduce((s, r) => s + r.width * r.height, 0);
+      if (a < area) { area = a; best = l.id; }
+    }
+    return best;
+  }
+
+  // ---- focus: the row and the page follow each other --------------------------------------------------
+  let seeking = Promise.resolve(), want1 = null;
+  function focusRow(id, { from } = {}) {
+    const l = S.byId[id]; if (!l) { S.focus = null; return; }
+    const same = S.focus === id && from !== 'load';
+    S.focus = id;
+    for (const li of document.querySelectorAll('.row.on')) if (li.dataset.id !== id) li.classList.remove('on');
+    const li = $('r-' + id); if (li) li.classList.add('on');
+    if (F.D) { for (const e of F.D.querySelectorAll('[data-d193-on]')) e.removeAttribute('data-d193-on'); els(id).forEach((e) => e.setAttribute('data-d193-on', '')); }
+    if (from === 'page') {
+      if (phone() && !document.body.classList.contains('lines')) { openSheet(id); return; }
+      if (li) { li.scrollIntoView({ block: 'nearest' }); const t = li.querySelector('textarea.words'); if (t && document.activeElement !== t) t.focus({ preventScroll: true }); }
+      return;
+    }
+    if (same || !F.ready) return;
+    want1 = id;
+    const target = l.seekWith ? l.seekWith : id, hint = l.at[F.file] && l.at[F.file][F.W.innerWidth <= 760 ? 'phone' : 'wide'];
+    seeking = seeking.then(async () => {
+      if (want1 !== id || !F.ready) return;
+      window.__desk193.seeking = id;
+      const list = els(target);
+      const score = l.appended ? await D193.seek(F.W, list, null) : await D193.seek(F.W, list, l.seekWith ? (S.byId[target].at[F.file] || {})[F.W.innerWidth <= 760 ? 'phone' : 'wide'] : hint);
+      window.__desk193.seen[id] = score;
+      window.__desk193.seeking = null;
+    });
+  }
+
+  // ---- phone: the sheet -----------------------------------------------------------------------------
+  function openSheet(id) {
+    const l = S.byId[id];
+    $('slabel').textContent = l.label;
+    const body = $('sbody'); body.replaceChildren();
+    const box = el('div', 'row k-' + l.kind); box.dataset.id = id;
+    const head = el('div', 'head'); head.append(el('span', 'lab', l.label), el('span', 'tag w', l.kind === 'q' ? 'quoted · ' + l.whose : l.whose), el('span', 'tag st'));
+    box.append(head, editor(l, true)); body.append(box);
+    paintRow(id);
+    const sh = $('sheet');
+    const e = els(id).find((x) => D193.seen(F.W, x) > 0), fr = frame.getBoundingClientRect();
+    sh.classList.toggle('top', !!e && fr.top + (e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) / 2 > fr.top + fr.height / 2);
+    sh.hidden = false;
+  }
+  function closeSheet() {
+    const sh = $('sheet'); if (sh.hidden) return;
+    for (const t of sh.querySelectorAll('textarea')) { inputs[t.dataset.row] && inputs[t.dataset.row].delete(t); }
+    const id = sh.querySelector('[data-id]') && sh.querySelector('[data-id]').dataset.id;
+    sh.hidden = true; $('sbody').replaceChildren();
+    if (id && id in S.drafts) send(id);
+  }
+  $('sdone').addEventListener('click', closeSheet);
+  $('lines').addEventListener('click', () => {
+    const on = !document.body.classList.contains('lines');
+    document.body.classList.toggle('lines', on); $('lines').setAttribute('aria-pressed', String(on)); closeSheet();
+    if (!on && S.focus) { const f = S.focus; S.focus = null; requestAnimationFrame(() => focusRow(f, { from: 'list' })); }
+  });
+  $('owed').addEventListener('click', () => { S.owed = !S.owed; $('owed').setAttribute('aria-pressed', String(S.owed)); $('rows').classList.toggle('owed', S.owed); });
+
+  // ---- start --------------------------------------------------------------------------------------------
+  window.__desk193 = { seen: {}, ready: null, seeking: null,
+    state: () => ({ page: S.page && S.page.id, file: S.file, focus: S.focus, server: S.server, saved: S.saved, drafts: S.drafts, failed: S.failed, live: [...F.live] }),
+    els: (id) => els(id), words, owed, open, focusRow, hit, apply, choices, opts: () => S.opts,
+    shown: (id) => els(id).map((e) => e.textContent),
+    // every row of the open file against the page: how many elements its selector finds, whether its words are there, and no element twice
+    audit: () => { const seen = new Map(), out = {};
+      for (const l of rowsOf(F.file)) { const at = l.at[F.file], sels = [at.sel, ...(at.also || [])];
+        const counts = sels.map((s) => { try { return F.D.querySelectorAll(s).length; } catch { return -1; } });
+        const es = sels.map((s) => F.D.querySelector(s));
+        const text = es.every((e) => e && (l.live || strip(F.orig.has(e) ? (() => { const d = F.D.createElement('div'); d.innerHTML = F.orig.get(e); return d.textContent; })() : e.textContent) === strip(l.text)));
+        const shared = es.filter((e) => e && seen.has(e)).map((e) => seen.get(e)); es.forEach((e) => e && seen.set(e, l.id));
+        out[l.id] = { counts, text, shared }; }
+      return out; } };
+  Promise.all([fetch('pages.json').then((r) => r.json()), fetch('lines.json').then((r) => r.json()), fetch('options.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}))]).then(async ([P, L, O]) => {
+    S.pages = P.pages; S.lines = L; S.byId = Object.fromEntries(L.map((l) => [l.id, l]));
+    S.opts = O && O.rows && typeof O.rows === 'object' ? O.rows : {};
+    for (const id of Object.keys(S.drafts)) if (!S.byId[id] || S.byId[id].kind === 'q') delete S.drafts[id];
+    try {
+      let r = await fetch(API + 's', { cache: 'no-store' }).catch(() => null);
+      if (r && r.ok) S.server = true; else { r = await fetch(NOTES, { cache: 'no-store' }); S.server = false; }
+      const n = await r.json(); S.saved = n && typeof n === 'object' ? n : {};
+    } catch { S.server = false; }
+    // a saved note only counts here if it is for one of this desk's rows (the file also holds 141's and 144's)
+    for (const id of Object.keys(S.saved)) if (!S.byId[id]) delete S.saved[id];
+    paintPicker();
+    const [hp, hv] = location.hash.slice(1).split('/');
+    let at = null; try { at = JSON.parse(localStorage.getItem('study-193-at')); } catch {}
+    const p = S.pages.find((x) => x.id === hp) ? hp : at ? at[0] : S.pages[0].id;
+    const pg = S.pages.find((x) => x.id === p) || S.pages[0];
+    open(pg.id, hv ? pg.files.map(([f]) => f).find((f) => f.endsWith('/' + hv + '.html')) : at && at[0] === pg.id ? at[1] : null);
+    for (const id of Object.keys(S.drafts)) if (S.server) send(id);
+    window.__desk193.loaded = true;
+  });
+  addEventListener('pagehide', () => { for (const id of Object.keys(S.drafts)) if (S.server && !S.sending[id]) fetch(API, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ row: id, save: want(id) }) }).catch(() => {}); });
+})();
