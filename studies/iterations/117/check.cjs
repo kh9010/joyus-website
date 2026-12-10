@@ -19,7 +19,9 @@ const pieces = JSON.parse(fs.readFileSync(path.join(here, 'pieces.json'), 'utf8'
 const sm = JSON.parse(fs.readFileSync(path.join(here, '..', '..', 'sitemap', 'pages.json'), 'utf8'));
 const TYPES = ['Branding', 'Website & Product', 'Strategy', 'Storytelling'];
 const want = sm.tree[0].kids.filter(k => TYPES.includes(k.title)).flatMap(k => k.kids.map(p => k.title + ' | ' + p.title + ' | ' + p.project));
-say(want.length === 33 && JSON.stringify(want) === JSON.stringify(pieces.map(p => p.type + ' | ' + p.title + ' | ' + p.project)), 'the ' + pieces.length + ' pieces are the site map\'s work, in its four types');
+// pieces.json is the map as it was on 25 Nov 2026 (33 pieces). The map may gain pieces after this study; none of these may leave it or move.
+const mine = pieces.map(p => p.type + ' | ' + p.title + ' | ' + p.project);
+say(mine.length === 33 && JSON.stringify(want.filter(w => mine.includes(w))) === JSON.stringify(mine),'the ' + pieces.length + ' pieces are the site map\'s work, in its four types');
 const html = fs.readFileSync(path.join(here, 'site.html'), 'utf8');
 say(/<meta name="robots" content="noindex/.test(html) && TYPES.every(t => html.includes("'" + t + "'")), 'the page names the four types; noindex');
 const rep = JSON.parse(fs.readFileSync(path.join(here, 'report.json'), 'utf8'));
