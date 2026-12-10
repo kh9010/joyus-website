@@ -10,6 +10,9 @@
 //    on a phone a tap on a line opens it in the sheet, and typing there changes the page
 //  - saving: typed words reach notes.json through the server and the other desks' notes stay; a failed save keeps the
 //    words in the browser and says "not saved"; a reload brings them back and sends them
+//  - the dropdown (options.json): a changed row has one, a row neither changed nor offered and a quoted row have none;
+//    a row with options lists them; picking one changes the page and reaches notes.json; typing by hand after it reads
+//    "your own words"; picking the page's words clears the saved words
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -23,6 +26,7 @@ let visits = 0;
 const DESKAT = () => BASE + '/studies/iterations/193/index.html?v=' + ++visits;   // a fresh address each time: a change of #hash alone fires no load
 const { pages } = JSON.parse(fs.readFileSync(path.join(here, 'pages.json'), 'utf8'));
 const lines = JSON.parse(fs.readFileSync(path.join(here, 'lines.json'), 'utf8'));
+const OPTS = JSON.parse(fs.readFileSync(path.join(here, 'options.json'), 'utf8')).rows || {};
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;      // ONLY=tatsam,ewc for a quick run (the report says so)
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'study193-shoot-'));
@@ -160,6 +164,38 @@ try {
   E.reloadSavedValue = await ev(`document.querySelector('#r-150-open-when textarea.words').value`);
   E.reloadPreview = await ev(`__desk193.shown('150-open-when')`);
   E.owedAfter = await ev(`__desk193.owed('150-open-when')`);
+  // ---- the dropdown ------------------------------------------------------------------------------------------
+  const D = rep.drop = {};
+  const tryWait = (e, ms) => c.waitFor(e, ms).then(() => true, () => false);   // a pick that never saves is a red check, not a stopped run
+  const dropOf = (id) => `(() => { const s = document.querySelector('#r-${id} select.opts'); if (!s) return null; const cs = __desk193.choices(${JSON.stringify(id)}); return { shown: !s.hidden && s.getBoundingClientRect().height > 0, labels: [...s.options].map((o) => o.textContent), texts: cs.map((c) => c.text), selected: s.selectedIndex >= 0 ? s.options[s.selectedIndex].textContent : null, selectedText: cs[+s.value] ? cs[+s.value].text : null }; })()`;
+  D.changed = { id: '150-open-when', ...(await ev(dropOf('150-open-when'))), words: E.reloadSavedValue };
+  const plain = lines.find((l) => l.at['150/case.html'] && l.kind !== 'q' && !OPTS[l.id] && !['150-open-when', '150-r1-did'].includes(l.id));
+  D.plain = { id: plain.id, ...(await ev(dropOf(plain.id))) };
+  const q150 = lines.find((l) => l.at['150/case.html'] && l.kind === 'q');
+  D.quoted = { id: q150 && q150.id, none: q150 ? await ev(`!!document.querySelector('#r-${q150.id}') && !document.querySelector('#r-${q150.id} select')`) : false };
+  const oid = Object.keys(OPTS).find((id) => { const l = lines.find((x) => x.id === id); return l && l.kind !== 'q' && !l.live && id !== '150-open-when' && id !== '150-r1-did'; });
+  if (oid) {
+    const ol = lines.find((x) => x.id === oid), ofile = Object.keys(ol.at)[0];
+    await ev(`__desk193.open(${JSON.stringify(ol.page)}, ${JSON.stringify(ofile)})`); await ready(ofile);
+    await focus(oid);
+    D.offered = { id: oid, ...(await ev(dropOf(oid))) };
+    rep.wide.pick = await ev(MEASURE);
+    const savedNow = `(document.querySelector('#r-${oid}').dataset.state === 'saved' && !(${JSON.stringify(oid)} in __desk193.state().drafts))`;
+    const k = D.offered.texts.findIndex((t, i) => i > 0 && t === OPTS[oid].find((o) => o.text !== ol.text).text);
+    await ev(`(() => { const s = document.querySelector('#r-${oid} select.opts'); s.value = '${k}'; s.dispatchEvent(new Event('change')); })()`);
+    await tryWait(savedNow, 10000);
+    D.pick = { text: D.offered.texts[k], shown: await ev(`__desk193.shown(${JSON.stringify(oid)})`), field: await ev(`document.querySelector('#r-${oid} textarea.words').value`),
+      file: JSON.parse(fs.readFileSync(NOTES, 'utf8'))[oid]?.text ?? null, after: await ev(dropOf(oid)) };
+    await typeInto(`#r-${oid} textarea.words`, 'Hand words on the desk');
+    await tryWait(`document.querySelector('#r-${oid}').dataset.state !== 'saved'`, 5000);
+    await tryWait(savedNow, 10000);
+    D.hand = await ev(dropOf(oid));
+    await ev(`(() => { const s = document.querySelector('#r-${oid} select.opts'); s.value = '0'; s.dispatchEvent(new Event('change')); })()`);
+    await tryWait(`!(${JSON.stringify(oid)} in __desk193.state().drafts) && !document.querySelector('#r-${oid}').dataset.state.startsWith('saving')`, 10000);
+    await sleep(200);
+    const f2 = JSON.parse(fs.readFileSync(NOTES, 'utf8'));
+    D.back = { text: ol.text, inFile: oid in f2, shown: await ev(`__desk193.shown(${JSON.stringify(oid)})`), field: await ev(`document.querySelector('#r-${oid} textarea.words').value`), after: await ev(dropOf(oid)) };
+  }
   // a shared row (144's id): saved here, it is the note 144's desk shows for the same line
   await ev(`__desk193.open('agemo-strategy')`); await ready('142/case.html');
   E.sharedSeen = await ev(`document.querySelector('#r-142-tag-1 textarea.note').value`);
@@ -179,6 +215,8 @@ try {
   await typeInto('#sbody textarea.words', 'How do you fix a first try?');
   await sleep(50);
   rep.phone.sheetTyped = await ev(`__desk193.shown('142-question')`);
+  rep.phone.sheetDrop = await ev(`(() => { const s = document.querySelector('#sbody select.opts'); return !!s && !s.hidden && s.getBoundingClientRect().height > 0; })()`);
+  rep.phone.sheetChanged = await ev(MEASURE);
   await ev(`document.querySelector('#sbody .acts button').click()`);
   await c.waitFor(`__desk193.state().drafts['142-question'] === undefined`, 10000);
   await ev(`document.getElementById('sdone').click()`);
@@ -208,7 +246,7 @@ try {
 }
 rep.realNotesUntouched = true;   // NOTES= was a throwaway; check.cjs compares the real file itself
 const hash = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(here, f))).digest('hex').slice(0, 16);
-rep.hashes = Object.fromEntries(['index.html', 'desk.js', 'desk.css', 'seek.js', 'lines.json', 'pages.json', 'note.cjs'].map((f) => [f, hash(f)]));
+rep.hashes = Object.fromEntries(['index.html', 'desk.js', 'desk.css', 'seek.js', 'lines.json', 'pages.json', 'note.cjs', 'options.json'].map((f) => [f, hash(f)]));
 fs.writeFileSync(path.join(here, 'report.json'), JSON.stringify(rep, null, 1) + '\n');
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('report.json written', only ? '(only ' + only.join(',') + ')' : '', rep.errors.length ? rep.errors.length + ' errors' : '');
