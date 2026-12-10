@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>c The opening travels — Study 198</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Art direction, before the CSS:
+   Feeling: the hero and the work are one move. You look into the word and see the work; scroll, and the work comes out to meet you.
+   The bold thing: the blank is a word in 700, very large, and its letters are windows onto the piece's picture.
+   It is cut into cells (one field of points); scrolling peels the cells out of the letters, left to right, and they fly down
+   and fit together into the work's opening, where the whole picture assembles. The letters fill with ink behind them.
+   Type: "We reimagine" 300; the word 700, sized to the line; the kinds 17px, the chosen one 500 with a cell of its colour.
+   Colour: the work's own colours carry the hero; Joyus's four sit in the kinds, a cell each, so the word is never a flat brand colour.
+   Motion: driven by scroll the first time; once you are down at the work, each change replays it in time, eased out. */
+.travel { position: relative }
+.travel > canvas.layer { left: 0; top: 0; z-index: 2 }
+.hero { padding: clamp(40px, 7vh, 96px) var(--x) 0 }
+h1 { margin: 0; font-weight: 300; font-size: clamp(50px, 8.4vw, 132px); line-height: .98; letter-spacing: -.05em }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+.wordrow { position: relative; margin-top: .14em }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px 30px; padding: 34px var(--x) 0; margin: 0 }
+.kinds button { display: inline-flex; align-items: center; gap: 9px; padding: 8px 0; font-size: 17px; color: var(--mute); transition: color .3s }
+.kinds button svg { width: 15px; height: 15px; opacity: .45; transition: opacity .3s, transform .4s }
+.kinds button:hover { color: var(--ink) } .kinds button:hover svg { opacity: 1 }
+.kinds button[aria-selected="true"] { color: var(--ink); font-weight: 500 }
+.kinds button[aria-selected="true"] svg { opacity: 1; transform: scale(1.35) }
+.work { display: grid; grid-template-columns: minmax(0, 64fr) minmax(0, 36fr); gap: clamp(24px, 3.4vw, 56px); align-items: center; padding: clamp(40px, 6vh, 72px) var(--x) 140px }
+.opening { position: relative; display: block; aspect-ratio: 16 / 10.4 }
+.body { transition: opacity .5s }
+.body h2 { margin: 0; font-weight: 300; font-size: clamp(24px, 2.5vw, 38px); line-height: 1.14; letter-spacing: -.03em }
+.body h2.ph { color: #9aa0ab }
+.who { margin-top: 26px; font-weight: 600 } .what { color: var(--mute) }
+.hint { margin: 18px 0 0; color: #9aa0ab; font-size: 15px; transition: opacity .4s }
+/* the page goes on below the work; this stands in for it, so the scroll has room */
+.later { min-height: 70vh; margin: 0; padding: 0 var(--x); color: #9aa0ab }
+@media (max-width: 820px) { .work { grid-template-columns: 1fr } .kinds { gap: 4px 20px } }
+</style>
+</head>
+<body>
+<header class="nav"><a class="mark" href="#"><canvas></canvas>joyus</a><ul><li><a href="#work">Work</a></li><li><a href="#about">About</a></li><li><a href="#say-hi">Say hi</a></li></ul></header>
+<div class="travel" id="travel">
+  <section class="hero">
+    <h1>We reimagine <span class="sr" id="said"></span></h1>
+    <div class="wordrow" id="wordrow" aria-hidden="true"></div>
+    <p class="hint" id="hint">[the two-line description: still to write]</p>
+  </section>
+  <div class="kinds" role="tablist" id="kinds" aria-label="Kinds of work"></div>
+  <section class="work" id="work">
+    <a class="opening" id="opening" href="#"></a>
+    <div class="body" id="body"><h2 id="sentence"></h2><div class="who" id="who"></div><div class="what" id="what"></div><a class="seework" id="see" href="#">See the work</a></div>
+  </section>
+</div>
+<p class="later">[About, clients and the newsletter come after this: the later half, not in this study]</p>
+<script type="module" src="c.js"></script>
+</body>
+</html>

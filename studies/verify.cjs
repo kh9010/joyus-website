@@ -58,9 +58,12 @@ for (const e of entries) {
   if (!bad) ok(e.file + ' (' + refs.length + ' local references resolve)');
 }
 
-// 2b. a study that ships its own check (iterations/NN/check.cjs) must pass it
-console.log('study checks');
-for (const d of folders) {
+// 2b. a study's own check (iterations/NN/check.cjs) runs only when asked: `node verify.cjs --checks` for all, or `--check 199`.
+// (Divya, 10 Dec 2026: rerunning every study's check each time made every round longer as the rail grew. Old studies are
+// snapshots and do not change, so their checks need not run again.)
+const argv = process.argv.slice(2), only = argv.includes('--check') ? argv[argv.indexOf('--check') + 1] : null;
+console.log('study checks' + (argv.includes('--checks') || only ? '' : ': skipped (--checks to run them)'));
+for (const d of argv.includes('--checks') ? folders : only ? folders.filter(f => f === only) : []) {
   const c = path.join(here, 'iterations', d, 'check.cjs');
   if (!fs.existsSync(c)) continue;
   const r = spawnSync(process.execPath, [c], { encoding: 'utf8' });

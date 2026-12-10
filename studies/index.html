@@ -9,10 +9,22 @@
 </style></head><body><div class="shell"><aside><div><h1>Joyus homepage</h1></div>
 <nav class="modes" aria-label="Mode"><a href="#" data-mode="studies">Studies</a><a href="sitemap/index.html" target="study" data-mode="sitemap">Site map</a></nav>
 <nav class="history" aria-label="Study history">
-<a href="iterations/196/index.html" target="study" aria-current="page"><strong>196 / Three directions for the homepage, as pieces of the page</strong><small>8 December 2026</small></a>
+<a href="iterations/209/index.html" target="study" aria-current="page"><strong>209 / The homepage, three ways the stones are alive</strong><small>8 December 2026</small></a>
+<a href="iterations/208/index.html" target="study"><strong>208 / Dots, not boxes</strong><small>10 December 2026</small></a>
+<a href="iterations/207/index.html" target="study"><strong>207 / A line before the answer</strong><small>10 December 2026</small></a>
+<a href="iterations/206/index.html" target="study"><strong>206 / The work as a question</strong><small>10 December 2026</small></a>
+<a href="iterations/205/index.html" target="study"><strong>205 / Cut out of the pebbles</strong><small>10 December 2026</small></a>
+<a href="iterations/204/index.html" target="study"><strong>204 / Ten body faces</strong><small>10 December 2026</small></a>
+<a href="iterations/203/index.html" target="study"><strong>203 / Ten title faces</strong><small>10 December 2026</small></a>
+<a href="iterations/202/index.html" target="study"><strong>202 / A title face</strong><small>10 December 2026</small></a>
+<a href="iterations/201/index.html" target="study"><strong>201 / The work as made things</strong><small>10 December 2026</small></a>
+<a href="iterations/200/index.html" target="study"><strong>200 / Your marks on 199</strong><small>10 December 2026</small></a>
+<a href="iterations/199/index.html" target="study"><strong>199 / The whole page</strong><small>10 December 2026</small></a>
+<a href="iterations/198/index.html" target="study"><strong>198 / Three ways to mix 196 a and b</strong><small>10 December 2026</small></a>
+<a href="iterations/197/index.html" target="study"><strong>197 / Cells grown from points, on the one page</strong><small>10 December 2026</small></a>
+<a href="iterations/196/index.html" target="study"><strong>196 / Three directions for the homepage, as pieces of the page</strong><small>8 December 2026</small></a>
 <a href="iterations/195/index.html" target="study"><strong>195 / From wireframe to designed page: what the craft writing and 19 studio homepages say</strong><small>8 December 2026</small></a>
 <a href="iterations/194/index.html" target="study"><strong>194 / The wireframe as it is, designed: four jobs for the pattern</strong><small>8 December 2026</small></a>
-<a href="iterations/193/index.html" target="study"><strong>193 / The homepage, three ways the stones are alive</strong><small>8 December 2026</small></a>
 <a href="iterations/192/index.html" target="study"><strong>192 / Pratham communication strategy: the frame, three ways</strong><small>5 December 2026</small></a>
 <a href="iterations/191/index.html" target="study"><strong>191 / EWC: the closing section, at the end or the beginning</strong><small>5 December 2026</small></a>
 <a href="iterations/190/index.html" target="study"><strong>190 / Klydo: one story, what happens when you don't know why</strong><small>5 December 2026</small></a>
@@ -207,5 +219,5 @@
 <a href="iterations/01/index.html" target="study"><strong>01 / Where we started</strong><small>22 September 2026</small></a>
 </nav>
 </aside>
-<iframe title="Study" name="study" src="iterations/196/index.html"></iframe></div>
+<iframe title="Study" name="study" src="iterations/209/index.html"></iframe></div>
 <script>document.querySelectorAll('.history a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.history a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','page');}));</script><script>/* Site map tab (2 Nov 2026), after Motion Jigsaw's: the map in the same frame; Studies returns to the study last chosen; #sitemap opens on it */(function(){var modes=document.querySelectorAll('.modes a'),hist=document.querySelector('.history'),fr=document.querySelector('iframe[name=study]');function mode(m){modes.forEach(function(x){x.toggleAttribute('aria-current',x.dataset.mode===m)});hist.style.display=m==='studies'?'':'none';}modes[0].addEventListener('click',function(e){e.preventDefault();var cur=document.querySelector('.history a[aria-current]')||document.querySelector('.history a');fr.src=cur.getAttribute('href');mode('studies');history.replaceState(null,'',location.pathname);});modes[1].addEventListener('click',function(){mode('sitemap');history.replaceState(null,'','#sitemap');});function fromHash(){if(location.hash==='#sitemap'){fr.src=modes[1].getAttribute('href');mode('sitemap');}}fromHash();addEventListener('hashchange',fromHash);})();</script></body></html>

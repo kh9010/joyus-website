@@ -1,0 +1,73 @@
+/* Study 197: the design, laid over Study 13's wireframe (its own CSS is above this in the page, unchanged).
+   This file changes what things are made of and moves nothing; check.cjs measures every box against the wireframe.
+   Colour has one logic: each of the four is a kind of work (pink brand, cyan websites and products, purple strategy,
+   yellow storytelling; ink is experiments). Where a colour appears, it says which kind. */
+:root {
+  --paper: #fff; --ink: #222; --mute: #5f6672; --line: #e7e8ec;
+  --sans: 'Space Grotesk', system-ui, sans-serif; --mono: 'Space Grotesk', system-ui, sans-serif;
+  --hue: #f25aa3; --hue-deep: #c93f85; --hue-pale: #fde8f2;
+  --brand: #f25aa3; --brand-0: #fbd3e6; --brand-1: #f7a6cb;
+  --web: #2fc0d8; --web-0: #d2f1f7; --web-1: #93dfec;
+  --strategy: #7d55d4; --strategy-0: #e3daf7; --strategy-1: #b9a3ea;
+  --story: #f5c63c; --story-0: #fdf0c4; --story-1: #f9dd85;
+}
+body { -webkit-font-smoothing: antialiased }
+::selection { background: var(--hue-pale) }
+
+/* the wireframe's notation for "not made yet" goes; the box stays */
+.gbox { border-style: solid; border-color: transparent; color: var(--mute) }
+.gbox--img::before, .gbox--img::after { border-color: transparent }
+.gbox--img span { background: none }
+
+/* nav and footer: the word, until there is a wordmark */
+.nav { border-bottom-color: transparent }
+.nav .gbox, .foot .gbox { background: none; color: var(--ink); font-weight: 700; font-size: 22px; letter-spacing: -.03em; justify-content: flex-start; padding-left: 0; overflow: visible }
+.nav ul a { border-bottom: 2px solid transparent; transition: border-color .2s }
+.nav ul a:hover, .nav ul a:focus-visible { border-bottom-color: var(--ink); text-decoration: none }
+
+/* hero: the blank is the kind of work on show, in its deep shade; the line under it is cells (grow.js) */
+.hero h1 { font-weight: 500 }
+.hero h1 .blank { color: var(--hue-deep); font-weight: 700; border-bottom-color: transparent; transition: opacity .35s ease, transform .35s ease, color .6s }
+.news h2 { font-weight: 700 }
+.form input, .hi input, .hi textarea { border-color: #cfd2d9; border-radius: 10px; color: var(--ink); transition: border-color .2s, box-shadow .2s }
+.form input:focus, .hi input:focus, .hi textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--hue-pale) }
+.form button, .hi button { font-weight: 600; border-radius: 10px; transition: background .2s }
+.hi button { border-radius: 999px }
+.form button:hover, .hi button:hover { background: #000 }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--hue); outline-offset: 3px }
+.fine { color: #7c828d }
+.st { border-color: transparent; background: var(--hue-pale); border-radius: 10px }
+
+/* the pills: each kind wears its colour. Resting, its palest; chosen, the colour itself. The five seconds stay the wireframe's thin line, in the label's colour. */
+.pills .pill { border-color: transparent; font-weight: 500; color: var(--ink); transition: background .4s, color .4s }
+.pills .pill:nth-child(1) { background: var(--brand-0) } .pills .pill:nth-child(1):hover { background: var(--brand-1) } .pills .pill:nth-child(1)[aria-selected="true"] { background: var(--brand); color: var(--ink) }
+.pills .pill:nth-child(2) { background: var(--web-0) } .pills .pill:nth-child(2):hover { background: var(--web-1) } .pills .pill:nth-child(2)[aria-selected="true"] { background: var(--web); color: var(--ink) }
+.pills .pill:nth-child(3) { background: var(--strategy-0) } .pills .pill:nth-child(3):hover { background: var(--strategy-1) } .pills .pill:nth-child(3)[aria-selected="true"] { background: var(--strategy); color: #fff }
+.pills .pill:nth-child(4) { background: var(--story-0) } .pills .pill:nth-child(4):hover { background: var(--story-1) } .pills .pill:nth-child(4)[aria-selected="true"] { background: var(--story); color: var(--ink) }
+.pills .pill:nth-child(5) { background: #fff; border-color: var(--ink) } .pills .pill:nth-child(5):hover { background: #f0f0f0 } .pills .pill:nth-child(5)[aria-selected="true"] { background: var(--ink); color: #fff }
+.pills .pill i { background: currentColor; opacity: .3 }
+
+/* the work: the picture stays while the words fade; a new one grows in over it through cells (grow.js) */
+.panel .gbox--img { background: var(--hue-pale); border-radius: 18px; transition: background .6s }
+.panel.is-out .gbox--img { opacity: 1 }
+.panel .gbox--img .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block }
+.panel .gbox--img.has-pic span { visibility: hidden }
+.tags li { border-color: var(--hue); color: var(--hue-deep); transition: border-color .6s, color .6s }
+.client { color: var(--ink); font-weight: 600 }
+.client .gbox { background: var(--hue-pale); border-radius: 8px; color: var(--hue-deep); font-weight: 700; transition: background .6s, color .6s }
+
+/* who we've worked with: a name set in type until the logo is in, and under it a line of cells in the colours of the kinds of work we did together. No card: the line is what the tile is made of. */
+.logos-sec, .sec { border-top-color: var(--line) }
+.logos .gbox { background: #fff; border-color: transparent; border-radius: 0; color: var(--ink); font-weight: 600; font-size: 15px; letter-spacing: -.01em; justify-content: flex-start; align-items: flex-start; text-align: left; padding: 12px 14px }
+.sec-h, .logos-sec h2 { font-weight: 700 }
+@media (max-width: 820px) { .logos .gbox { font-size: 13px; padding: 10px 11px } }
+.big { color: var(--ink); max-width: 12.9em } .big.lorem, .lorem { color: #9aa0ab }
+.who .gbox { background: #f4f4f6; border-radius: 18px }
+.who b { font-weight: 700 }
+.foot { border-top-color: var(--line) }
+.foot a:hover { text-decoration: underline; text-underline-offset: 3px }
+
+canvas.cells { position: absolute; pointer-events: none; display: block }
+/* home.js puts the picture back at the end of its box on every change, so the reveal is lifted above it */
+.panel .gbox--img canvas.reveal { z-index: 2 }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
