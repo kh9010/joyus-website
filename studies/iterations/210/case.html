@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Pratham USA, communication strategy · Joyus</title><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Study 210. Kahran, 10 Dec, after talking it through with Divya: "We are setting up the wrong question here. The question
+   that we really helped them figure out was why is it that people are coming to Pratham, and why is it that they are having
+   this relationship with Pratham." So: the question, what they came with, the research as the thing we did, what it uncovered
+   (the journey: what brings people on board, what makes them feel closer, what each publication and each event is for), the
+   strategy that came out of it, the close, the closing section.
+   No new look. Every block is one the case pages already have: .hero h1 (171, 150), .open with .when and .did (150, 171),
+   .pics and .list from 192, .cols from 150 (four side by side; cards to swipe on a phone), .note from 150 and 171, .fin and
+   .ans (171, 150), the closing section .sum and .facts from 191, .on and .foot. Two small rules are added and marked below:
+   .gap (a visible placeholder where the record is thin) and .facts dd span (In short as a list). Layout is Divya's to judge.
+   Every line of new copy carries data-ph (words.json lists them and where each comes from). No line quotes anyone from
+   outside Joyus: the record holds no survey respondent's own words, only our summaries of them. */
+:root{--bg:#fff;--ink:#2C3544;--soft:#54606F;--fade:#8892A0;--pale:#E3E6EA;--pink:#E91E7B;--yellow:#F2C94A;--hi:#F2C94A;--rule:rgba(44,53,68,.14);--sans:'Space Grotesk',system-ui,sans-serif;--pad:clamp(16px,4vw,60px)}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:18px/1.45 var(--sans);color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}img{display:block;max-width:100%;height:auto}
+.top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,40px);font-size:15px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px)}
+.top .wm{font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.top nav{display:flex;gap:18px}.top nav a{text-decoration:none}
+.hero{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:80px var(--pad)}
+.hero h1{margin:0;max-width:17ch;text-align:center;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em}
+.when{margin:0;font-weight:500;font-size:clamp(.95rem,1.25vw,1.1rem);color:var(--soft)}
+.did{margin:.15em 0 0;font:700 clamp(1.35rem,2.5vw,2.2rem)/1.12 var(--sans);letter-spacing:-.028em;max-width:22ch}
+.slide{box-shadow:0 0 0 1px var(--rule),0 18px 40px -22px rgba(44,53,68,.45)}
+.note{margin:clamp(10px,1.8vh,18px) 0 0;padding-left:14px;border-left:2px solid var(--yellow);font-weight:500;font-size:clamp(.95rem,1.2vw,1.08rem);line-height:1.35;color:var(--soft);max-width:44ch}
+.fin b{display:block;font:700 clamp(1.7rem,3.6vw,3.2rem)/1.05 var(--sans);letter-spacing:-.032em}
+.fin span{display:block;margin-top:.5em;font-weight:500;font-size:clamp(1.05rem,1.7vw,1.45rem);line-height:1.3;color:var(--soft)}
+.ans{padding:clamp(60px,14vh,150px) var(--pad) 0}
+.ans h2{margin:0;max-width:17ch;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em}
+.ans h2 u{text-decoration:none;box-shadow:inset 0 -.14em 0 var(--yellow)}
+.ans p{margin:clamp(22px,4vh,40px) 0 0;max-width:30ch;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.3;font-weight:500;color:var(--soft)}
+.on{padding:clamp(36px,7vh,80px) var(--pad) clamp(40px,8vh,90px)}
+.on a{font:700 clamp(1.5rem,3.3vw,2.9rem)/1.05 var(--sans);letter-spacing:-.03em;text-decoration:none;border-bottom:4px solid var(--pink)}
+.foot{padding:0 var(--pad) 34px;color:var(--soft);font-size:14px}
+@media(max-width:760px){.top nav{display:none}}
+.open{padding:0 var(--pad) clamp(40px,8vh,90px)}.open .did{max-width:20ch;font-size:clamp(1.7rem,3.6vw,3.2rem)}
+.open .did + .did{margin-top:.5em;font-size:clamp(1.35rem,2.5vw,2.2rem)}
+.fin{padding:clamp(40px,9vh,100px) var(--pad) 0}
+/* 150's four side by side */
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.2vw,32px);padding:0 var(--pad) clamp(40px,8vh,90px);align-items:start}
+.col{transition:opacity .2s;display:flex;flex-direction:column}
+.col .did{font-size:clamp(1.1rem,1.55vw,1.45rem);margin-bottom:6px}
+.col .note{font-size:15px}
+.cols.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(hover:hover){.cols:hover .col{opacity:.3}.cols:hover .col:hover{opacity:1}}
+@media(max-width:1000px) and (min-width:761px){.cols,.cols.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.cols,.cols.three{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:0 16px 30px;scrollbar-width:none}.cols::-webkit-scrollbar{display:none}.col{flex:0 0 84%;scroll-snap-align:center}.col .did{font-size:1.3rem}}
+/* 192's pictures and list, out of the scroll and onto the page */
+.pics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,3vw,40px);align-items:start;padding:0 var(--pad) clamp(40px,8vh,90px);max-width:1340px}
+.pics figure{margin:0}
+.pics figcaption{margin-top:8px;font-size:14px;color:var(--soft)}
+.list{padding:0 var(--pad) clamp(40px,8vh,90px)}
+.list h3{margin:0 0 clamp(10px,2.2vh,22px);font:500 clamp(.95rem,1.3vw,1.15rem)/1.3 var(--sans);color:var(--soft)}
+.list p{margin:0 0 clamp(8px,1.8vh,18px);font:700 clamp(1.3rem,3vw,2.7rem)/1.1 var(--sans);letter-spacing:-.03em;max-width:28ch}
+.list b{font-weight:inherit;padding:.02em .1em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(var(--hi),var(--hi)) 0 50%/100% 100% no-repeat}
+@media(max-width:760px){.pics{grid-template-columns:1fr}.list p{font-size:1.4rem}}
+/* 191's closing section */
+.sum{margin-top:clamp(40px,8vh,90px);padding:clamp(40px,8vh,90px) 0 0;border-top:1.5px solid var(--rule)}
+.facts{margin:0;padding:0 clamp(16px,4vw,60px);max-width:1180px}
+.facts div{display:grid;grid-template-columns:11ch minmax(0,1fr);column-gap:clamp(12px,2vw,32px);padding:14px 0;border-top:1.5px solid var(--rule)}
+.facts dt{padding-top:.35em;color:var(--soft);font-size:14px}
+.facts dd{margin:0;max-width:40ch;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.3;font-weight:500}
+.facts .came dd{max-width:22ch;font:700 clamp(1.5rem,3.3vw,2.9rem)/1.05 var(--sans);letter-spacing:-.03em}
+.sum .tag{margin:0;padding:14px clamp(16px,4vw,60px) 0;color:var(--soft);font-size:14px}
+@media(max-width:760px){.facts div{grid-template-columns:minmax(0,1fr);row-gap:4px}.facts dt{padding-top:0}}
+/* Added in 210 (two rules): */
+.gap{max-width:60ch!important;color:var(--fade)!important;font-weight:500!important;font-size:clamp(1rem,1.3vw,1.15rem)!important;letter-spacing:0!important;line-height:1.35!important}
+.facts dd span{display:block}
+</style></head><body>
+<header class="top"><a class="wm" href="#">joyus</a><nav><a href="#">work</a><a href="#">about</a><a href="#">say hi</a></nav></header>
+
+<section class="hero"><h1 id="q" data-ph="question">Why do people come to you, and why do they stay?</h1></section>
+
+<section class="open" id="came"><p class="when" data-ph="came-when">A large nonprofit that had lost its galas</p>
+<p class="did" data-ph="came-1">In 2020 Pratham USA lost its galas, and many of the donors who came with them.</p>
+<p class="did" data-ph="came-2">It wanted to know why people come to Pratham, and why some stay for years.</p></section>
+
+<section class="open" id="research"><p class="when" data-ph="r-when">So we started with research</p>
+<p class="did" data-ph="r-why">Pratham knew it had a problem. It did not yet know what the problem was.</p></section>
+<section class="cols" aria-label="What the research was">
+<div class="col"><p class="when" data-ph="r1-when">We talked to people</p><p class="did" data-ph="r1-did">Every member of Pratham USA’s staff, and donors.</p></div>
+<div class="col"><p class="when" data-ph="r2-when">We asked donors</p><p class="did" data-ph="r2-did">A survey of what they value, set beside what they give.</p></div>
+<div class="col"><p class="when" data-ph="r3-when">We weighed every touchpoint</p><p class="did" data-ph="r3-did">Seven ways Pratham reaches a donor, each asked the same six questions.</p></div>
+<div class="col"><p class="when" data-ph="r4-when">We mapped the news</p><p class="did" data-ph="r4-did">Where it starts, who reshapes it, and how it reaches a donor.</p></div>
+</section>
+<section class="pics" aria-label="Two of the research's own pages">
+<figure><img class="slide" src="img/touchpoint-matrix.jpg" alt="The touchpoint evaluation: seven ways of reaching donors, from email to site visits, against six questions" width="1600" height="900" loading="lazy"><figcaption data-ph="r3-cap">The seven touchpoints, against the six questions</figcaption></figure>
+<figure><img class="slide" src="img/info-flow.jpg" alt="The information flow map: incoming information, its transformation by the marketing team, and what reaches the donor" width="1600" height="900" loading="lazy"><figcaption data-ph="r4-cap">How news reaches a donor</figcaption></figure>
+</section>
+
+<section class="open" id="journey"><p class="when" data-ph="j-when">What it uncovered</p>
+<p class="did" data-ph="j-did">A journey. People move closer to Pratham in six steps, first inward, then outward.</p></section>
+<section class="pics" aria-label="The donor journey, as delivered">
+<figure><img class="slide" src="img/phase1.jpg" alt="Phase 1 of the donor journey: Unaware, Testing the waters, Casual connection" width="1600" height="900" loading="lazy"><figcaption data-ph="j-cap1">Unaware, testing the waters, a casual connection</figcaption></figure>
+<figure><img class="slide" src="img/phase2.jpg" alt="Phase 2 of the donor journey: Connected, Deepened connection, Permanent bond" width="1600" height="900" loading="lazy"><figcaption data-ph="j-cap2">Connected, a deeper connection, a permanent bond</figcaption></figure>
+</section>
+
+<section class="open" id="board"><p class="when" data-ph="a-when">What brings people on board</p>
+<p class="did" data-ph="a-did">Curiosity first. Then a reason to trust it. Then a goal of their own that Pratham fits.</p></section>
+<section class="cols three" aria-label="The first three steps">
+<div class="col"><p class="when" data-ph="a1-when">Unaware</p><p class="did" data-ph="a1-did">Something makes them curious.</p><p class="note" data-ph="a1-note">This seems interesting.</p></div>
+<div class="col"><p class="when" data-ph="a2-when">Testing the waters</p><p class="did" data-ph="a2-did">They have heard of it, maybe from someone they know.</p><p class="note" data-ph="a2-note">This seems legitimate.</p></div>
+<div class="col"><p class="when" data-ph="a3-when">A casual connection</p><p class="did" data-ph="a3-did">They come to an event, or give once online.</p><p class="note" data-ph="a3-note">I believe in this.</p></div>
+</section>
+<section class="open"><p class="did gap" data-ph="a-gap">[What made people curious in the first place, in a donor’s own words. The interviews are not in the repo: Kahran or Divya, from memory, or leave out.]</p></section>
+
+<section class="open" id="closer"><p class="when" data-ph="b-when">What makes people feel closer</p>
+<p class="did" data-ph="b-did">The things that do not scale. A call. A visit to a school in India.</p>
+<p class="did" data-ph="b-did2">Those stay with people far longer than an email, and they make the deepest ties.</p></section>
+<section class="list" aria-label="What people take from reading about the work">
+<h3 data-ph="b-list-h">And reading. People who read the long reports drew closer. What they take from them:</h3>
+<p data-ph="b-l1">They feel more <b>connected to India</b></p>
+<p data-ph="b-l2">They like the <b>simplicity</b> of education: cause and effect</p>
+<p data-ph="b-l3">They like being part of <b>the team that is winning</b></p>
+<p data-ph="b-l4">They give because <b>their friends</b> give too</p>
+</section>
+
+<section class="open" id="pubs"><p class="when" data-ph="c-when">Each publication does a different job</p>
+<p class="did" data-ph="c-did">Pratham judged them all by one thing: did it bring in new donors?</p></section>
+<section class="cols three" aria-label="The publications">
+<div class="col"><p class="when" data-ph="c1-when">Email</p><p class="did" data-ph="c1-did">Keeps in light touch.</p><p class="note" data-ph="c1-note">Opened now and then, out of curiosity.</p></div>
+<div class="col"><p class="when" data-ph="c2-when">Social media</p><p class="did" data-ph="c2-did">Keeps in light touch.</p><p class="note" data-ph="c2-note">Seen in passing, rarely, between other things.</p></div>
+<div class="col"><p class="when" data-ph="c3-when">The annual report, and the other long reports</p><p class="did" data-ph="c3-did">Builds what people know, for the few who will read it.</p><p class="note" data-ph="c3-note">Hardly anyone opened the email it came in. Those who valued it tended to be the larger donors.</p></div>
+</section>
+<section class="open"><p class="did gap" data-ph="c-gap">[Which reports, by name, beyond the annual report: the record says only “reports or books”.]</p></section>
+
+<section class="open" id="events"><p class="when" data-ph="d-when">Each event does a different job</p>
+<p class="did" data-ph="d-did">A gala brings people in. A site visit makes it part of their life.</p></section>
+<section class="cols" aria-label="The events">
+<div class="col"><p class="when" data-ph="d1-when">Galas</p><p class="did" data-ph="d1-did">Where people say yes, and where they are thanked in public.</p><p class="note" data-ph="d1-note">The most effort for the team.</p></div>
+<div class="col"><p class="when" data-ph="d2-when">Salons and small events</p><p class="did" data-ph="d2-did">Where people learn more, among people like them.</p><p class="note" data-ph="d2-note">Focused interest, and a little status.</p></div>
+<div class="col"><p class="when" data-ph="d3-when">Site visits</p><p class="did" data-ph="d3-did">Where a connected donor becomes a lasting one.</p><p class="note" data-ph="d3-note">A sense of purpose, impact you can touch, and stories to tell.</p></div>
+<div class="col"><p class="when" data-ph="d4-when">One-to-one calls</p><p class="did" data-ph="d4-did">Where people are brought in, and kept.</p><p class="note" data-ph="d4-note">Rare, and strong.</p></div>
+</section>
+<section class="open"><p class="did gap" data-ph="d-gap">[Which events Pratham USA ran that year, and how often: not in the record.]</p></section>
+
+<section class="fin" id="found"><b data-ph="fin-b">Nothing was failing. Each thing had its own job.</b><span data-ph="fin-span">Judged by new donors alone, they looked like failures.</span></section>
+
+<section class="open" id="strategy" style="padding-top:clamp(60px,12vh,130px)"><p class="when" data-ph="s-when">The strategy came out of the journey</p>
+<p class="did" data-ph="s-did">Give each step what it needs, and stop asking every step to bring in new donors.</p></section>
+<section class="cols" aria-label="What to make first">
+<div class="col"><p class="when" data-ph="s1-when">Onboarding emails</p><p class="did" data-ph="s1-did">A short series that introduces a new donor to Pratham.</p><p class="note" data-ph="s1-note">So every update after it makes sense to them.</p></div>
+<div class="col"><p class="when" data-ph="s2-when">Monthly updates</p><p class="did" data-ph="s2-did">News from Pratham in India, in a form volunteers can pass on.</p><p class="note" data-ph="s2-note">The stories were getting lost on the way.</p></div>
+<div class="col"><p class="when" data-ph="s3-when">An events calendar</p><p class="did" data-ph="s3-did">The year’s events planned ahead.</p><p class="note" data-ph="s3-note">So donors are not buried in email.</p></div>
+<div class="col"><p class="when" data-ph="s4-when">Templated events</p><p class="did" data-ph="s4-did">Each kind of event made once, for any chapter to run.</p><p class="note" data-ph="s4-note">Less work for the team each time.</p></div>
+</section>
+
+<section class="ans"><h2 data-ph="close-h">People do not come for one reason. <u>Each step has its own.</u></h2><p data-ph="close-p">Know the job each thing does, then judge it by that job.</p></section>
+
+<section class="sum" id="summary" aria-label="The project, in short">
+<dl class="facts"><div><dt data-ph="who-label">Who</dt><dd data-ph="who">Pratham USA, a large nonprofit working for education in India.</dd></div><div><dt data-ph="what-label">What</dt><dd data-ph="what">Strategy: donor research, and the communication strategy that came out of it.</dd></div><div><dt data-ph="short-label">In short</dt><dd data-ph="short"><span>Interviews with staff and donors</span><span>A donor survey</span><span>The donor journey, in six steps</span><span>An evaluation of seven touchpoints</span><span>A map of how news reaches donors</span><span>Four things to make first</span></dd></div><div class="came"><dt data-ph="came-label">What came of it</dt><dd class="gap" data-ph="came">[Not known. Leave empty unless Kahran or Divya can say what Pratham did with it.]</dd></div></dl>
+<p class="tag" data-ph="tag">United States · nonprofit · donor journey · donor research · donor retention · communication strategy</p>
+</section>
+
+<div class="on"><a href="mailto:hello@joyus.studio">Say hi</a></div>
+<div class="foot" data-ph="foot">Pratham USA, communication strategy, 2021</div>
+</body></html>
