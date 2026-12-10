@@ -94,6 +94,15 @@ for (const p of pages) {
   say(p.blurb === 'append' ? ap.map((l) => l.appended).join() === 'who,what,short,came,tag' && ap.every((l) => l.kind === 'ph' && p.files.every(([f]) => l.at[f] && l.at[f].sel === '[data-d193="' + l.appended + '"]'))
     : b.length > 0 && !ap.length, p.title + ': closing section rows: ' + (p.blurb === 'append' ? 'five, offered in 191\'s form (who, what, in short, what came of it, tag), in the preview only' : b.length + ', the page\'s own block'));
 }
+// the homepage blurb (10 Dec): one row per page, last in its list, prefilled from the site map's line, shown in the desk's block
+for (const p of pages) {
+  const hs = lines.filter((l) => l.page === p.id && l.appended === 'home'), mine = lines.filter((l) => l.page === p.id), it = items.find((n) => n.id === p.item);
+  const h = hs[0];
+  say(hs.length === 1 && h.id === p.id + '-home' && mine[mine.length - 1] === h && h.kind === 'ph' && h.label === 'Homepage blurb' && !h.blurb && h.text === ((it && it.line) || '') && h.whose === 'placeholder: the homepage blurb, the site map\'s line' &&
+    p.files.every(([f]) => h.at[f] && h.at[f].sel === '[data-d193="home"]') && Object.keys(h.at).length === p.files.length,
+    p.title + ': one homepage blurb row (' + p.id + '-home), last, prefilled from the site map\'s line' + (h && !h.text ? ' (the site map has none yet)' : '') + ', on every file');
+}
+say(lines.filter((l) => l.appended === 'home').length === pages.length, 'homepage blurb rows: ' + lines.filter((l) => l.appended === 'home').length + ', one per page');
 // the options offered on the desk (options.json): shape and ids only; the words in it are proposals and change
 let OPTS = null; try { OPTS = J('options.json'); } catch {}
 const optRows = OPTS && OPTS.rows && typeof OPTS.rows === 'object' && !Array.isArray(OPTS.rows) ? Object.entries(OPTS.rows) : [];
@@ -124,10 +133,15 @@ if (rep) {
     const dr = rs.filter((l) => l.whose === 'ours, from the work deck');   // by whose, not kind: a deck row locked again must show here
     if (dr.length) say(dr.every((l) => R.open && R.open[l.id] === true), f + ': the work deck\'s lines have a field to type in, in the desk (' + dr.length + ')');
     say(R.typed && R.typed.shown.length && R.typed.shown.every((t) => t === R.typed.words) && R.typed.back.every((t) => t.replace(/\s+/g, ' ').trim() === R.typed.text), f + ': typing in a row changes that line in the page; "Page\'s words" puts the page\'s back' + (R.typed ? ' (' + R.typed.id + ')' : ''));
+    const hl = rs.find((l) => l.appended === 'home'), H = R.home;
+    say(hl && H && H.id === hl.id && H.before && H.before.last && H.before.inBody && H.before.label === 'On the homepage' && H.before.title === p.title && H.before.shown.join() === hl.text,
+      f + ': the homepage blurb block is the last thing in the page, labelled "On the homepage", the piece\'s title, the row\'s words' + (H && H.before && !H.before.last ? ': after it: ' + H.before.after.join(' ') : ''));
+    say(H && H.typed && H.typed.shown.join() === 'A homepage line, typed on the desk' && H.typed.seen >= 0.98 && H.back.join() === hl.text, f + ': words typed for the homepage blurb show in its block, on screen; "Page\'s words" puts the site map\'s line back');
+    say(H && H.clicked && H.clicked.focus === hl.id && H.clicked.active === hl.id, f + ': a click on the homepage blurb in the page focuses its row');
     if (p.blurb === 'append') say(R.endTyped && R.endTyped.shown.join() === 'A result, in his words' && R.endTyped.seen >= 0.98, f + ': the closing section is in the page, and words typed for it show there');
     say(R.clicked && R.clicked.pt && R.clicked.focus === R.clicked.id && R.clicked.active === R.clicked.id, f + ': a click on a line in the page focuses its row' + (R.clicked ? ' (' + R.clicked.id + ' > ' + R.clicked.focus + ')' : ''));
   }
-  for (const [tag, m] of [['wide', rep.wide.desk], ['wide, after saving', rep.wide.after], ['phone, the page', rep.phone.page], ['phone, a line open', rep.phone.sheetMeasure], ['phone, the lines', rep.phone.lines], ['phone, Pratham', rep.phone.pratham], ['wide, a row with options', rep.wide.pick], ['phone, a changed line in the sheet', rep.phone.sheetChanged]]) {
+  for (const [tag, m] of [['wide', rep.wide.desk], ['wide, after saving', rep.wide.after], ['phone, the page', rep.phone.page], ['phone, a line open', rep.phone.sheetMeasure], ['phone, the lines', rep.phone.lines], ['phone, Pratham', rep.phone.pratham], ['phone, the homepage blurb', rep.phone.homeDesk], ['wide, a row with options', rep.wide.pick], ['phone, a changed line in the sheet', rep.phone.sheetChanged]]) {
     say(m && m.scrollWidth <= m.width && m.smallest >= 15 && m.tapMin >= 44 && m.fieldMin >= 16, tag + ' (' + (m && m.width) + '): no sideways scroll, nothing under 15px, taps 44px+, fields 16px+ (' + (m ? [m.scrollWidth, m.smallest, m.tapMin, m.fieldMin].join(', ') + (m.tapMin < 44 ? ' ' + m.tapWhat : '') + (m.smallest < 15 ? ' ' + m.smallestWhat : '') : '') + ')');
   }
   const P = rep.phone;
@@ -136,6 +150,8 @@ if (rep) {
   say(P.quoted && P.quoted.row === '142-ask-1' && P.quoted.fields === 0 && P.quoted.qt, 'phone: a quoted line tapped opens with nothing to type in');
   say(P.linesShown && P.variant.file === '192/c.html' && P.variant.shown, 'phone: Lines shows the list in place of the page; a variant can be picked (192 c)');
   say(P.sheetDrop === true, 'phone: a line changed in the sheet shows the dropdown there');
+  const PH = P.home;
+  say(PH && PH.seen >= 0.98 && PH.smallest >= 15 && PH.left >= 0 && PH.right <= PH.width, 'phone: focusing the homepage blurb brings its block on screen, its words 15px+, inside the page\'s width (pratham c' + (PH ? ', ' + [PH.seen, PH.smallest, PH.right + '/' + PH.width].join(', ') : '') + ')');
   const D = rep.drop || {}, strip1 = (t) => String(t).replace(/\s+/g, ' ').trim();
   const pw = (x) => x && /^(As on the page: |Empty, as on the page)/.test(x.labels[0] || '');
   say(D.changed && D.changed.shown && pw(D.changed) && D.changed.selectedText === D.changed.words && D.changed.texts.includes(D.changed.words), 'a row whose saved words differ from the page\'s shows the dropdown: the page\'s words first, his words chosen (' + (D.changed && D.changed.id) + ')');
@@ -153,6 +169,7 @@ if (rep) {
   say(/not saved · no answer from the server/.test(E.failedTag) && E.failedWarn && /not saved/.test(E.failedStatus) && E.failedKept === 'A down round, the hardest conversation' && E.failedNotWritten && E.failedPreview.join() === E.failedKept, 'a failed save: the row says not saved, the status warns, the words stay in the browser and in the page: ' + E.failedTag);
   say(E.reloadValue === 'A down round, the hardest conversation' && E.reloadSent, 'after a reload the unsaved words come back and are sent');
   say(E.reloadSavedValue === 'A company everyone loved, out of runway' && E.reloadPreview.join() === E.reloadSavedValue && E.owedAfter === false, 'saved words come back on reload, in the row and in the page, and the line is no longer owed');
+  say(E.homeSaved === true, 'words for the homepage blurb reach notes.json through the same save, the other desks\' notes kept (tomboyx-home)');
   say(E.sharedSeen === 'shorter', 'a note on 144\'s row is the same note here (142-tag-1)');
   say(!rep.errors.length, 'no errors in the console' + (rep.errors.length ? ': ' + rep.errors.slice(0, 2).join(' | ') : ''));
 }

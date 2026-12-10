@@ -107,6 +107,27 @@ try {
         await ev(`document.querySelector('#r-${a.id} .acts button').click()`);
         await c.waitFor(`__desk193.state().drafts[${JSON.stringify(a.id)}] === undefined`, 10000);
       }
+      // the homepage blurb (10 Dec): the desk's block is the page's last thing, labelled, typed words show in it, a click focuses its row
+      const h = rows.find((l) => l.appended === 'home');
+      if (h) {
+        const HOME = `(() => { const W = document.getElementById('frame').contentWindow, D = W.document, b = D.querySelector('[data-d193-home]'); if (!b) return null;
+          const after = [...D.body.querySelectorAll('*')].filter((e) => !b.contains(e) && !e.closest('script,style,template,noscript') && (b.compareDocumentPosition(e) & 4)).map((e) => e.tagName + '.' + e.className);
+          return { last: !after.length, after: after.slice(0, 3), inBody: b.parentElement === D.body, label: b.querySelector('small') && b.querySelector('small').textContent, title: b.querySelector('b') && b.querySelector('b').textContent,
+            shown: __desk193.shown(${JSON.stringify(h.id)}), seen: D193.best(W, __desk193.els(${JSON.stringify(h.id)})) }; })()`;
+        await focus(h.id);
+        const before = await ev(HOME);
+        await typeInto(`#r-${h.id} textarea.words`, 'A homepage line, typed on the desk');
+        await sleep(50);
+        const typed = await ev(HOME);
+        await ev(`__desk193.focusRow(${JSON.stringify(rows[0].id)}, { from: 'page' })`);
+        const hp = await ev(`(() => { const f = document.getElementById('frame').getBoundingClientRect(); const e = __desk193.els(${JSON.stringify(h.id)})[0]; if (!e) return null; const r = e.getClientRects()[0]; return r ? [f.left + r.left + Math.min(r.width / 2, 24), f.top + r.top + r.height / 2] : null; })()`);
+        if (hp) await clickAt(hp[0], hp[1]);
+        await sleep(100);
+        const clicked = { focus: await ev('__desk193.state().focus'), active: await ev('document.activeElement && document.activeElement.dataset.row || null') };
+        await ev(`document.querySelector('#r-${h.id} .acts button').click()`);
+        await c.waitFor(`__desk193.state().drafts[${JSON.stringify(h.id)}] === undefined`, 10000);
+        R.home = { id: h.id, before, typed, clicked, back: await ev(`__desk193.shown(${JSON.stringify(h.id)})`) };
+      }
       // a click on a line in the page focuses its row: the last line focused that is shown now
       const k = [...rows].reverse().find((l) => !l.appended && !l.seekWith && l.kind !== 'q');
       log('clicking');
@@ -145,6 +166,13 @@ try {
   file = JSON.parse(fs.readFileSync(NOTES, 'utf8'));
   log('file', JSON.stringify(file));
   E.midKept = !!(file['142-tag-1'] && file['142-tag-1'].note === 'shorter' && file['150-open-when'] && file['150-open-when'].note === 'his note');
+  // the homepage blurb saves through the same path as any row
+  await focus('tomboyx-home');
+  await typeInto('#r-tomboyx-home textarea.words', 'A homepage line, saved');
+  await c.waitFor(`document.querySelector('#r-tomboyx-home').dataset.state !== 'saved'`, 5000).catch(() => {});
+  const homeSaved = await c.waitFor(`document.querySelector('#r-tomboyx-home').dataset.state === 'saved'`, 10000).then(() => true, () => false);
+  file = JSON.parse(fs.readFileSync(NOTES, 'utf8'));
+  E.homeSaved = homeSaved && file['tomboyx-home']?.text === 'A homepage line, saved' && Object.keys(FOREIGN).every((k) => JSON.stringify(file[k]) === JSON.stringify(FOREIGN[k]));
   // a save that fails: the words stay, the row says so, the status warns
   await ev(`window.__f = window.fetch; window.fetch = (u, o) => (String(u).includes('/api/study-193/note') && o && o.method === 'POST' ? Promise.reject(new TypeError('down')) : __f(u, o))`);
   await focus('150-r1-did');
@@ -170,9 +198,16 @@ try {
   const tryWait = (e, ms) => c.waitFor(e, ms).then(() => true, () => false);   // a pick that never saves is a red check, not a stopped run
   const dropOf = (id) => `(() => { const s = document.querySelector('#r-${id} select.opts'); if (!s) return null; const cs = __desk193.choices(${JSON.stringify(id)}); return { shown: !s.hidden && s.getBoundingClientRect().height > 0, labels: [...s.options].map((o) => o.textContent), texts: cs.map((c) => c.text), selected: s.selectedIndex >= 0 ? s.options[s.selectedIndex].textContent : null, selectedText: cs[+s.value] ? cs[+s.value].text : null }; })()`;
   D.changed = { id: '150-open-when', ...(await ev(dropOf('150-open-when'))), words: E.reloadSavedValue };
-  const plain = lines.find((l) => l.at['150/case.html'] && l.kind !== 'q' && !OPTS[l.id] && !['150-open-when', '150-r1-did'].includes(l.id));
+  const used = ['150-open-when', '150-r1-did', 'tomboyx-home'];
+  let plain = lines.find((l) => l.at['150/case.html'] && l.kind !== 'q' && !OPTS[l.id] && !used.includes(l.id));
+  if (!plain) {
+    // every editable row has options now (10 Dec): take one 150 row's options away in this browser only, then reopen 150
+    plain = lines.find((l) => l.at['150/case.html'] && l.kind !== 'q' && !l.live && !used.includes(l.id));
+    await ev(`delete __desk193.opts()[${JSON.stringify(plain.id)}]; __desk193.open('tatsam')`); await ready(pages[0].files[0][0]);
+    await ev(`__desk193.open('tomboyx')`); await ready('150/case.html');
+  }
   D.plain = { id: plain.id, ...(await ev(dropOf(plain.id))) };
-  const oid = Object.keys(OPTS).find((id) => { const l = lines.find((x) => x.id === id); return l && l.kind !== 'q' && !l.live && id !== '150-open-when' && id !== '150-r1-did'; });
+  const oid = Object.keys(OPTS).find((id) => { const l = lines.find((x) => x.id === id); return l && l.kind !== 'q' && !l.live && !used.includes(id) && id !== plain.id; });
   if (oid) {
     const ol = lines.find((x) => x.id === oid), ofile = Object.keys(ol.at)[0];
     await ev(`__desk193.open(${JSON.stringify(ol.page)}, ${JSON.stringify(ofile)})`); await ready(ofile);
@@ -237,6 +272,12 @@ try {
   await ev(`(() => { const s = document.getElementById('vsel'); s.value = '192/c.html'; s.dispatchEvent(new Event('change')); })()`); await ready('192/c.html');
   rep.phone.variant = await ev(`({ file: __desk193.state().file, shown: !document.getElementById('vsel').hidden })`);
   rep.phone.pratham = await ev(MEASURE);
+  // the homepage blurb on a phone: focusing it brings the block on screen; its words 15px+ and inside the page's width
+  await focus('pratham-home');
+  rep.phone.home = await ev(`(() => { const W = document.getElementById('frame').contentWindow, b = W.document.querySelector('[data-d193-home]'); if (!b) return null;
+    const fs = [...b.querySelectorAll('*')].map((e) => parseFloat(W.getComputedStyle(e).fontSize)); const r = b.getBoundingClientRect();
+    return { seen: __desk193.seen['pratham-home'], smallest: Math.min(...fs), right: Math.round(r.right), left: Math.round(r.left), width: W.innerWidth }; })()`);
+  rep.phone.homeDesk = await ev(MEASURE);
   rep.errors = c.errors.slice();
 } catch (e) {
   // a run that stops part way still writes its report, saying so: check.cjs fails on it rather than reading an old one

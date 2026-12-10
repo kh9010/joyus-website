@@ -222,7 +222,8 @@
   }
   // the closing section, where the page has none: 191's form (who, what, in short, what came of it, the tag), in this page only
   function appendEnd() {
-    const rows = rowsOf(F.file).filter((l) => l.appended);
+    appendHome();
+    const rows = rowsOf(F.file).filter((l) => l.appended && l.appended !== 'home');
     if (!rows.length) return;
     const D = F.D, css = D.createElement('style');
     css.textContent = '[data-d193-end]{margin-top:clamp(40px,8vh,90px);padding:clamp(40px,8vh,90px) clamp(16px,4vw,60px) 0;border-top:1.5px solid rgba(44,53,68,.16);font-family:inherit;color:inherit;text-align:left}' +
@@ -244,6 +245,23 @@
     sec.append(dl, tag);
     const before = D.querySelector('body > .on, body > .hi, body > .foot');
     if (before) before.before(sec); else D.body.append(sec);
+  }
+  // the homepage blurb (10 Dec): the desk's own neutral block at the very end of the page, after everything, so the line
+  // can be written beside its page; not a design for the homepage's Work section (that is open, and Divya's)
+  function appendHome() {
+    const l = rowsOf(F.file).find((x) => x.appended === 'home');
+    if (!l) return;
+    const D = F.D, css = D.createElement('style');
+    css.textContent = '[data-d193-home]{margin:clamp(40px,8vh,90px) 0 0;padding:clamp(24px,5vh,48px) clamp(16px,4vw,60px) clamp(36px,7vh,80px);border-top:1.5px dashed rgba(44,53,68,.4);font-family:inherit;color:inherit;text-align:left}' +
+      '[data-d193-home] small{display:block;margin:0 0 12px;font-size:15px;opacity:.7}[data-d193-home] b{display:block;font-size:17px;font-weight:600;margin:0 0 4px}' +
+      '[data-d193-home] p{margin:0;max-width:60ch;min-height:1.4em;font-size:17px;line-height:1.4}';
+    D.head.append(css);
+    const sec = D.createElement('aside'); sec.setAttribute('data-d193-home', ''); sec.setAttribute('aria-label', 'On the homepage, the desk\'s preview');
+    const lab = D.createElement('small'); lab.textContent = 'On the homepage';
+    const t = D.createElement('b'); t.textContent = S.page.title;
+    const p = D.createElement('p'); p.setAttribute('data-d193', 'home'); p.textContent = l.text;
+    sec.append(lab, t, p);
+    D.body.append(sec);
   }
   function attach() {
     F.W = frame.contentWindow; F.D = frame.contentDocument;
