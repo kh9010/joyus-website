@@ -4,9 +4,9 @@
 //    site map points that item at (Secret Senses: Study 70's branding.html, see the handoff)
 //  - the rows: every page and variant has rows; ids unique; kinds his / ours / ph / q; 139's, 142's and 143's rows are
 //    144's, same ids and words (so a note saved on either desk is the same note); quoted rows are the sources' quoted
-//    lines (144's quoted rows, every data-q on 165 and 180, the work deck's notes on 150, each quoted rule in whose.json);
-//    every page has its closing-section rows, 191's five where it has none; Divya's own spoken lines (150, 171) are
-//    editable rows marked as hers (10 Dec), the deck's stay quoted
+//    lines (144's quoted rows, every data-q on 165 and 180, each quoted rule in whose.json); every page has its
+//    closing-section rows, 191's five where it has none; Divya's own spoken lines (150, 171) are editable rows marked
+//    as hers (10 Dec); the work deck's lines are ours, editable and marked as from the deck (10 Dec), the survey's stay quoted
 //  - the browser half (report.json): every row's selector finds exactly one element with the row's words and no element
 //    is two rows'; focusing each row brings its line on screen; typing reaches the page and "Page's words" undoes it; a
 //    click in the page focuses the row; quoted rows have nothing to type in; wide and 390x844 hold; the save path
@@ -66,10 +66,12 @@ for (const s of ['98', '139', '142', '143']) {
 const byText = (f, t) => lines.filter((l) => l.at[f] && l.text === t);
 const htmlOf = (f) => fs.readFileSync(path.join(here, '..', f), 'utf8');
 const dq = (f) => (htmlOf(f).match(/data-q="/g) || []).length;
-for (const f of ['165/case.html', '180/case.html']) say(lines.filter((l) => l.at[f] && l.kind === 'q').length === dq(f), f + ': every data-q in the page is a quoted row (' + dq(f) + ')');
+const fromDeck = (l) => l.kind === 'ours' && l.whose === 'ours, from the work deck';
+for (const f of ['165/case.html', '180/case.html']) say(lines.filter((l) => l.at[f] && (l.kind === 'q' || fromDeck(l))).length === dq(f), f + ': every data-q in the page is a quoted row, or one of ours from the work deck (' + dq(f) + ')');
 for (const [f, w] of [['150/case.html', '../150/words.json'], ['171/case.html', '../171/words.json']]) {
   const src = J(w).lines.filter((l) => l.whose === 'deck');
-  say(src.every((d) => byText(f, d.line).length === 1 && byText(f, d.line)[0].kind === 'q'), f.split('/')[0] + ': the work deck\'s notes are quoted rows, locked (' + src.length + ')');
+  // 10 Dec, Kahran: the work deck is Joyus's own document, so its lines are ours to change, not quotes
+  say(src.length > 0 && src.every((d) => byText(f, d.line).length === 1 && fromDeck(byText(f, d.line)[0])), f.split('/')[0] + ': the work deck\'s notes are editable rows marked as from the work deck (' + src.length + ')');
   // 10 Dec, Kahran: Divya's own spoken lines are hers to change, so they are editable rows that still say they are hers
   const dv = J(w).lines.filter((l) => l.whose === 'divya');
   say(dv.length > 0 && dv.every((d) => byText(f, d.line).length === 1 && byText(f, d.line)[0].kind === 'ours' && /^Divya/.test(byText(f, d.line)[0].whose)), f.split('/')[0] + ': Divya\'s told lines are editable rows that say they are hers (' + dv.length + ')');
@@ -80,7 +82,12 @@ const qRules = Object.entries(WHOSE).filter(([k]) => k !== 'about').flatMap(([pi
 const unmet = qRules.filter(([pid, r]) => !lines.some((l) => l.page === pid && l.kind === 'q' && (r.t ? l.text.startsWith(r.t) : r.q ? true : r.id === l.id)));
 say(!unmet.length, 'each quoted line whose.json names is a quoted row (' + qRules.length + ')' + (unmet.length ? ': not ' + unmet.map(([p, r]) => p + ' ' + (r.t || r.q)).join(' | ') : ''));
 const Q = lines.filter((l) => l.kind === 'q');
-say(Q.length >= 40 && Q.every((l) => !l.blurb && !/^Divya/.test(l.whose)), 'quoted rows: ' + Q.length + ', none of them in a closing section, none of them Divya\'s own (hers are editable since 10 Dec)');
+say(Q.length >= 25 && Q.every((l) => !l.blurb && !/^Divya/.test(l.whose) && l.whose !== 'the work deck'), 'quoted rows: ' + Q.length + ', none of them in a closing section, none of them Divya\'s own or the work deck\'s (both editable since 10 Dec)');
+// 10 Dec, Kahran: "the work deck is a weird thing to quote because that's another artifact of ours"
+const DK = { tatsam: 3, pratham: 5, tomboyx: 4, xtdb: 4 }, dk = lines.filter((l) => /work deck/.test(l.whose) && !/^the survey/.test(l.whose) && !l.id.startsWith('139-'));
+say(dk.every(fromDeck) && Object.entries(DK).every(([p, n]) => dk.filter((l) => l.page === p).length === n) && dk.length === 16, 'the work deck\'s lines are editable rows marked "ours, from the work deck" (' + Object.entries(DK).map(([p]) => p + ' ' + dk.filter((l) => l.page === p && fromDeck(l)).length).join(', ') + ')' + (dk.some((l) => !fromDeck(l)) ? ': not ' + dk.filter((l) => !fromDeck(l)).map((l) => l.id).join(' ') : ''));
+const SV = lines.filter((l) => /^the survey/.test(l.whose));
+say(SV.length > 0 && SV.every((l) => l.kind === 'q'), 'the survey\'s words, as the work deck has them, stay quoted and locked (' + SV.length + ')' + (SV.some((l) => l.kind !== 'q') ? ': not ' + SV.filter((l) => l.kind !== 'q').map((l) => l.id).join(' ') : ''));
 for (const p of pages) {
   const b = lines.filter((l) => l.page === p.id && l.blurb);
   const ap = b.filter((l) => l.appended);
@@ -114,6 +121,8 @@ if (rep) {
     say(!unseen.length, f + ': focusing each row brings its line fully on screen, shown' + (unseen.length ? ': not ' + unseen.slice(0, 5).join(', ') : ''));
     const q = rs.filter((l) => l.kind === 'q');
     say(q.every((l) => R.locked[l.id] === true), f + ': quoted rows are shown and locked, nothing to type in (' + q.length + ')');
+    const dr = rs.filter((l) => l.whose === 'ours, from the work deck');   // by whose, not kind: a deck row locked again must show here
+    if (dr.length) say(dr.every((l) => R.open && R.open[l.id] === true), f + ': the work deck\'s lines have a field to type in, in the desk (' + dr.length + ')');
     say(R.typed && R.typed.shown.length && R.typed.shown.every((t) => t === R.typed.words) && R.typed.back.every((t) => t.replace(/\s+/g, ' ').trim() === R.typed.text), f + ': typing in a row changes that line in the page; "Page\'s words" puts the page\'s back' + (R.typed ? ' (' + R.typed.id + ')' : ''));
     if (p.blurb === 'append') say(R.endTyped && R.endTyped.shown.join() === 'A result, in his words' && R.endTyped.seen >= 0.98, f + ': the closing section is in the page, and words typed for it show there');
     say(R.clicked && R.clicked.pt && R.clicked.focus === R.clicked.id && R.clicked.active === R.clicked.id, f + ': a click on a line in the page focuses its row' + (R.clicked ? ' (' + R.clicked.id + ' > ' + R.clicked.focus + ')' : ''));
