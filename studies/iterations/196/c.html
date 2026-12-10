@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Soft, glossy, huge — Joyus homepage</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<!--
+  ART DIRECTION, written before the CSS.
+  Idea       The gummy J that is live on joyus.studio today is the brand. The stones are objects you can
+             pick up: the J is enormous, and the things you press are made of the same stuff.
+  Feeling    A sweet shop counter. Friendly, a bit silly, obviously made by people who enjoy making.
+  Bold thing The real J, bigger than the headline and running off the page.
+  Type       Rubik, one of the J's own ten faces: 800 for the headline, 400 for reading. Round to match the stones.
+  Colour     All four, but only as objects. Words are ink, the page is white.
+  Surface    One light, from the top left. Gummy things shine and cast a soft coloured shadow. Fields are pressed in.
+  Shape      Pebbles: no two the same roundness. No straight-edged box anywhere.
+  Pictures   On a soft pebble of their own, with a gummy stone resting on the corner.
+  Motion     Things squash when pressed and settle with a wobble.
+-->
+<style>
+:root { --ink: #24212b; --soft: #6d6877; --pink: #f25aa3; --purple: #7d55d4; --cyan: #2fc0d8; --yellow: #f5c63c }
+* { box-sizing: border-box; margin: 0 }
+body { background: #fff; color: var(--ink); font-family: 'Rubik', sans-serif; font-weight: 400; -webkit-font-smoothing: antialiased; overflow-x: hidden }
+.board { position: relative; width: 1440px; margin: 0 auto; padding: 60px 72px 130px; overflow: hidden }
+
+/* the stuff the stones are made of */
+.gum { --c: var(--pink); position: relative; display: inline-grid; place-items: center; color: var(--ink); border: 0; font: inherit; cursor: pointer;
+  background: radial-gradient(130% 100% at 28% 12%, color-mix(in srgb, var(--c) 52%, #fff) 0, var(--c) 44%, color-mix(in srgb, var(--c) 80%, #3a0a3a) 100%);
+  box-shadow: inset 0 -9px 14px -4px color-mix(in srgb, var(--c) 62%, #2a0630), inset 0 5px 8px -2px rgba(255, 255, 255, .6), 0 18px 22px -12px color-mix(in srgb, var(--c) 78%, #2a0630), 0 4px 6px -3px rgba(40, 20, 60, .25);
+  transition: transform .18s cubic-bezier(.3, 1.6, .5, 1) }
+.gum::before { content: ''; position: absolute; left: 13%; top: 11%; width: 30%; height: 24%; border-radius: 50%; background: rgba(255, 255, 255, .62); filter: blur(4px); transform: rotate(-18deg) }
+.gum:active { transform: scale(.94, .9) }
+.gum > * { position: relative }
+.pressed { background: #efecf4; box-shadow: inset 0 9px 14px -5px rgba(50, 30, 80, .4), inset 0 -3px 4px rgba(255, 255, 255, .9), 0 1px 0 #fff }
+.pillow { background: #fff; box-shadow: 0 22px 34px -18px rgba(60, 40, 100, .34), 0 3px 8px -2px rgba(60, 40, 100, .14), inset 0 -6px 10px -4px rgba(60, 40, 100, .1) }
+
+.top { display: flex; align-items: center; justify-content: space-between; height: 70px; position: relative; z-index: 2 }
+.mark { display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: 32px; letter-spacing: -.035em }
+.mark img { height: 84px; margin: -12px -16px 0 -26px; -webkit-mask-image: radial-gradient(ellipse 31% 30% at 51% 43%, #000 86%, transparent 100%); mask-image: radial-gradient(ellipse 31% 30% at 51% 43%, #000 86%, transparent 100%) }
+.top nav { display: flex; gap: 40px; font-size: 19px; font-weight: 600 }
+
+.hero { position: relative; margin-top: 150px; height: 560px }
+.hero .j { position: absolute; right: -372px; top: -300px; width: 940px; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 31% 30% at 51% 43%, #000 86%, transparent 100%); mask-image: radial-gradient(ellipse 31% 30% at 51% 43%, #000 86%, transparent 100%) }
+.hero h1 { position: relative; z-index: 1; font-weight: 800; font-size: 136px; line-height: .9; letter-spacing: -.045em }
+.hero h1 span { display: block }
+.hero p { position: relative; z-index: 1; margin-top: 40px; font-size: 23px; line-height: 1.35; color: var(--soft); max-width: 26em }
+
+.pills { position: relative; z-index: 1; margin-top: 40px; display: flex; gap: 18px; align-items: center }
+.pills .gum { font-weight: 600; font-size: 22px; letter-spacing: -.02em; padding: 20px 34px 24px }
+.pills .gum:nth-child(1) { --c: var(--pink); border-radius: 58% 42% 47% 53% / 62% 55% 45% 38%; transform: rotate(-2deg) scale(1.16); margin-right: 16px }
+.pills .gum:not(:first-child) { opacity: .92; font-size: 20px }
+.pills .gum:nth-child(2) { --c: var(--cyan); border-radius: 44% 56% 52% 48% / 50% 60% 40% 50% }
+.pills .gum:nth-child(3) { --c: var(--yellow); border-radius: 55% 45% 40% 60% / 58% 44% 56% 42%; transform: rotate(1.5deg) }
+.pills .gum:nth-child(4) { --c: var(--purple); color: #fff; border-radius: 48% 52% 58% 42% / 42% 58% 42% 58% }
+.pills .gum:nth-child(5) { --c: var(--cyan); border-radius: 60% 40% 45% 55% / 55% 48% 52% 45%; transform: rotate(-1deg) }
+
+.work { margin-top: 54px; display: grid; grid-template-columns: 820px 1fr; gap: 70px; align-items: center }
+.frame { position: relative; height: 540px; border-radius: 30% 26% 28% 24% / 38% 34% 40% 36%; padding: 0 }
+.frame img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block }
+.frame .gum { position: absolute; right: -46px; bottom: -30px; --c: var(--yellow); width: 190px; height: 150px; border-radius: 52% 48% 44% 56% / 58% 46% 54% 42%; transform: rotate(-9deg); font-weight: 800; font-size: 23px; line-height: 1; text-align: center; text-decoration: none }
+.work .say { font-weight: 600; font-size: 40px; line-height: 1.08; letter-spacing: -.035em }
+.work .meta { margin-top: 30px; font-size: 19px; line-height: 1.4; color: var(--soft) }
+.work .meta b { display: block; color: var(--ink); font-weight: 800; font-size: 24px; letter-spacing: -.02em }
+
+.label { margin: 150px 0 40px; font-weight: 800; font-size: 64px; letter-spacing: -.04em; line-height: .95 }
+.logos { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 0; max-width: 1180px }
+.logos span { display: inline-flex; align-items: center; font-weight: 800; font-size: 46px; letter-spacing: -.04em; line-height: 1.1 }
+.logos span::after { content: ''; width: 26px; height: 22px; margin: 6px 22px 0; border-radius: 56% 44% 48% 52% / 60% 52% 48% 40%; background: radial-gradient(130% 100% at 28% 12%, color-mix(in srgb, var(--d) 52%, #fff) 0, var(--d) 46%, color-mix(in srgb, var(--d) 80%, #3a0a3a) 100%); box-shadow: 0 6px 8px -5px var(--d) }
+.logos span:last-child::after { display: none }
+.logos span:nth-child(4n+1) { --d: var(--pink) }
+.logos span:nth-child(4n+2) { --d: var(--yellow) }
+.logos span:nth-child(4n+3) { --d: var(--cyan) }
+.logos span:nth-child(4n) { --d: var(--purple) }
+
+.two { display: grid; grid-template-columns: 600px 1fr; gap: 96px; align-items: start }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 26px }
+.who i { position: relative; display: grid; place-items: center; height: 380px; font-style: normal; font-size: 16px; color: var(--soft) }
+.who i:nth-child(1) { border-radius: 96px 120px 104px 132px }
+.who i:nth-child(2) { border-radius: 124px 98px 130px 100px; margin-top: 40px }
+.who .gum { position: absolute; width: 74px; height: 62px }
+.who i:nth-child(1) .gum { --c: var(--cyan); left: -18px; bottom: 26px; border-radius: 56% 44% 50% 50% / 60% 50% 50% 40%; transform: rotate(14deg) }
+.who i:nth-child(2) .gum { --c: var(--purple); right: -14px; top: 30px; border-radius: 44% 56% 52% 48% / 50% 58% 42% 50%; transform: rotate(-10deg) }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 56px; font-size: 18px; line-height: 1.35; color: var(--soft) }
+.names b { display: block; color: var(--ink); font-weight: 800; font-size: 27px; letter-spacing: -.025em }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+.form input, .form textarea { min-width: 0; width: 100%; font: inherit; font-size: 21px; color: var(--ink); border: 0; outline: 0; resize: none; padding: 26px 34px }
+.form input:nth-child(1) { border-radius: 40px 48px 44px 36px }
+.form input:nth-child(2) { border-radius: 46px 38px 40px 48px }
+.form textarea { grid-column: 1 / -1; height: 230px; padding: 40px 50px; border-radius: 64px 76px 70px 84px }
+.form ::placeholder { color: var(--soft); opacity: 1 }
+.send { margin-top: 28px; padding: 24px 54px 30px; font-weight: 800; font-size: 28px; letter-spacing: -.02em; border-radius: 56% 44% 48% 52% / 60% 52% 48% 40%; transform: rotate(-3deg) }
+</style>
+</head>
+<body>
+<div class="board">
+
+<div class="top">
+  <div class="mark"><img src="../40/img/font-rubik.png" alt="">joyus</div>
+  <nav><span>Work</span><span>About</span><span>Say hi</span></nav>
+</div>
+
+<div class="hero" data-shot="hero" data-shot-pad="150">
+  <img class="j" src="../40/img/font-rubik.png" alt="">
+  <h1><span>We reimagine</span><span>brand &amp; identity</span></h1>
+  <p>[the two-line description: still to write]</p>
+</div>
+
+<div class="pills" data-shot="pills">
+  <button class="gum">Brand &amp; Identity</button><button class="gum">Website &amp; Product</button><button class="gum">Strategy</button><button class="gum">Storytelling</button><button class="gum">Experiments</button>
+</div>
+
+<div class="work" data-shot="work" data-shot-pad="60">
+  <div class="frame pillow"><img src="../70/img/family.jpg" alt="Secret Senses bottles"><a class="gum" href="../70/branding.html"><span>See the<br>work</span></a></div>
+  <div>
+    <p class="say">For Secret Senses, we drew the identity, illustrations and packaging for an Indian hair-care brand.</p>
+    <p class="meta"><b>Secret Senses</b>Identity, packaging, illustration</p>
+  </div>
+</div>
+
+<div class="label">Who we’ve worked with</div>
+<div class="logos" data-shot="logos">
+  <span>Klydo</span><span>TomboyX</span><span>Agemo</span><span>Pratham USA</span><span>ConveGenius</span><span>Rachna Nivas</span>
+  <span>Tatsam</span><span>XTDB</span><span>Gliitch</span><span>Secret Senses</span><span>EWC</span><span>[logo]</span>
+</div>
+
+<div class="label">About</div>
+<div class="two" data-shot="people" data-shot-pad="50">
+  <div>
+    <div class="who"><i class="pressed">[photo]</i><i class="pressed">[photo]</i></div>
+    <div class="names"><div><b>Kahran Singh</b>[one line]</div><div><b>Divya Tak</b>[one line]</div></div>
+  </div>
+  <div>
+    <div class="form">
+      <input class="pressed" placeholder="Name" aria-label="Name"><input class="pressed" placeholder="Email" aria-label="Email">
+      <textarea class="pressed" placeholder="What’s on your mind" aria-label="What’s on your mind"></textarea>
+    </div>
+    <button class="gum send">Send</button>
+  </div>
+</div>
+
+</div>
+<script>document.fonts.ready.then(() => { window.__report = () => []; window.__ready = true; });</script>
+</body>
+</html>
