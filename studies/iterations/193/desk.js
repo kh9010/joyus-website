@@ -3,6 +3,8 @@
 // frame, at runtime, and saved to studies/words-desk/notes.json through note.cjs (the file 141's and 144's desks share).
 //   pages.json   the pages and their variants          lines.json  every line: where it is (a selector per file), whose
 //   seek.js      finds where on a scroll-driven page a line is shown, and goes there
+//   options.json words offered for a row; a row whose words differ from the page's, or that has options, gets a
+//                dropdown: the page's words, his own, each option (picking one saves it as typing does)
 // Wide: the lines on the left, the page on the right. Typing in a row changes that line in the page at once; focusing a
 // row takes the page to where that line is shown; clicking a line in the page focuses its row. Phone (760 and under):
 // the page fills the screen; tapping a line opens it in a sheet (144's edit-on-the-page); Lines shows the list.
@@ -13,7 +15,7 @@
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const phone = () => matchMedia('(max-width:760px)').matches;
-  const S = { pages: [], lines: [], byId: {}, saved: {}, drafts: {}, sending: {}, failed: {}, server: null, page: null, file: null, focus: null, owed: false };
+  const S = { pages: [], lines: [], byId: {}, opts: {}, saved: {}, drafts: {}, sending: {}, failed: {}, server: null, page: null, file: null, focus: null, owed: false };
   const timers = {}, inputs = {};          // row id -> save timer; row id -> its textareas (the list's and the sheet's)
 
   // ---- the state of a row -----------------------------------------------------------------------------
@@ -54,10 +56,36 @@
     paintRow(id); paintCounts();
     later(id);
   }
-  function clearRow(id) {
-    S.drafts[id] = { text: S.byId[id].text, note: '' }; keep();
-    for (const t of inputs[id] || []) t.value = t.dataset.f === 'text' ? S.byId[id].text : '';
+  function clearRow(id, keepNote) {
+    const note = keepNote ? noteOf(id) : '';
+    S.drafts[id] = { text: S.byId[id].text, note }; keep();
+    for (const t of inputs[id] || []) t.value = t.dataset.f === 'text' ? S.byId[id].text : note;
     apply(id); paintRow(id); paintCounts(); send(id);
+  }
+
+  // ---- the choices (options.json): where his words differ from the page's, or where there are options ----
+  const cut = (t) => (t.length > 64 ? t.slice(0, 63).trimEnd() + '…' : t);
+  function choices(id) {
+    const l = S.byId[id]; if (!l || l.kind === 'q') return [];
+    const opts = (S.opts[id] || []).filter((o) => o && typeof o.text === 'string' && o.text.trim() && o.text !== l.text);
+    const w = words(id), changed = w != null && w !== l.text;
+    if (!changed && !opts.length) return [];
+    const out = [{ text: l.text, page: true, label: l.text ? 'As on the page: ' + cut(l.text) : 'Empty, as on the page' }];
+    if (changed && !opts.some((o) => o.text === w)) out.push({ text: w, label: 'Your own words: ' + (w ? cut(w) : '(empty)') });
+    for (const o of opts) out.push({ text: o.text, label: cut(o.text) + (o.why ? ' · ' + o.why : '') });
+    return out;
+  }
+  function paintChoices(sel, id) {
+    const cs = choices(id), now = words(id) ?? S.byId[id].text;
+    sel.hidden = !cs.length;
+    const sig = JSON.stringify(cs.map((c) => c.label));
+    if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.replaceChildren(...cs.map((c, i) => { const o = el('option', '', c.label); o.value = String(i); return o; })); }
+    const at = cs.findIndex((c) => c.text === now);
+    if (at >= 0) sel.value = String(at);
+  }
+  function choose(id, i) {
+    const c = choices(id)[i]; if (!c) return;
+    if (c.page) clearRow(id, true); else edit(id, 'text', c.text);
   }
 
   // ---- the rows ---------------------------------------------------------------------------------------
@@ -72,6 +100,9 @@
     const n = el('textarea', 'note'); n.dataset.f = 'note'; n.dataset.row = l.id; n.rows = 1; n.maxLength = MAX; n.placeholder = 'Note';
     n.value = noteOf(l.id); n.classList.toggle('has', !!n.value);
     n.setAttribute('aria-label', 'Note on ' + l.label);
+    const sel = el('select', 'opts'); sel.hidden = true; sel.setAttribute('aria-label', 'Words for ' + l.label);
+    sel.addEventListener('change', () => choose(l.id, +sel.value));
+    sel.addEventListener('focus', () => focusRow(l.id, { from: inSheet ? 'sheet' : 'list' }));
     const was = el('p', 'was');
     const acts = el('div', 'acts'), clear = el('button', '', 'Page\'s words'); clear.type = 'button';
     acts.append(clear);
@@ -82,7 +113,7 @@
       x.addEventListener('blur', () => { if (l.id in S.drafts) send(l.id); });
     }
     clear.addEventListener('click', () => clearRow(l.id));
-    box.append(t, n, was, acts);
+    box.append(t, sel, n, was, acts);
     return box;
   }
   function rowEl(l) {
@@ -90,7 +121,7 @@
     const head = el('div', 'head');
     head.append(el('span', 'lab', l.label), el('span', 'tag w', l.kind === 'q' ? 'quoted · ' + l.whose : l.whose), el('span', 'tag st'));
     li.append(head, editor(l, false));
-    li.addEventListener('pointerdown', (e) => { if (!e.target.closest('textarea,button')) focusRow(l.id, { from: 'list' }); });
+    li.addEventListener('pointerdown', (e) => { if (!e.target.closest('textarea,button,select')) focusRow(l.id, { from: 'list' }); });
     return li;
   }
   function paintRow(id) {
@@ -105,6 +136,7 @@
       const acts = li.querySelector('.acts');
       if (acts) acts.classList.toggle('has', w != null || !!noteOf(id));
       const n = li.querySelector('textarea.note'); if (n) n.classList.toggle('has', !!n.value);
+      const sel = li.querySelector('select.opts'); if (sel) paintChoices(sel, id);
     }
   }
   const owedIn = (rows) => rows.filter((l) => owed(l.id)).length;
@@ -329,7 +361,7 @@
   // ---- start --------------------------------------------------------------------------------------------
   window.__desk193 = { seen: {}, ready: null, seeking: null,
     state: () => ({ page: S.page && S.page.id, file: S.file, focus: S.focus, server: S.server, saved: S.saved, drafts: S.drafts, failed: S.failed, live: [...F.live] }),
-    els: (id) => els(id), words, owed, open, focusRow, hit, apply,
+    els: (id) => els(id), words, owed, open, focusRow, hit, apply, choices, opts: () => S.opts,
     shown: (id) => els(id).map((e) => e.textContent),
     // every row of the open file against the page: how many elements its selector finds, whether its words are there, and no element twice
     audit: () => { const seen = new Map(), out = {};
@@ -340,8 +372,9 @@
         const shared = es.filter((e) => e && seen.has(e)).map((e) => seen.get(e)); es.forEach((e) => e && seen.set(e, l.id));
         out[l.id] = { counts, text, shared }; }
       return out; } };
-  Promise.all([fetch('pages.json').then((r) => r.json()), fetch('lines.json').then((r) => r.json())]).then(async ([P, L]) => {
+  Promise.all([fetch('pages.json').then((r) => r.json()), fetch('lines.json').then((r) => r.json()), fetch('options.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}))]).then(async ([P, L, O]) => {
     S.pages = P.pages; S.lines = L; S.byId = Object.fromEntries(L.map((l) => [l.id, l]));
+    S.opts = O && O.rows && typeof O.rows === 'object' ? O.rows : {};
     for (const id of Object.keys(S.drafts)) if (!S.byId[id] || S.byId[id].kind === 'q') delete S.drafts[id];
     try {
       let r = await fetch(API + 's', { cache: 'no-store' }).catch(() => null);
