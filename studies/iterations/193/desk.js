@@ -5,6 +5,7 @@
 //   seek.js      finds where on a scroll-driven page a line is shown, and goes there
 //   options.json words offered for a row; a row whose words differ from the page's, or that has options, gets a
 //                dropdown: the page's words, his own, each option (picking one saves it as typing does)
+//                his versions (tried-193.json, 10 Dec) are kept per row and listed there too, under "Yours"
 //   pages.json's hide: a section of a page the preview does not show (In plain words, removed 10 Dec); no row for it
 // Wide: the lines on the left, the page on the right. Typing in a row changes that line in the page at once; focusing a
 // row takes the page to where that line is shown; clicking a line in the page focuses its row. Phone (760 and under):
@@ -13,10 +14,11 @@
 // kept in this browser (localStorage) and the row says "not saved"; they are sent again when the desk next opens.
 (() => {
   const API = '/api/study-193/note', NOTES = '../../words-desk/notes.json', KEY = 'study-193-drafts', MAX = 2000;
+  const TRIED = '/api/study-193/tried', TRIEDF = '../../words-desk/tried-193.json';
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const phone = () => matchMedia('(max-width:760px)').matches;
-  const S = { pages: [], lines: [], byId: {}, opts: {}, saved: {}, drafts: {}, sending: {}, failed: {}, server: null, page: null, file: null, focus: null, owed: false };
+  const S = { pages: [], lines: [], byId: {}, opts: {}, saved: {}, drafts: {}, sending: {}, failed: {}, tried: {}, picked: {}, server: null, page: null, file: null, focus: null, owed: false };
   const timers = {}, inputs = {};          // row id -> save timer; row id -> its textareas (the list's and the sheet's)
 
   // ---- the state of a row -----------------------------------------------------------------------------
@@ -57,7 +59,8 @@
     paintRow(id); paintCounts();
     later(id);
   }
-  function clearRow(id, keepNote) {
+  function clearRow(id, keepNote, quiet) {
+    if (!quiet) leave(id);
     const note = keepNote ? noteOf(id) : '';
     S.drafts[id] = { text: S.byId[id].text, note }; keep();
     for (const t of inputs[id] || []) t.value = t.dataset.f === 'text' ? S.byId[id].text : note;
@@ -65,28 +68,76 @@
   }
 
   // ---- the choices (options.json): where his words differ from the page's, or where there are options ----
+  // His versions (Kahran, 10 Dec: "when I do multiple options please keep adding them as dropdowns"): a wording counts
+  // when he LEAVES it (the words field loses focus, he picks something else, he clears the row) while the row held words
+  // of his own: not the page's, not an offered option as it was. Never on a keystroke or an autosave, so a half-typed
+  // fragment is not kept. They go to tried-193.json through note.cjs; a failed write never touches the row's own save:
+  // the change waits here (owe) and is sent with the next one.
+  const owe = []; let posting = false;
+  async function flush() {
+    if (posting) return; posting = true;
+    while (owe.length) {
+      try { const r = await fetch(TRIED, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(owe[0]) }); if (!r.ok) throw new Error(); owe.shift(); }
+      catch { break; }
+    }
+    posting = false;
+  }
+  function remember(id, text, add) {
+    let l = (S.tried[id] || []).filter((x) => x !== text);
+    if (add) l = [...l, text].slice(-12);
+    if (l.length) S.tried[id] = l; else delete S.tried[id];
+    owe.push({ row: id, [add ? 'add' : 'drop']: text }); flush();
+  }
+  function leave(id) {
+    const l = S.byId[id], w = words(id);
+    if (!l || l.kind === 'q' || w == null || !w.trim() || w === l.text || w.length > MAX) return;
+    if ((S.opts[id] || []).some((o) => o && o.text === w)) return;          // an offered option as it was: listed already
+    if ((S.tried[id] || []).slice(-1)[0] === w && !owe.length) return;    // already the newest
+    remember(id, w, true);
+  }
   const cut = (t) => (t.length > 64 ? t.slice(0, 63).trimEnd() + '…' : t);
   function choices(id) {
     const l = S.byId[id]; if (!l || l.kind === 'q') return [];
     const opts = (S.opts[id] || []).filter((o) => o && typeof o.text === 'string' && o.text.trim() && o.text !== l.text);
-    const w = words(id), changed = w != null && w !== l.text;
-    if (!changed && !opts.length) return [];
-    const out = [{ text: l.text, page: true, label: l.text ? 'As on the page: ' + cut(l.text) : 'Empty, as on the page' }];
-    if (changed && !opts.some((o) => o.text === w)) out.push({ text: w, label: 'Your own words: ' + (w ? cut(w) : '(empty)') });
-    for (const o of opts) out.push({ text: o.text, label: cut(o.text) + (o.why ? ' · ' + o.why : '') });
+    const w = words(id), changed = w != null && w !== l.text, offered = (t) => opts.some((o) => o.text === t);
+    const earlier = (S.tried[id] || []).filter((t) => t !== w && t !== l.text && !offered(t)).reverse();
+    if (!changed && !opts.length && !earlier.length) return [];
+    const out = [];
+    if (changed && !offered(w)) out.push({ text: w, group: 'Yours', label: 'Your own words: ' + (w ? cut(w) : '(empty)') });
+    for (const t of earlier) out.push({ text: t, group: 'Yours', earlier: true, label: cut(t) });
+    for (const o of opts) out.push({ text: o.text, group: 'Offered', label: cut(o.text) + (o.why ? ' · ' + o.why : '') });
+    out.push({ text: l.text, page: true, group: 'The page', label: l.text ? 'As on the page: ' + cut(l.text) : 'Empty, as on the page' });
     return out;
   }
   function paintChoices(sel, id) {
     const cs = choices(id), now = words(id) ?? S.byId[id].text;
     sel.hidden = !cs.length;
-    const sig = JSON.stringify(cs.map((c) => c.label));
-    if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.replaceChildren(...cs.map((c, i) => { const o = el('option', '', c.label); o.value = String(i); return o; })); }
+    const sig = JSON.stringify(cs.map((c) => c.group + '|' + c.label));
+    if (sel.dataset.sig !== sig) {
+      sel.dataset.sig = sig; const gs = [];
+      cs.forEach((c, i) => { let g = gs[gs.length - 1]; if (!g || g.label !== c.group) { g = el('optgroup'); g.label = c.group; gs.push(g); } const o = el('option', '', c.label); o.value = String(i); g.append(o); });
+      sel.replaceChildren(...gs);
+    }
     const at = cs.findIndex((c) => c.text === now);
     if (at >= 0) sel.value = String(at);
+    // "forget this version": only while the words showing are one of his earlier versions, just picked from the list
+    const fg = sel.parentElement && sel.parentElement.querySelector('button.forget');
+    if (fg) fg.hidden = !(S.picked[id] && S.picked[id].text === now && (S.tried[id] || []).includes(now));
   }
   function choose(id, i) {
     const c = choices(id)[i]; if (!c) return;
-    if (c.page) clearRow(id, true); else edit(id, 'text', c.text);
+    const before = words(id);
+    leave(id);                                    // the wording it replaces is kept
+    if (c.page) clearRow(id, true, true); else edit(id, 'text', c.text);
+    if (c.earlier) S.picked[id] = { text: c.text, before }; else delete S.picked[id];
+    paintRow(id);
+  }
+  // forget the earlier version he just picked: out of the list and the file, and the row back to what it replaced
+  function forget(id) {
+    const p = S.picked[id], w = words(id); if (!p || p.text !== w) return;
+    delete S.picked[id];
+    remember(id, w, false);
+    if (p.before != null && p.before !== S.byId[id].text) edit(id, 'text', p.before); else clearRow(id, true, true);
   }
 
   // ---- the rows ---------------------------------------------------------------------------------------
@@ -104,6 +155,8 @@
     const sel = el('select', 'opts'); sel.hidden = true; sel.setAttribute('aria-label', 'Words for ' + l.label);
     sel.addEventListener('change', () => choose(l.id, +sel.value));
     sel.addEventListener('focus', () => focusRow(l.id, { from: inSheet ? 'sheet' : 'list' }));
+    const fg = el('button', 'forget', 'forget this version'); fg.type = 'button'; fg.hidden = true;
+    fg.addEventListener('click', () => forget(l.id));
     const was = el('p', 'was');
     const acts = el('div', 'acts'), clear = el('button', '', 'Page\'s words'); clear.type = 'button';
     acts.append(clear);
@@ -111,10 +164,10 @@
       (inputs[l.id] ||= new Set()).add(x);
       x.addEventListener('input', () => edit(l.id, x.dataset.f, x.value));
       x.addEventListener('focus', () => focusRow(l.id, { from: inSheet ? 'sheet' : 'list' }));
-      x.addEventListener('blur', () => { if (l.id in S.drafts) send(l.id); });
+      x.addEventListener('blur', () => { if (l.id in S.drafts) send(l.id); if (x.dataset.f === 'text') leave(l.id); });
     }
     clear.addEventListener('click', () => clearRow(l.id));
-    box.append(t, sel, n, was, acts);
+    box.append(t, sel, fg, n, was, acts);
     return box;
   }
   function rowEl(l) {
@@ -176,6 +229,7 @@
     const p = S.pages.find((x) => x.id === pageId) || S.pages[0];
     file = p.files.some(([f]) => f === file) ? file : p.files[0][0];
     if (S.page === p && S.file === file) return;
+    if (S.focus) leave(S.focus);
     for (const id of Object.keys(S.drafts)) if (S.byId[id] && S.byId[id].page === (S.page && S.page.id)) send(id);
     S.page = p; S.file = file; S.focus = null; closeSheet();
     try { localStorage.setItem('study-193-at', JSON.stringify([p.id, file])); } catch {}
@@ -421,7 +475,7 @@
   // ---- start --------------------------------------------------------------------------------------------
   window.__desk193 = { seen: {}, ready: null, seeking: null,
     state: () => ({ page: S.page && S.page.id, file: S.file, focus: S.focus, server: S.server, saved: S.saved, drafts: S.drafts, failed: S.failed, live: [...F.live] }),
-    els: (id) => els(id), words, homePick, homeOrder, owed, open, focusRow, hit, apply, choices, opts: () => S.opts,
+    els: (id) => els(id), words, homePick, tried: () => S.tried, owe: () => owe.length, homeOrder, owed, open, focusRow, hit, apply, choices, opts: () => S.opts,
     shown: (id) => els(id).map((e) => e.textContent),
     // every row of the open file against the page: how many elements its selector finds, whether its words are there, and no element twice
     audit: () => { const seen = new Map(), out = {};
@@ -441,6 +495,12 @@
       if (r && r.ok) S.server = true; else { r = await fetch(NOTES, { cache: 'no-store' }); S.server = false; }
       const n = await r.json(); S.saved = n && typeof n === 'object' ? n : {};
     } catch { S.server = false; }
+    try {   // his versions; without the endpoint (a server started before it), the file as it is
+      let r = await fetch(TRIED, { cache: 'no-store' }).catch(() => null);
+      if (!r || !r.ok) r = await fetch(TRIEDF, { cache: 'no-store' });
+      const t = await r.json();
+      for (const [k, v] of Object.entries(t && typeof t === 'object' ? t : {})) if (S.byId[k] && S.byId[k].kind !== 'q' && Array.isArray(v)) S.tried[k] = v.filter((x) => typeof x === 'string' && x.trim());
+    } catch {}
     // a saved note only counts here if it is for one of this desk's rows (the file also holds 141's and 144's)
     for (const id of Object.keys(S.saved)) if (!S.byId[id]) delete S.saved[id];
     paintPicker();
