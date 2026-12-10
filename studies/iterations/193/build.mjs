@@ -96,6 +96,12 @@ try {
       } else {
         found = (await c.evaluate(EXTRACT)).map((x) => ({ ...x, sels: [x.sel] }));
       }
+      // a section the desk does not show (pages.json hide, e.g. In plain words, removed 10 Dec): its lines are no rows;
+      // they still take their place in the count, so no later row's id moves
+      if (P.hide) {
+        const gone = await c.evaluate(`(() => ${JSON.stringify(found.map((f) => f.sels[0] || null))}.map((s) => { const e = s && document.querySelector(s); return !!(e && e.closest(${JSON.stringify(P.hide.sel)})); }))()`);
+        found.forEach((f, i) => { f.gone = gone[i]; });
+      }
       let n = 0;
       for (const f of found) {
         if (!f.sels.length) { problems.push(file + ': ' + (f.id || f.text) + ' not found'); continue; }
@@ -109,7 +115,7 @@ try {
         if (!kind && w) [kind, whose] = W.map[w.whose];
         if (!kind && f.id) { kind = f.quoted ? 'q' : f.placeholder ? 'ph' : 'ours'; whose = f.quoted || (f.placeholder ? 'placeholder' : 'kept'); }
         if (!kind) { kind = f.q ? 'q' : f.ph ? 'ph' : 'ours'; whose = f.q ? 'quoted' : f.ph ? 'placeholder' : 'kept'; }
-        if (f.id && f.quoted) { kind = 'q'; whose = f.quoted; }       // 144's quoted rows stay quoted, whatever a rule says
+        if (f.id && f.quoted && !rule.unlock) { kind = 'q'; whose = f.quoted; }       // 144's quoted rows stay quoted, unless a rule unlocks them (142's asks, 10 Dec)
         // the key a line is shared by across variants: its mark, else its words and which of those words it is
         const key = f.id || (f.ph ? 'ph:' + f.ph : (f.q ? 'q:' + f.q + ':' : 't:') + text + ':' + found.slice(0, found.indexOf(f)).filter((g) => !g.id && g.ph === f.ph && g.q === f.q && norm(g.text) === text).length);
         let row = byKey.get(key);
@@ -119,13 +125,14 @@ try {
           row = { id, page: P.id, label: f.label || rule.label || (w && W.labels && W.labels[w.id]) || frame(f.ph) || 'Line ' + (byKey.size + 1), text, kind, whose, at: {} };
           if (rule.blurb) row.blurb = true;
           if (rule.seekWith) row.seekWith = rule.seekWith;
+          if (f.gone) row.gone = P.hide.why;
           byKey.set(key, row);
         }
         row.at[file] = { sel: f.sels[0] };
         if (f.sels.length > 1) row.at[file].also = f.sels.slice(1);
       }
     }
-    const rows = [...byKey.values()];
+    const rows = [...byKey.values()].filter((r) => !r.gone);
     // ids are unique across the desk
     for (const r of rows) if (out.some((o) => o.id === r.id) || rows.filter((o) => o.id === r.id).length > 1) problems.push('duplicate id ' + r.id);
     // the closing-section rows, offered where the page has none: 191's form, words from the site map where it has them
@@ -136,8 +143,12 @@ try {
       for (const k of Object.keys(pre)) rows.push({ id: P.id + '-end-' + k, page: P.id, label: 'Closing section, ' + LAB[k], text: pre[k], kind: 'ph', whose: 'placeholder: the closing section, ' + (k === 'short' ? 'the site map\'s line' : k === 'came' ? 'empty' : 'from the site map'), blurb: true, appended: k,
         at: Object.fromEntries(P.files.map(([f]) => [f, { sel: '[data-d193="' + k + '"]' }])) });
     }
-    // the homepage blurb (10 Dec): one row on every page, last, shown in the desk's own block at the page's end
-    rows.push({ id: P.id + '-home', page: P.id, label: 'Homepage blurb', text: (item && item.line) || '', kind: 'ph', whose: 'placeholder: the homepage blurb, the site map\'s line', appended: 'home',
+    // the homepage block (10 Dec): Divya's question and three real options, then the blurb (what we did, shown once they
+    // choose), last; all shown in the desk's own block at the page's end, in the preview only
+    for (const [k, lab] of [['q', 'Homepage, the question'], ['ours', 'Homepage, the option we chose'], ['alt1', 'Homepage, another real option'], ['alt2', 'Homepage, another real option (2)']])
+      rows.push({ id: P.id + '-home-' + k, page: P.id, label: lab, text: '', kind: 'ph', whose: 'placeholder: the homepage question and options (Divya, 10 Dec)', appended: 'home-' + k,
+        at: Object.fromEntries(P.files.map(([f]) => [f, { sel: '[data-d193="home-' + k + '"]' }])) });
+    rows.push({ id: P.id + '-home', page: P.id, label: 'Homepage, what we did (shown after they choose)', text: (item && item.line) || '', kind: 'ph', whose: 'placeholder: the homepage blurb, the site map\'s line', appended: 'home',
       at: Object.fromEntries(P.files.map(([f]) => [f, { sel: '[data-d193="home"]' }])) });
     out.push(...rows);
   }

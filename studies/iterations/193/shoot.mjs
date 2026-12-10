@@ -13,6 +13,9 @@
 //  - the dropdown (options.json): a changed row has one, a row neither changed nor offered and a quoted row have none;
 //    a row with options lists them; picking one changes the page and reaches notes.json; typing by hand after it reads
 //    "your own words"; picking the page's words clears the saved words
+//  - pages.json's hide (In plain words, removed 10 Dec): on those files the section is in the page but not shown, no row
+//    for it, the page's order after the close; the scroll-driven ones (180, 165) still seek every row on a phone too; a
+//    note in the file for a row the desk no longer has (180-plain) is kept, not flagged
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -27,11 +30,14 @@ const DESKAT = () => BASE + '/studies/iterations/193/index.html?v=' + ++visits; 
 const { pages } = JSON.parse(fs.readFileSync(path.join(here, 'pages.json'), 'utf8'));
 const lines = JSON.parse(fs.readFileSync(path.join(here, 'lines.json'), 'utf8'));
 const OPTS = JSON.parse(fs.readFileSync(path.join(here, 'options.json'), 'utf8')).rows || {};
+// a run that dies before it can write (Chrome never starts, the process is killed) must not leave the last green report behind
+fs.rmSync(path.join(here, 'report.json'), { force: true });
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;      // ONLY=tatsam,ewc for a quick run (the report says so)
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'study193-shoot-'));
 const NOTES = path.join(tmp, 'notes.json');
-const FOREIGN = { '140-close-headline': { pick: 3, at: '2026-12-01T00:00:00.000Z' }, '143-why-2': { note: 'say app store', at: '2026-12-02T00:00:00.000Z' } };
+const FOREIGN = { '140-close-headline': { pick: 3, at: '2026-12-01T00:00:00.000Z' }, '143-why-2': { note: 'say app store', at: '2026-12-02T00:00:00.000Z' },
+  '180-plain': { text: 'His dictated words, on a row the desk no longer has.', at: '2026-12-10T00:00:00.000Z' } };   // In plain words, removed 10 Dec: kept, never flagged
 fs.writeFileSync(NOTES, JSON.stringify(FOREIGN, null, 1) + '\n');
 const srv = spawn(process.execPath, [path.join(here, '..', '..', 'server.cjs')], { env: { ...process.env, PORT: String(PORT), NOTES }, stdio: 'ignore' });
 for (let i = 0; i < 50; i++) { try { if ((await fetch(BASE + '/api/study-193/notes')).ok) break; } catch {} await sleep(100); }
@@ -51,6 +57,23 @@ const MEASURE = `(() => { const vis = (e) => { const r = e.getBoundingClientRect
   const tap = taps.reduce((m, e) => { const r = e.getBoundingClientRect(), v = Math.min(r.width, r.height); return v < m.v ? { v: Math.round(v), w: (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 30) } : m; }, { v: 999, w: '' });
   const fields = [...document.querySelectorAll('textarea, select')].filter(vis).map((e) => parseFloat(getComputedStyle(e).fontSize));
   return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth, smallest: small.f, smallestWhat: small.w, tapMin: tap.v, tapWhat: tap.w, fieldMin: fields.length ? Math.min(...fields) : 99 }; })()`;
+// pages.json's hide: the section in the frame, whether it shows, and the page's shown blocks from the close on
+const HIDDEN = (sel) => `(() => { const W = document.getElementById('frame').contentWindow, D = W.document, secs = [...D.querySelectorAll(${JSON.stringify(sel)})];
+  const shown = (e) => W.getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
+  const kids = [...D.body.children].filter((e) => !e.matches('script,style,template,noscript') && shown(e)).map((e) => e.tagName.toLowerCase() + (e.classList[0] ? '.' + e.classList[0] : '') + (e.hasAttribute('data-d193-end') ? '[end]' : '') + (e.hasAttribute('data-d193-home') ? '[home]' : ''));
+  const words = secs.map((e) => (e.querySelector('p') || e).textContent.trim().slice(0, 60)), text = D.body.innerText;
+  return { found: secs.length, hidden: secs.every((e) => !shown(e) && D193.seen(W, e) === 0), inText: /In plain words/.test(text) || words.some((w) => text.includes(w)),
+    after: kids.slice(kids.findIndex((k) => k.startsWith('section.ans'))), listed: [...document.querySelectorAll('#rows .lab')].filter((e) => /plain words/i.test(e.textContent)).length }; })()`;
+// the homepage block in the frame: what shows, in what order, what is chosen and marked
+const BLOCK = `(() => { const W = document.getElementById('frame').contentWindow, D = W.document, b = D.querySelector('[data-d193-home]'); if (!b) return null;
+  const disp = (e) => !!e && W.getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
+  const bs = [...b.querySelectorAll('.ho button')], line = b.querySelector('[data-d193="home"]'), q = b.querySelector('[data-d193="home-q"]');
+  const all = [...b.querySelectorAll('*')].filter(disp), r = b.getBoundingClientRect();
+  return { chosen: b.classList.contains('chosen'), pick: b.dataset.pick || null, q: disp(q) ? q.textContent : null, order: bs.map((e) => e.dataset.k),
+    buttons: bs.filter(disp).map((e) => ({ k: e.dataset.k, text: e.textContent, pressed: e.getAttribute('aria-pressed') === 'true', tag: e.tagName, tab: e.tabIndex, h: Math.round(e.getBoundingClientRect().height), fs: parseFloat(W.getComputedStyle(e).fontSize) })),
+    marks: [...b.querySelectorAll('.mark')].filter(disp).map((e) => ({ k: e.parentElement.querySelector('button').dataset.k, text: e.textContent })),
+    line: disp(line) ? line.textContent : null, again: disp(b.querySelector('.again')), againH: Math.round(b.querySelector('.again').getBoundingClientRect().height),
+    smallest: Math.min(...all.map((e) => parseFloat(W.getComputedStyle(e).fontSize))), right: Math.round(r.right), width: W.innerWidth, scrollWidth: D.documentElement.scrollWidth }; })()`;
 async function typeInto(selector, text) {
   if (!(await ev(`(() => { const t = document.querySelector(${JSON.stringify(selector)}); if (!t) return false; t.focus(); t.select(); return true; })()`))) throw new Error('nothing to type in at ' + selector);
   await c.send('Input.insertText', { text });
@@ -67,12 +90,14 @@ try {
   await c.visit(DESKAT() + '#tatsam', 1440, 900);
   await ready(pages[0].files[0][0]);
   rep.wide.desk = await ev(MEASURE);
+  rep.wide.goneNote = { status: await ev(`document.getElementById('status').textContent`), warn: await ev(`document.getElementById('status').classList.contains('warn')`), row: await ev(`!!document.querySelector('#r-180-plain')`) };
   for (const P of pages) {
     if (only && !only.includes(P.id)) continue;
     for (const [file] of P.files) {
       await ev(`__desk193.open(${JSON.stringify(P.id)}, ${JSON.stringify(file)})`);
       await ready(file);
       const R = rep.files[file] = { page: P.id, audit: await ev('__desk193.audit()'), seen: {}, locked: {}, typed: null, clicked: null };
+      if (P.hide) R.hidden = await ev(HIDDEN(P.hide.sel));
       const rows = lines.filter((l) => l.at[file]);
       for (const l of rows) {
         const t0 = Date.now();
@@ -80,7 +105,7 @@ try {
         log(file, l.id, Date.now() - t0 + 'ms');
         R.seen[l.id] = await ev(`__desk193.seen[${JSON.stringify(l.id)}]`);
         if (l.kind === 'q') R.locked[l.id] = await ev(`!document.querySelector('#r-${l.id} textarea') && !!document.querySelector('#r-${l.id} .qt')`);
-        if (l.whose === 'ours, from the work deck') (R.open ||= {})[l.id] = await ev(`!!document.querySelector('#r-${l.id} textarea.words') && !document.querySelector('#r-${l.id} .qt')`);
+        if (l.whose === 'ours, from the work deck' || /^Agemo's own words, edits/.test(l.whose)) (R.open ||= {})[l.id] = await ev(`!!document.querySelector('#r-${l.id} textarea.words') && !document.querySelector('#r-${l.id} .qt')`);
       }
       // typing reaches the page: the first line of ours the page shows as plain words
       const t = rows.find((l) => l.kind !== 'q' && !l.live && !l.appended);
@@ -127,6 +152,35 @@ try {
         await ev(`document.querySelector('#r-${h.id} .acts button').click()`);
         await c.waitFor(`__desk193.state().drafts[${JSON.stringify(h.id)}] === undefined`, 10000);
         R.home = { id: h.id, before, typed, clicked, back: await ev(`__desk193.shown(${JSON.stringify(h.id)})`) };
+      }
+      // the homepage question and options (Divya, 10 Dec): empty rows show nothing; typed, the line waits for a choice; a
+      // click on another option focuses its row and chooses it: ours marked "We chose this one", theirs kept selected, the
+      // line shown; Again resets; Enter on an option chooses it
+      const hq = rows.filter((l) => /^home-/.test(l.appended || ''));
+      if (hq.length) {
+        const off = async () => { await ev(`__desk193.focusRow(${JSON.stringify(rows[0].id)}, { from: 'page' }); __desk193.homePick(null)`); await sleep(50); };
+        await off();
+        const empty = await ev(BLOCK);
+        const W4 = { 'home-q': 'Which would you do?', 'home-ours': 'Ours, ' + P.id, 'home-alt1': 'Another, ' + P.id, 'home-alt2': 'A third, ' + P.id };
+        for (const l of hq) { await focus(l.id); await typeInto(`#r-${l.id} textarea.words`, W4[l.appended]); }
+        await sleep(50); await off();
+        const before = await ev(BLOCK);
+        const alt = before.order.find((k) => k !== 'ours'), altRow = hq.find((l) => l.appended === 'home-' + alt);
+        await focus(altRow.id); await off();
+        const bp = await ev(`(() => { const f = document.getElementById('frame').getBoundingClientRect(); const e = __desk193.els(${JSON.stringify(altRow.id)})[0]; const r = e && e.getClientRects()[0]; return r ? [f.left + r.left + Math.min(r.width / 2, 24), f.top + r.top + r.height / 2] : null; })()`);
+        if (bp) await clickAt(bp[0], bp[1]);
+        await sleep(100);
+        const after = { ...(await ev(BLOCK)), focus: await ev('__desk193.state().focus') };
+        await ev(`document.getElementById('frame').contentDocument.querySelector('[data-d193-home] .again').click()`); await sleep(50);
+        const again = await ev(BLOCK);
+        await ev(`document.getElementById('frame').contentDocument.querySelector('[data-d193-home] .ho button[data-k="ours"]').focus()`);
+        await c.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+        await c.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+        await sleep(80);
+        const kb = await ev(BLOCK);
+        for (const l of hq) { await ev(`document.querySelector('#r-${l.id} .acts button').click()`); await c.waitFor(`__desk193.state().drafts[${JSON.stringify(l.id)}] === undefined`, 10000); }
+        await off();
+        R.choice = { words: W4, alt, altId: altRow.id, empty, before, after, again, kb, cleared: await ev(BLOCK) };
       }
       // a click on a line in the page focuses its row: the last line focused that is shown now
       const k = [...rows].reverse().find((l) => !l.appended && !l.seekWith && l.kind !== 'q');
@@ -233,9 +287,10 @@ try {
   // a shared row (144's id): saved here, it is the note 144's desk shows for the same line
   await ev(`__desk193.open('agemo-strategy')`); await ready('142/case.html');
   E.sharedSeen = await ev(`document.querySelector('#r-142-tag-1 textarea.note').value`);
-  // a quoted row has no dropdown (142's; 150's deck notes are ours since 10 Dec)
-  const q142 = lines.find((l) => l.at['142/case.html'] && l.kind === 'q');
-  D.quoted = { id: q142 && q142.id, none: q142 ? await ev(`!!document.querySelector('#r-${q142.id}') && !document.querySelector('#r-${q142.id} select')`) : false };
+  // a quoted row has no dropdown (165's, Rachna's biography; 142's asks and 150's deck notes are editable since 10 Dec)
+  await ev(`__desk193.open('rachna')`); await ready('165/case.html');
+  const q165 = lines.find((l) => l.at['165/case.html'] && l.kind === 'q');
+  D.quoted = { id: q165 && q165.id, none: q165 ? await ev(`!!document.querySelector('#r-${q165.id}') && !document.querySelector('#r-${q165.id} select')`) : false };
   rep.wide.after = await ev(MEASURE);
 
   // ---- phone ----------------------------------------------------------------------------------------------
@@ -257,9 +312,10 @@ try {
   await ev(`document.querySelector('#sbody .acts button').click()`);
   await c.waitFor(`__desk193.state().drafts['142-question'] === undefined`, 10000);
   await ev(`document.getElementById('sdone').click()`);
-  // a quoted line tapped on a phone: the sheet shows it, nothing to type in
-  await focus('142-ask-1');
-  const q = await ev(`(() => { const f = document.getElementById('frame').getBoundingClientRect(); const e = __desk193.els('142-ask-1').find((x) => D193.seen(document.getElementById('frame').contentWindow, x) > 0.9); if (!e) return null; const r = e.getClientRects()[0]; return [f.left + r.left + Math.min(r.width / 2, 24), f.top + r.top + r.height / 2]; })()`);
+  // a quoted line tapped on a phone: the sheet shows it, nothing to type in (Rachna's biography; 142's asks are editable since 10 Dec)
+  await ev(`__desk193.open('rachna')`); await ready('165/case.html');
+  await focus('165-q-03');
+  const q = await ev(`(() => { const f = document.getElementById('frame').getBoundingClientRect(); const e = __desk193.els('165-q-03').find((x) => D193.seen(document.getElementById('frame').contentWindow, x) > 0.9); if (!e) return null; const r = e.getClientRects()[0]; return [f.left + r.left + Math.min(r.width / 2, 24), f.top + r.top + r.height / 2]; })()`);
   if (q) { await clickAt(q[0], q[1]); await sleep(150); }
   rep.phone.quoted = await ev(`({ row: document.querySelector('#sbody [data-id]')?.dataset.id, fields: document.querySelectorAll('#sbody textarea').length, qt: !!document.querySelector('#sbody .qt') })`);
   await ev(`document.getElementById('sdone').click()`);
@@ -278,6 +334,29 @@ try {
     const fs = [...b.querySelectorAll('*')].map((e) => parseFloat(W.getComputedStyle(e).fontSize)); const r = b.getBoundingClientRect();
     return { seen: __desk193.seen['pratham-home'], smallest: Math.min(...fs), right: Math.round(r.right), left: Math.round(r.left), width: W.innerWidth }; })()`);
   rep.phone.homeDesk = await ev(MEASURE);
+  // the homepage question and options on a phone (pratham c): typed in the list, chosen in the page, then cleared
+  {
+    const hq = lines.filter((l) => l.page === 'pratham' && /^home-/.test(l.appended || ''));
+    await ev(`document.getElementById('lines').click()`); await sleep(100);
+    for (const l of hq) await typeInto(`#r-${l.id} textarea.words`, { 'home-q': 'Which would you do first, with a long question that wraps?', 'home-ours': 'Ask the few who read it why they read it', 'home-alt1': 'Cut the report and save the money', 'home-alt2': 'Count the opens again next year' }[l.appended]);
+    await sleep(100);
+    await ev(`document.getElementById('lines').click()`); await sleep(100);
+    await focus('pratham-home-alt1');
+    await ev(`__desk193.homePick('alt1')`); await sleep(80);
+    rep.phone.choice = { ...(await ev(BLOCK)), desk: await ev(MEASURE) };
+    await ev(`document.getElementById('lines').click()`); await sleep(100);
+    for (const l of hq) { await ev(`document.querySelector('#r-${l.id} .acts button').click()`); await c.waitFor(`__desk193.state().drafts[${JSON.stringify(l.id)}] === undefined`, 10000); }
+    await ev(`document.getElementById('lines').click()`); await sleep(100);
+  }
+  // the scroll-driven pages with a hidden section (180, 165) on a phone: hidden, and every row still seeks
+  rep.phone.hidden = {};
+  for (const P of pages.filter((x) => x.hide)) for (const [file] of P.files) {
+    if (!/case\.html$/.test(file)) continue;
+    await ev(`__desk193.open(${JSON.stringify(P.id)}, ${JSON.stringify(file)})`); await ready(file);
+    const H = rep.phone.hidden[file] = { ...(await ev(HIDDEN(P.hide.sel))), seen: {} };
+    for (const l of lines.filter((x) => x.at[file])) { await focus(l.id); H.seen[l.id] = await ev(`__desk193.seen[${JSON.stringify(l.id)}]`); }
+  }
+  E.goneKept = JSON.stringify(JSON.parse(fs.readFileSync(NOTES, 'utf8'))['180-plain']) === JSON.stringify(FOREIGN['180-plain']);
   rep.errors = c.errors.slice();
 } catch (e) {
   // a run that stops part way still writes its report, saying so: check.cjs fails on it rather than reading an old one
