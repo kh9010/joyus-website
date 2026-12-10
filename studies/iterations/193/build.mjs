@@ -136,6 +136,9 @@ try {
       for (const k of Object.keys(pre)) rows.push({ id: P.id + '-end-' + k, page: P.id, label: 'Closing section, ' + LAB[k], text: pre[k], kind: 'ph', whose: 'placeholder: the closing section, ' + (k === 'short' ? 'the site map\'s line' : k === 'came' ? 'empty' : 'from the site map'), blurb: true, appended: k,
         at: Object.fromEntries(P.files.map(([f]) => [f, { sel: '[data-d193="' + k + '"]' }])) });
     }
+    // the homepage blurb (10 Dec): one row on every page, last, shown in the desk's own block at the page's end
+    rows.push({ id: P.id + '-home', page: P.id, label: 'Homepage blurb', text: (item && item.line) || '', kind: 'ph', whose: 'placeholder: the homepage blurb, the site map\'s line', appended: 'home',
+      at: Object.fromEntries(P.files.map(([f]) => [f, { sel: '[data-d193="home"]' }])) });
     out.push(...rows);
   }
 
