@@ -12,10 +12,18 @@
 // Anything else is a 400, a non-POST a 405, a cross-site Origin a 403, a body over 32 KB a 413.
 // The file is written atomically (a temp file, then a rename). NOTES=<path> points the reads and writes at another
 // file (check.cjs and shoot.mjs use a throwaway).
+// His versions of a row (Kahran, 10 Dec: "when I do multiple options please keep adding them as dropdowns"):
+// GET /api/study-193/tried reads, POST /api/study-193/tried {row, add: text} or {row, drop: text} changes one row of
+// studies/words-desk/tried-193.json ({row id: [earlier wordings, newest last]}, no duplicates, at most 12, each 1 to
+// 2000 characters). Same care as the notes: read fresh before each write, only that row changed, every other kept, a
+// temp file then a rename, a file that does not parse refused (500) and left as it is, quoted and unknown rows refused.
+// TRIED=<path> points it at another file, as NOTES= does. notes.json is never touched by it.
 const fs = require('node:fs');
 const path = require('node:path');
 const LINES = path.join(__dirname, 'lines.json');
 const notesFile = () => process.env.NOTES || path.join(__dirname, '..', '..', 'words-desk', 'notes.json');
+const triedFile = () => process.env.TRIED || path.join(__dirname, '..', '..', 'words-desk', 'tried-193.json');
+const KEEP = 12;
 const MAX = 2000;
 const lines = () => JSON.parse(fs.readFileSync(LINES, 'utf8'));
 
@@ -32,8 +40,9 @@ function valid(rows, row, save) {
 }
 
 module.exports = function note(req, res) {
-  const m = /^\/api\/study-193\/(note|notes)$/.exec(new URL(req.url, 'http://x').pathname);
+  const m = /^\/api\/study-193\/(note|notes|tried)$/.exec(new URL(req.url, 'http://x').pathname);
   if (!m) { res.writeHead(404).end(); return; }
+  if (m[1] === 'tried') { tried(req, res); return; }
   if (m[1] === 'notes') {
     if (req.method !== 'GET') { res.writeHead(405, { Allow: 'GET' }).end(); return; }
     let notes = {};
@@ -73,6 +82,44 @@ module.exports = function note(req, res) {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify({ row: msg.row, saved }));
   });
 };
+function tried(req, res) {
+  const json = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  const read = () => { try { return JSON.parse(fs.readFileSync(triedFile(), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return {}; return undefined; } };
+  if (req.method === 'GET') {
+    const t = read();
+    if (!t || typeof t !== 'object' || Array.isArray(t)) { res.writeHead(500).end('tried-193.json unreadable'); return; }
+    res.writeHead(200, json).end(JSON.stringify(t));
+    return;
+  }
+  if (req.method !== 'POST') { res.writeHead(405, { Allow: 'GET, POST' }).end(); return; }
+  const origin = req.headers.origin;
+  if (origin && origin !== 'http://' + req.headers.host) { res.writeHead(403).end(); return; }
+  let body = '';
+  req.on('data', (d) => { body += d; if (body.length > 32768) { res.writeHead(413).end(); req.destroy(); } });
+  req.on('end', () => {
+    if (res.headersSent) return;
+    let msg, rows;
+    try { msg = JSON.parse(body); } catch { res.writeHead(400).end('not JSON'); return; }
+    try { rows = lines(); } catch { res.writeHead(500).end(); return; }
+    const keys = msg && typeof msg === 'object' ? Object.keys(msg).sort().join(',') : '';
+    if (keys !== 'add,row' && keys !== 'drop,row') { res.writeHead(400).end('send {row, add} or {row, drop}'); return; }
+    const why = valid(rows, msg.row, null), text = msg.add ?? msg.drop;
+    if (why) { res.writeHead(400).end(why); return; }
+    if (typeof text !== 'string' || !text.trim() || text.length > MAX) { res.writeHead(400).end('text must be 1 to ' + MAX + ' characters'); return; }
+    // read fresh, right before the write
+    const t = read();
+    if (!t || typeof t !== 'object' || Array.isArray(t)) { res.writeHead(500).end('tried-193.json unreadable, not overwritten'); return; }
+    let list = (Array.isArray(t[msg.row]) ? t[msg.row] : []).filter((x) => x !== text);
+    if ('add' in msg) list = [...list, text].slice(-KEEP);
+    if (list.length) t[msg.row] = list; else delete t[msg.row];
+    const file = triedFile(), tmp = file + '.' + process.pid + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(t, null, 1) + '\n');
+    fs.renameSync(tmp, file);
+    res.writeHead(200, json).end(JSON.stringify({ row: msg.row, tried: list }));
+  });
+}
+
 module.exports.valid = valid;
 module.exports.file = notesFile;
+module.exports.triedFile = triedFile;
 module.exports.lines = lines;

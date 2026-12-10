@@ -16,6 +16,9 @@
 //  - pages.json's hide (In plain words, removed 10 Dec): on those files the section is in the page but not shown, no row
 //    for it, the page's order after the close; the scroll-driven ones (180, 165) still seek every row on a phone too; a
 //    note in the file for a row the desk no longer has (180-plain) is kept, not flagged
+//  - his versions (tried-193.json, 10 Dec; TRIED= a throwaway too): a wording left (blur) is kept, an autosaved fragment
+//    typed over is not; the dropdown lists them under "Yours"; a failed write keeps it in memory and sends it with the
+//    next; picking one keeps the one it replaced; a reload keeps them; forget drops one; an offered pick adds nothing
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -39,7 +42,10 @@ const NOTES = path.join(tmp, 'notes.json');
 const FOREIGN = { '140-close-headline': { pick: 3, at: '2026-12-01T00:00:00.000Z' }, '143-why-2': { note: 'say app store', at: '2026-12-02T00:00:00.000Z' },
   '180-plain': { text: 'His dictated words, on a row the desk no longer has.', at: '2026-12-10T00:00:00.000Z' } };   // In plain words, removed 10 Dec: kept, never flagged
 fs.writeFileSync(NOTES, JSON.stringify(FOREIGN, null, 1) + '\n');
-const srv = spawn(process.execPath, [path.join(here, '..', '..', 'server.cjs')], { env: { ...process.env, PORT: String(PORT), NOTES }, stdio: 'ignore' });
+const TRIEDF = path.join(tmp, 'tried-193.json');
+fs.writeFileSync(TRIEDF, '{}\n');
+const triedNow = () => JSON.parse(fs.readFileSync(TRIEDF, 'utf8'));
+const srv = spawn(process.execPath, [path.join(here, '..', '..', 'server.cjs')], { env: { ...process.env, PORT: String(PORT), NOTES, TRIED: TRIEDF }, stdio: 'ignore' });
 for (let i = 0; i < 50; i++) { try { if ((await fetch(BASE + '/api/study-193/notes')).ok) break; } catch {} await sleep(100); }
 
 const rep = { at: new Date().toISOString(), only, files: {}, wide: {}, phone: {}, e2e: {}, errors: [] };
@@ -200,6 +206,7 @@ try {
 
   // ---- saving, wide ----------------------------------------------------------------------------------------
   const E = rep.e2e;
+  let vr = null;
   await ev(`__desk193.open('tomboyx')`); await ready('150/case.html');
   await focus('150-open-when');
   await typeInto('#r-150-open-when textarea.words', 'A company everyone loved, out of runway');
@@ -250,13 +257,14 @@ try {
   // ---- the dropdown ------------------------------------------------------------------------------------------
   const D = rep.drop = {};
   const tryWait = (e, ms) => c.waitFor(e, ms).then(() => true, () => false);   // a pick that never saves is a red check, not a stopped run
-  const dropOf = (id) => `(() => { const s = document.querySelector('#r-${id} select.opts'); if (!s) return null; const cs = __desk193.choices(${JSON.stringify(id)}); return { shown: !s.hidden && s.getBoundingClientRect().height > 0, labels: [...s.options].map((o) => o.textContent), texts: cs.map((c) => c.text), selected: s.selectedIndex >= 0 ? s.options[s.selectedIndex].textContent : null, selectedText: cs[+s.value] ? cs[+s.value].text : null }; })()`;
+  const dropOf = (id) => `(() => { const s = document.querySelector('#r-${id} select.opts'); if (!s) return null; const cs = __desk193.choices(${JSON.stringify(id)}); return { shown: !s.hidden && s.getBoundingClientRect().height > 0, labels: [...s.options].map((o) => o.textContent), groups: [...s.options].map((o) => (o.parentElement.label || '')), forget: (() => { const b = document.querySelector('#r-${id} button.forget'); return !!b && !b.hidden && b.getBoundingClientRect().height > 0; })(), texts: cs.map((c) => c.text), selected: s.selectedIndex >= 0 ? s.options[s.selectedIndex].textContent : null, selectedText: cs[+s.value] ? cs[+s.value].text : null }; })()`;
   D.changed = { id: '150-open-when', ...(await ev(dropOf('150-open-when'))), words: E.reloadSavedValue };
   const used = ['150-open-when', '150-r1-did', 'tomboyx-home'];
-  let plain = lines.find((l) => l.at['150/case.html'] && l.kind !== 'q' && !OPTS[l.id] && !used.includes(l.id));
+  const busy = Object.keys(triedNow());   // rows with his versions already (the typing above) have a dropdown for them
+  let plain = lines.find((l) => l.at['150/case.html'] && l.kind !== 'q' && !OPTS[l.id] && !used.includes(l.id) && !busy.includes(l.id));
   if (!plain) {
     // every editable row has options now (10 Dec): take one 150 row's options away in this browser only, then reopen 150
-    plain = lines.find((l) => l.at['150/case.html'] && l.kind !== 'q' && !l.live && !used.includes(l.id));
+    plain = lines.find((l) => l.at['150/case.html'] && l.kind !== 'q' && !l.live && !used.includes(l.id) && !busy.includes(l.id));
     await ev(`delete __desk193.opts()[${JSON.stringify(plain.id)}]; __desk193.open('tatsam')`); await ready(pages[0].files[0][0]);
     await ev(`__desk193.open('tomboyx')`); await ready('150/case.html');
   }
@@ -269,7 +277,7 @@ try {
     D.offered = { id: oid, ...(await ev(dropOf(oid))) };
     rep.wide.pick = await ev(MEASURE);
     const savedNow = `(document.querySelector('#r-${oid}').dataset.state === 'saved' && !(${JSON.stringify(oid)} in __desk193.state().drafts))`;
-    const k = D.offered.texts.findIndex((t, i) => i > 0 && t === OPTS[oid].find((o) => o.text !== ol.text).text);
+    const k = D.offered.texts.findIndex((t) => t === OPTS[oid].find((o) => o.text !== ol.text).text);
     await ev(`(() => { const s = document.querySelector('#r-${oid} select.opts'); s.value = '${k}'; s.dispatchEvent(new Event('change')); })()`);
     await tryWait(savedNow, 10000);
     D.pick = { text: D.offered.texts[k], shown: await ev(`__desk193.shown(${JSON.stringify(oid)})`), field: await ev(`document.querySelector('#r-${oid} textarea.words').value`),
@@ -278,11 +286,62 @@ try {
     await tryWait(`document.querySelector('#r-${oid}').dataset.state !== 'saved'`, 5000);
     await tryWait(savedNow, 10000);
     D.hand = await ev(dropOf(oid));
-    await ev(`(() => { const s = document.querySelector('#r-${oid} select.opts'); s.value = '0'; s.dispatchEvent(new Event('change')); })()`);
+    await ev(`(() => { const s = document.querySelector('#r-${oid} select.opts'); s.value = String(s.options.length - 1); s.dispatchEvent(new Event('change')); })()`);   // the page's words, last
     await tryWait(`!(${JSON.stringify(oid)} in __desk193.state().drafts) && !document.querySelector('#r-${oid}').dataset.state.startsWith('saving')`, 10000);
     await sleep(200);
     const f2 = JSON.parse(fs.readFileSync(NOTES, 'utf8'));
     D.back = { text: ol.text, inFile: oid in f2, shown: await ev(`__desk193.shown(${JSON.stringify(oid)})`), field: await ev(`document.querySelector('#r-${oid} textarea.words').value`), after: await ev(dropOf(oid)) };
+  }
+  // ---- his versions (Kahran, 10 Dec: "when I do multiple options please keep adding them as dropdowns") ------
+  const T = rep.tried = {};
+  await ev(`__desk193.open('tomboyx')`); await ready('150/case.html');
+  const busy2 = Object.keys(triedNow());
+  vr = lines.find((l) => l.at['150/case.html'] && l.kind !== 'q' && !l.live && !l.appended && (OPTS[l.id] || []).length && ![...used, plain.id, oid].includes(l.id) && !busy2.includes(l.id));
+  if (vr) {
+    const V = JSON.stringify(vr.id), sel = `document.querySelector('#r-${vr.id} select.opts')`;
+    const savedV = `(document.querySelector('#r-${vr.id}').dataset.state === 'saved' && !(${V} in __desk193.state().drafts))`;
+    const leaveIt = async () => { await ev(`document.activeElement && document.activeElement.blur()`); await sleep(200); await tryWait(`__desk193.owe() === 0`, 5000); };
+    const typeSaved = async (w) => { await typeInto(`#r-${vr.id} textarea.words`, w); await tryWait(`document.querySelector('#r-${vr.id}').dataset.state !== 'saved'`, 5000); return tryWait(savedV, 10000); };
+    const pick = async (text) => { await ev(`(() => { const i = __desk193.choices(${V}).findIndex((c) => c.text === ${JSON.stringify(text)}); ${sel}.value = String(i); ${sel}.dispatchEvent(new Event('change')); })()`); await sleep(100); await tryWait(doneV, 10000); await tryWait(`__desk193.owe() === 0`, 5000); };
+    const doneV = `(!(${V} in __desk193.state().drafts) && document.querySelector('#r-${vr.id}').dataset.state !== 'saving')`;
+    const notesNow = () => JSON.parse(fs.readFileSync(NOTES, 'utf8'))[vr.id]?.text ?? null;
+    const W = T.words = { frag: 'Wording A, ha', a: 'Wording A, his first', b: 'Wording B, his second', c: 'Wording C, while the file is down', d: 'Wording D, after it is back' };
+    T.id = vr.id;
+    await focus(vr.id);
+    T.fragSaved = await typeSaved(W.frag);                    // autosaved, then typed over: never left, so never kept
+    await typeSaved(W.a); await leaveIt();
+    T.afterA = triedNow()[vr.id] || [];
+    await focus(vr.id); await typeSaved(W.b); await leaveIt();
+    T.afterB = { file: triedNow()[vr.id] || [], drop: await ev(dropOf(vr.id)) };
+    // a failed write: the row's own save goes on; the version is kept in memory and sent with the next one
+    await ev(`window.__f2 = window.fetch; window.fetch = (u, o) => (String(u).includes('/api/study-193/tried') && o && o.method === 'POST' ? Promise.reject(new TypeError('down')) : __f2(u, o))`);
+    await focus(vr.id); const cSaved = await typeSaved(W.c); await ev(`document.activeElement && document.activeElement.blur()`); await sleep(400);
+    T.failed = { saved: cSaved, notes: notesNow(), tag: await ev(`document.querySelector('#r-${vr.id} .tag.st').textContent`), inMemory: (await ev(`__desk193.tried()[${V}] || []`)).includes(W.c), inFile: (triedNow()[vr.id] || []).includes(W.c), owe: await ev(`__desk193.owe()`) };
+    await ev(`window.fetch = window.__f2`);
+    await focus(vr.id); await typeSaved(W.d); await leaveIt();
+    T.retried = triedNow()[vr.id] || [];
+    // picking an earlier version makes it the saved words; the one it replaced (D) is kept
+    await focus(vr.id); await pick(W.a);
+    T.pickA = { notes: notesNow(), file: triedNow()[vr.id] || [], drop: await ev(dropOf(vr.id)), shown: await ev(`__desk193.shown(${V})`) };
+    rep.wide.forget = await ev(MEASURE);
+    // a reload: they are all still there
+    await c.visit(DESKAT() + '#tomboyx', 1440, 900); await ready('150/case.html');
+    await tryWait(`__desk193.loaded`, 5000);
+    T.reload = { drop: await ev(dropOf(vr.id)), field: await ev(`document.querySelector('#r-${vr.id} textarea.words').value`) };
+    // forget: pick B, forget it: gone from the file and the list, the row back to A
+    await focus(vr.id); await pick(W.b);
+    T.forgetBefore = await ev(dropOf(vr.id));
+    await ev(`document.querySelector('#r-${vr.id} button.forget').click()`);
+    await sleep(100); await tryWait(doneV, 10000); await tryWait(`__desk193.owe() === 0`, 5000);
+    T.forget = { file: triedNow()[vr.id] || [], drop: await ev(dropOf(vr.id)), notes: notesNow(), field: await ev(`document.querySelector('#r-${vr.id} textarea.words').value`) };
+    // an offered option picked and left unedited adds nothing; then the page's words, which adds nothing either
+    const off = OPTS[vr.id].find((o) => o.text !== vr.text).text;
+    await focus(vr.id); await pick(off);
+    const before = triedNow()[vr.id] || [];
+    await ev(`document.querySelector('#r-${vr.id} textarea.words').focus()`); await leaveIt();
+    await pick(vr.text);
+    T.offered = { off, before, after: triedNow()[vr.id] || [], notesGone: notesNow() === null };
+    T.foreignKept = (() => { const f = JSON.parse(fs.readFileSync(NOTES, 'utf8')); return Object.keys(FOREIGN).every((k) => JSON.stringify(f[k]) === JSON.stringify(FOREIGN[k])); })();
   }
   // a shared row (144's id): saved here, it is the note 144's desk shows for the same line
   await ev(`__desk193.open('agemo-strategy')`); await ready('142/case.html');
@@ -347,6 +406,16 @@ try {
     await ev(`document.getElementById('lines').click()`); await sleep(100);
     for (const l of hq) { await ev(`document.querySelector('#r-${l.id} .acts button').click()`); await c.waitFor(`__desk193.state().drafts[${JSON.stringify(l.id)}] === undefined`, 10000); }
     await ev(`document.getElementById('lines').click()`); await sleep(100);
+  }
+  // his versions on a phone: an earlier one picked in the sheet shows "forget this version", inside the rules
+  if (vr) {
+    await ev(`__desk193.open('tomboyx')`); await ready('150/case.html');
+    await ev(`__desk193.focusRow(${JSON.stringify(vr.id)}, { from: 'page' })`); await sleep(150);
+    await ev(`(() => { const s = document.querySelector('#sbody select.opts'); const i = __desk193.choices(${JSON.stringify(vr.id)}).findIndex((c) => c.earlier); s.value = String(i); s.dispatchEvent(new Event('change')); })()`);
+    await sleep(200);
+    rep.phone.forget = { ...(await ev(`(() => { const b = document.querySelector('#sbody button.forget'); const r = b && b.getBoundingClientRect(); return { open: !document.getElementById('sheet').hidden, shown: !!b && !b.hidden && r.height > 0, h: r ? Math.round(r.height) : 0, fs: b ? parseFloat(getComputedStyle(b).fontSize) : 0, right: r ? Math.round(r.right) : 0 }; })()`)), measure: await ev(MEASURE) };
+    await ev(`document.querySelector('#sbody button.forget').click()`); await sleep(200);
+    await ev(`document.getElementById('sdone').click()`);
   }
   // the scroll-driven pages with a hidden section (180, 165) on a phone: hidden, and every row still seeks
   rep.phone.hidden = {};
