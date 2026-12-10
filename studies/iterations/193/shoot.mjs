@@ -80,6 +80,7 @@ try {
         log(file, l.id, Date.now() - t0 + 'ms');
         R.seen[l.id] = await ev(`__desk193.seen[${JSON.stringify(l.id)}]`);
         if (l.kind === 'q') R.locked[l.id] = await ev(`!document.querySelector('#r-${l.id} textarea') && !!document.querySelector('#r-${l.id} .qt')`);
+        if (l.whose === 'ours, from the work deck') (R.open ||= {})[l.id] = await ev(`!!document.querySelector('#r-${l.id} textarea.words') && !document.querySelector('#r-${l.id} .qt')`);
       }
       // typing reaches the page: the first line of ours the page shows as plain words
       const t = rows.find((l) => l.kind !== 'q' && !l.live && !l.appended);
@@ -171,8 +172,6 @@ try {
   D.changed = { id: '150-open-when', ...(await ev(dropOf('150-open-when'))), words: E.reloadSavedValue };
   const plain = lines.find((l) => l.at['150/case.html'] && l.kind !== 'q' && !OPTS[l.id] && !['150-open-when', '150-r1-did'].includes(l.id));
   D.plain = { id: plain.id, ...(await ev(dropOf(plain.id))) };
-  const q150 = lines.find((l) => l.at['150/case.html'] && l.kind === 'q');
-  D.quoted = { id: q150 && q150.id, none: q150 ? await ev(`!!document.querySelector('#r-${q150.id}') && !document.querySelector('#r-${q150.id} select')`) : false };
   const oid = Object.keys(OPTS).find((id) => { const l = lines.find((x) => x.id === id); return l && l.kind !== 'q' && !l.live && id !== '150-open-when' && id !== '150-r1-did'; });
   if (oid) {
     const ol = lines.find((x) => x.id === oid), ofile = Object.keys(ol.at)[0];
@@ -199,6 +198,9 @@ try {
   // a shared row (144's id): saved here, it is the note 144's desk shows for the same line
   await ev(`__desk193.open('agemo-strategy')`); await ready('142/case.html');
   E.sharedSeen = await ev(`document.querySelector('#r-142-tag-1 textarea.note').value`);
+  // a quoted row has no dropdown (142's; 150's deck notes are ours since 10 Dec)
+  const q142 = lines.find((l) => l.at['142/case.html'] && l.kind === 'q');
+  D.quoted = { id: q142 && q142.id, none: q142 ? await ev(`!!document.querySelector('#r-${q142.id}') && !document.querySelector('#r-${q142.id} select')`) : false };
   rep.wide.after = await ev(MEASURE);
 
   // ---- phone ----------------------------------------------------------------------------------------------
