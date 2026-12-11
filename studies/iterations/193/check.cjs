@@ -14,6 +14,11 @@
 //    one written by another desk a moment before), refuses what it must; the real notes file untouched
 //  - the dropdown (options.json, 10 Dec): its shape, every id a row of lines.json and not quoted; in the browser a changed
 //    row has one, a row with options lists them, picking one reaches the page and notes.json, the page's words clear it
+//  - In plain words, removed (Kahran, 10 Dec): pages.json hides the section on Tatsam, EWC and Rachna; no row for it; in
+//    the browser it is not shown and the page goes from the close to the closing section; a note left for it is kept
+//  - his versions (tried-193.json, Kahran 10 Dec: "keep adding them as dropdowns"): a wording counts when he leaves it,
+//    never on an autosave; listed under "Yours"; kept over a reload; forget drops one; an offered pick adds nothing; the
+//    endpoint on a throwaway file changes one row, keeps the rest, refuses quoted and foreign rows and a broken file
 //  - the frozen pages: every page the desk shows is byte for byte the file it was read from (frozen.json, git blob ids)
 //    and unchanged against HEAD; 141's and 144's folders too
 const fs = require('node:fs');
@@ -53,6 +58,7 @@ say(ss && !ss.latest && (ss.links || []).some((l) => l[1] === '/studies/iteratio
 
 // 2. the rows
 const KINDS = ['his', 'ours', 'ph', 'q'];
+const ASKS = ['142-ask-1', '142-ask-2', '142-ask-3', '142-ask-4'];
 say(new Set(lines.map((l) => l.id)).size === lines.length, 'row ids are unique (' + lines.length + ' rows)');
 say(lines.every((l) => KINDS.includes(l.kind) && l.label && typeof l.text === 'string' && l.whose && pages.some((p) => p.id === l.page && Object.keys(l.at).every((f) => p.files.some(([g]) => g === f)))), 'every row has a kind (his, ours, placeholder, quoted), a label, whose it is, and only its own page\'s files');
 for (const p of pages) for (const [f] of p.files) {
@@ -61,8 +67,12 @@ for (const p of pages) for (const [f] of p.files) {
 }
 for (const s of ['98', '139', '142', '143']) {
   const a = L144.filter((l) => l.study === s), b = lines.filter((l) => l.id.startsWith(s + '-'));
-  say(a.length === b.length && a.every((l, i) => b[i] && b[i].id === l.id && b[i].text === l.text && (b[i].kind === 'q') === !!l.quoted && (b[i].kind === 'ph') === !!l.placeholder), s + ': the rows are 144\'s, same ids, words, order, quoted and placeholder marks (' + a.length + ')');
+  say(a.length === b.length && a.every((l, i) => b[i] && b[i].id === l.id && b[i].text === l.text && ((b[i].kind === 'q') === !!l.quoted || ASKS.includes(l.id)) && (b[i].kind === 'ph') === !!l.placeholder), s + ': the rows are 144\'s, same ids, words, order, quoted and placeholder marks (' + a.length + (s === '142' ? '; the four asks editable since 10 Dec' : '') + ')');
 }
+// 10 Dec, Kahran: an edit to one of Agemo's asks is shown in brackets inside the quote ("Clean[...] up onboarding"), so the
+// four asks on 142 are editable rows that still say they are Agemo's; every other quoted row stays locked
+const askRows = lines.filter((l) => ASKS.includes(l.id));
+say(askRows.length === 4 && askRows.every((l) => l.kind === 'ours' && l.whose === 'Agemo\'s own words, edits shown in brackets'), '142: Agemo\'s four asks are editable rows marked "Agemo\'s own words, edits shown in brackets" (' + askRows.map((l) => l.id + ' ' + l.kind).join(', ') + ')');
 const byText = (f, t) => lines.filter((l) => l.at[f] && l.text === t);
 const htmlOf = (f) => fs.readFileSync(path.join(here, '..', f), 'utf8');
 const dq = (f) => (htmlOf(f).match(/data-q="/g) || []).length;
@@ -82,7 +92,7 @@ const qRules = Object.entries(WHOSE).filter(([k]) => k !== 'about').flatMap(([pi
 const unmet = qRules.filter(([pid, r]) => !lines.some((l) => l.page === pid && l.kind === 'q' && (r.t ? l.text.startsWith(r.t) : r.q ? true : r.id === l.id)));
 say(!unmet.length, 'each quoted line whose.json names is a quoted row (' + qRules.length + ')' + (unmet.length ? ': not ' + unmet.map(([p, r]) => p + ' ' + (r.t || r.q)).join(' | ') : ''));
 const Q = lines.filter((l) => l.kind === 'q');
-say(Q.length >= 25 && Q.every((l) => !l.blurb && !/^Divya/.test(l.whose) && l.whose !== 'the work deck'), 'quoted rows: ' + Q.length + ', none of them in a closing section, none of them Divya\'s own or the work deck\'s (both editable since 10 Dec)');
+say(Q.length === 23 && Q.every((l) => !l.blurb && !/^Divya/.test(l.whose) && l.whose !== 'the work deck'), 'quoted rows: ' + Q.length + ' (Agemo\'s asks editable since 10 Dec), none of them in a closing section, none of them Divya\'s own or the work deck\'s (both editable since 10 Dec)');
 // 10 Dec, Kahran: "the work deck is a weird thing to quote because that's another artifact of ours"
 const DK = { tatsam: 3, pratham: 5, tomboyx: 4, xtdb: 4 }, dk = lines.filter((l) => /work deck/.test(l.whose) && !/^the survey/.test(l.whose) && !l.id.startsWith('139-'));
 say(dk.every(fromDeck) && Object.entries(DK).every(([p, n]) => dk.filter((l) => l.page === p).length === n) && dk.length === 16, 'the work deck\'s lines are editable rows marked "ours, from the work deck" (' + Object.entries(DK).map(([p]) => p + ' ' + dk.filter((l) => l.page === p && fromDeck(l)).length).join(', ') + ')' + (dk.some((l) => !fromDeck(l)) ? ': not ' + dk.filter((l) => !fromDeck(l)).map((l) => l.id).join(' ') : ''));
@@ -98,10 +108,22 @@ for (const p of pages) {
 for (const p of pages) {
   const hs = lines.filter((l) => l.page === p.id && l.appended === 'home'), mine = lines.filter((l) => l.page === p.id), it = items.find((n) => n.id === p.item);
   const h = hs[0];
-  say(hs.length === 1 && h.id === p.id + '-home' && mine[mine.length - 1] === h && h.kind === 'ph' && h.label === 'Homepage blurb' && !h.blurb && h.text === ((it && it.line) || '') && h.whose === 'placeholder: the homepage blurb, the site map\'s line' &&
+  say(hs.length === 1 && h.id === p.id + '-home' && mine[mine.length - 1] === h && h.kind === 'ph' && h.label === 'Homepage, what we did (shown after they choose)' && !h.blurb && h.text === ((it && it.line) || '') && h.whose === 'placeholder: the homepage blurb, the site map\'s line' &&
     p.files.every(([f]) => h.at[f] && h.at[f].sel === '[data-d193="home"]') && Object.keys(h.at).length === p.files.length,
     p.title + ': one homepage blurb row (' + p.id + '-home), last, prefilled from the site map\'s line' + (h && !h.text ? ' (the site map has none yet)' : '') + ', on every file');
 }
+// Divya, 10 Dec: on the homepage each piece is a question with real options; the visitor picks, the line says what we did.
+// Four rows per page before the blurb (which stays last): the question, ours, two others; empty to start, shared by variants
+const HQ = [['q', 'Homepage, the question'], ['ours', 'Homepage, the option we chose'], ['alt1', 'Homepage, another real option'], ['alt2', 'Homepage, another real option (2)']];
+for (const p of pages) {
+  const mine = lines.filter((l) => l.page === p.id), last = mine.slice(-5);
+  const ok = last.length === 5 && HQ.every(([k, lab], i) => last[i].id === p.id + '-home-' + k && last[i].label === lab && last[i].text === '' && last[i].kind === 'ph' && last[i].appended === 'home-' + k &&
+    last[i].whose === 'placeholder: the homepage question and options (Divya, 10 Dec)' && Object.keys(last[i].at).length === p.files.length && p.files.every(([f]) => last[i].at[f] && last[i].at[f].sel === '[data-d193="home-' + k + '"]')) && last[4].id === p.id + '-home';
+  say(ok, p.title + ': the homepage question and three options are four rows before the blurb (' + HQ.map(([k]) => '-home-' + k).join(' ') + ', then -home), empty, on every file');
+}
+say(lines.filter((l) => /^home-/.test(l.appended || '')).length === 44, 'homepage question and option rows: ' + lines.filter((l) => /^home-/.test(l.appended || '')).length + ' (four on each of the eleven pages)');
+const HOME_ORDERS = [['ours', 'alt1', 'alt2'], ['ours', 'alt2', 'alt1'], ['alt1', 'ours', 'alt2'], ['alt1', 'alt2', 'ours'], ['alt2', 'ours', 'alt1'], ['alt2', 'alt1', 'ours']];
+const homeOrder = (id) => HOME_ORDERS[[...id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 6];
 say(lines.filter((l) => l.appended === 'home').length === pages.length, 'homepage blurb rows: ' + lines.filter((l) => l.appended === 'home').length + ', one per page');
 // the options offered on the desk (options.json): shape and ids only; the words in it are proposals and change
 let OPTS = null; try { OPTS = J('options.json'); } catch {}
@@ -110,6 +132,15 @@ const optBad = optRows.filter(([id, os]) => { const l = lines.find((x) => x.id =
   return !l || l.kind === 'q' || !Array.isArray(os) || !os.length || new Set(os.map((o) => o && o.text)).size !== os.length ||
     os.some((o) => !o || typeof o !== 'object' || Object.keys(o).some((k) => !['text', 'why'].includes(k)) || typeof o.text !== 'string' || !o.text.trim() || o.text.length > 2000 || o.text === l.text || typeof o.why !== 'string' || !o.why.trim()); }).map(([id]) => id);
 say(OPTS && typeof OPTS.about === 'string' && OPTS.about.trim() && optRows.length > 0 && !optBad.length, 'options.json: {about, rows}; every row id is a row in lines.json, not quoted; each option {text, why}, new words of 1 to 2000 characters, none twice (' + optRows.length + ' rows)' + (optBad.length ? ': not ' + optBad.slice(0, 5).join(' ') : ''));
+// 10 Dec, Kahran: "let's remove all of the In plain words sections, we can use the ideas as options for other areas".
+// The pages are frozen, so the desk hides the section in the preview only (pages.json hide) and has no row for it.
+const GONE = { tatsam: '180-plain', ewc: '191-45', rachna: '165-c-plain' };
+say(JSON.stringify(pages.filter((p) => p.hide).map((p) => p.id)) === JSON.stringify(Object.keys(GONE)) && pages.filter((p) => p.hide).every((p) => p.hide.sel === 'section.plain' && p.hide.why === 'In plain words removed, Kahran, 10 Dec'),
+  'pages.json hides In plain words (section.plain) on Tatsam, EWC and Rachna, with the reason ("In plain words removed, Kahran, 10 Dec")');
+for (const [pid, id] of Object.entries(GONE)) {
+  const back = lines.filter((l) => l.page === pid && (l.id === id || /plain words/i.test(l.label)));
+  say(!back.length, pages.find((p) => p.id === pid).title + ': no In plain words row on the desk (' + id + ' gone)' + (back.length ? ': ' + back.map((l) => l.id).join(' ') : ''));
+}
 const owedNow = Object.fromEntries(pages.map((p) => [p.id, lines.filter((l) => l.page === p.id && l.kind === 'ph').length]));
 console.log('  note placeholders owed, as built: ' + Object.entries(owedNow).map(([k, v]) => k + ' ' + v).join(', '));
 
@@ -132,37 +163,92 @@ if (rep) {
     say(q.every((l) => R.locked[l.id] === true), f + ': quoted rows are shown and locked, nothing to type in (' + q.length + ')');
     const dr = rs.filter((l) => l.whose === 'ours, from the work deck');   // by whose, not kind: a deck row locked again must show here
     if (dr.length) say(dr.every((l) => R.open && R.open[l.id] === true), f + ': the work deck\'s lines have a field to type in, in the desk (' + dr.length + ')');
+    const ar = rs.filter((l) => /^Agemo's own words/.test(l.whose));   // by whose, not kind: an ask locked again must show here
+    if (ar.length) say(ar.length === 4 && ar.every((l) => R.open && R.open[l.id] === true), f + ': Agemo\'s asks have a field to type in, in the desk (' + ar.length + ')');
     say(R.typed && R.typed.shown.length && R.typed.shown.every((t) => t === R.typed.words) && R.typed.back.every((t) => t.replace(/\s+/g, ' ').trim() === R.typed.text), f + ': typing in a row changes that line in the page; "Page\'s words" puts the page\'s back' + (R.typed ? ' (' + R.typed.id + ')' : ''));
     const hl = rs.find((l) => l.appended === 'home'), H = R.home;
     say(hl && H && H.id === hl.id && H.before && H.before.last && H.before.inBody && H.before.label === 'On the homepage' && H.before.title === p.title && H.before.shown.join() === hl.text,
       f + ': the homepage blurb block is the last thing in the page, labelled "On the homepage", the piece\'s title, the row\'s words' + (H && H.before && !H.before.last ? ': after it: ' + H.before.after.join(' ') : ''));
     say(H && H.typed && H.typed.shown.join() === 'A homepage line, typed on the desk' && H.typed.seen >= 0.98 && H.back.join() === hl.text, f + ': words typed for the homepage blurb show in its block, on screen; "Page\'s words" puts the site map\'s line back');
     say(H && H.clicked && H.clicked.focus === hl.id && H.clicked.active === hl.id, f + ': a click on the homepage blurb in the page focuses its row');
+    const AFTER = { '180/case.html': ['section.ans', 'section[end]', 'div.hi', 'div.foot', 'aside[home]'], '165/case.html': ['section.ans', 'section[end]', 'div.hi', 'div.foot', 'aside[home]'],
+      '191/a.html': ['section.ans', 'section.sum', 'div.on', 'div.foot', 'aside[home]'], '191/b.html': ['section.ans', 'div.on', 'div.foot', 'aside[home]'] };
+    if (GONE[p.id]) { const X = R.hidden;
+      say(X && X.found === 1 && X.hidden && !X.inText && !X.listed && JSON.stringify(X.after) === JSON.stringify(AFTER[f]),
+        f + ': In plain words is not shown in the preview (in the frozen file, hidden by the desk, its words nowhere on screen, no row in the list); the page goes ' + AFTER[f].join(' > ') + (X && JSON.stringify(X.after) !== JSON.stringify(AFTER[f]) ? ': it goes ' + X.after.join(' > ') : X && !X.hidden ? ': it shows' : '')); }
+    { const C = R.choice, hl2 = rs.find((l) => l.appended === 'home'), lineWant = (hl2 && hl2.text) || null, ord = homeOrder(p.id), W4 = C && C.words;
+      say(C && C.empty && C.empty.q === null && !C.empty.buttons.length && !C.empty.marks.length && C.empty.line === lineWant && C.cleared && C.cleared.q === null && !C.cleared.buttons.length && C.cleared.line === lineWant,
+        f + ': with the question and options empty the homepage block shows none of them, only the title and the line, as before (and again after they are cleared)');
+      const B = C && C.before;
+      say(B && B.q === W4['home-q'] && JSON.stringify(B.order) === JSON.stringify(ord) && JSON.stringify(B.buttons.map((b) => b.text)) === JSON.stringify(ord.map((k) => W4['home-' + k])) && B.buttons.every((b) => !b.pressed) && !B.marks.length && B.line === null && !B.chosen,
+        f + ': typed, the question and the three options show in the page\'s fixed order (' + ord.join(' ') + '), nothing marked, and the line waits for a choice' + (B && B.line !== null ? ': the line shows before a choice' : ''));
+      const A = C && C.after;
+      say(A && A.focus === C.altId && A.chosen && A.pick === C.alt && A.buttons.filter((b) => b.pressed).map((b) => b.k).join() === C.alt && A.marks.length === 1 && A.marks[0].k === 'ours' && A.marks[0].text === 'We chose this one' && A.line === lineWant && A.again,
+        f + ': a click on another option focuses its row and chooses it: theirs stays selected, ours says "We chose this one", the line shows' + (A && !(A.marks.length === 1 && A.marks[0].k === 'ours') ? ': marks ' + JSON.stringify(A.marks) : ''));
+      const G = C && C.again, K = C && C.kb;
+      say(G && !G.chosen && G.line === null && !G.marks.length && G.buttons.every((b) => !b.pressed) && K && K.pick === 'ours' && K.marks.length === 1 && K.marks[0].k === 'ours' && K.line === lineWant,
+        f + ': Again resets it; Enter on an option chooses it (ours, by keyboard)');
+      say(K && K.buttons.length === 3 && K.buttons.every((b) => b.tag === 'BUTTON' && b.tab === 0 && b.h >= 44 && b.fs >= 16) && K.againH >= 44 && K.smallest >= 15 && K.right <= K.width && K.scrollWidth <= K.width,
+        f + ': the options are buttons, keyboard reachable, 44px+ tall, 16px words; nothing in the block under 15px' + (K ? ' (' + [Math.min(...K.buttons.map((b) => b.h)), K.againH, K.smallest].join(', ') + ')' : '')); }
     if (p.blurb === 'append') say(R.endTyped && R.endTyped.shown.join() === 'A result, in his words' && R.endTyped.seen >= 0.98, f + ': the closing section is in the page, and words typed for it show there');
     say(R.clicked && R.clicked.pt && R.clicked.focus === R.clicked.id && R.clicked.active === R.clicked.id, f + ': a click on a line in the page focuses its row' + (R.clicked ? ' (' + R.clicked.id + ' > ' + R.clicked.focus + ')' : ''));
   }
-  for (const [tag, m] of [['wide', rep.wide.desk], ['wide, after saving', rep.wide.after], ['phone, the page', rep.phone.page], ['phone, a line open', rep.phone.sheetMeasure], ['phone, the lines', rep.phone.lines], ['phone, Pratham', rep.phone.pratham], ['phone, the homepage blurb', rep.phone.homeDesk], ['wide, a row with options', rep.wide.pick], ['phone, a changed line in the sheet', rep.phone.sheetChanged]]) {
+  for (const [tag, m] of [['wide', rep.wide.desk], ['wide, after saving', rep.wide.after], ['phone, the page', rep.phone.page], ['phone, a line open', rep.phone.sheetMeasure], ['phone, the lines', rep.phone.lines], ['phone, Pratham', rep.phone.pratham], ['phone, the homepage blurb', rep.phone.homeDesk], ['wide, a row with options', rep.wide.pick], ['phone, a changed line in the sheet', rep.phone.sheetChanged], ['wide, an earlier version picked (forget shown)', rep.wide.forget], ['phone, forget in the sheet', rep.phone.forget && rep.phone.forget.measure]]) {
     say(m && m.scrollWidth <= m.width && m.smallest >= 15 && m.tapMin >= 44 && m.fieldMin >= 16, tag + ' (' + (m && m.width) + '): no sideways scroll, nothing under 15px, taps 44px+, fields 16px+ (' + (m ? [m.scrollWidth, m.smallest, m.tapMin, m.fieldMin].join(', ') + (m.tapMin < 44 ? ' ' + m.tapWhat : '') + (m.smallest < 15 ? ' ' + m.smallestWhat : '') : '') + ')');
   }
   const P = rep.phone;
   say(P.sideHidden && P.sheet.open && P.sheet.row === '142-question' && P.sheet.fields === 2, 'phone: one pane; a tap on a line in the page opens that line in the sheet, words and note');
   say(P.sheetTyped && P.sheetTyped.join() === 'How do you fix a first try?', 'phone: typing in the sheet changes the line in the page');
-  say(P.quoted && P.quoted.row === '142-ask-1' && P.quoted.fields === 0 && P.quoted.qt, 'phone: a quoted line tapped opens with nothing to type in');
+  say(P.quoted && P.quoted.row === '165-q-03' && P.quoted.fields === 0 && P.quoted.qt, 'phone: a quoted line tapped opens with nothing to type in');
   say(P.linesShown && P.variant.file === '192/c.html' && P.variant.shown, 'phone: Lines shows the list in place of the page; a variant can be picked (192 c)');
   say(P.sheetDrop === true, 'phone: a line changed in the sheet shows the dropdown there');
   const PH = P.home;
   say(PH && PH.seen >= 0.98 && PH.smallest >= 15 && PH.left >= 0 && PH.right <= PH.width, 'phone: focusing the homepage blurb brings its block on screen, its words 15px+, inside the page\'s width (pratham c' + (PH ? ', ' + [PH.seen, PH.smallest, PH.right + '/' + PH.width].join(', ') : '') + ')');
+  for (const f of ['180/case.html', '165/case.html']) {
+    const X = (P.hidden || {})[f], rs = lines.filter((l) => l.at[f]), un = X ? rs.filter((l) => !(X.seen[l.id] >= 0.98)).map((l) => l.id + ' ' + X.seen[l.id]) : ['not run'];
+    say(X && X.hidden && !X.inText && !un.length, 'phone (390x844), ' + f + ': In plain words hidden, and focusing each row still brings its line fully on screen (' + rs.length + ')' + (un.length ? ': not ' + un.slice(0, 5).join(', ') : ''));
+  }
+  const G = rep.wide.goneNote;
+  say(G && !G.warn && !G.row && !/not saved/.test(G.status) && rep.e2e.goneKept === true, 'a note in notes.json for a row the desk no longer has (180-plain) is kept in the file as it was, with no row and no warning on the desk');
+  const PC = P.choice, PB = PC && PC.buttons;
+  say(PC && PB.length === 3 && PB.every((b) => b.h >= 44 && b.fs >= 16) && PC.againH >= 44 && PC.smallest >= 15 && PC.right <= PC.width && PC.scrollWidth <= PC.width && PC.marks.length === 1 && PC.marks[0].k === 'ours' && PC.line && PC.desk.scrollWidth <= PC.desk.width,
+    'phone (390x844, pratham c): the homepage question and options, chosen: buttons 44px+ and 16px, nothing under 15px, no sideways scroll, ours marked, the line shown' + (PC ? ' (' + [PB.length && Math.min(...PB.map((b) => b.h)), PC.smallest, PC.right + '/' + PC.width, PC.scrollWidth].join(', ') + ')' : ''));
+  const orders = pages.map((p) => homeOrder(p.id));
+  say(orders.some((o) => o[0] !== 'ours') && orders.some((o) => o[0] === 'ours'), 'the options\' order is fixed per page and not always ours first: ' + pages.map((p, i) => p.id + ' ' + orders[i].join('/')).join(', '));
   const D = rep.drop || {}, strip1 = (t) => String(t).replace(/\s+/g, ' ').trim();
-  const pw = (x) => x && /^(As on the page: |Empty, as on the page)/.test(x.labels[0] || '');
-  say(D.changed && D.changed.shown && pw(D.changed) && D.changed.selectedText === D.changed.words && D.changed.texts.includes(D.changed.words), 'a row whose saved words differ from the page\'s shows the dropdown: the page\'s words first, his words chosen (' + (D.changed && D.changed.id) + ')');
+  // 10 Dec, his versions: "Yours", then "Offered", then the page's words, last, each group labelled
+  const pw = (x) => x && /^(As on the page: |Empty, as on the page)/.test(x.labels[x.labels.length - 1] || '') && x.groups[x.groups.length - 1] === 'The page';
+  say(D.changed && D.changed.shown && pw(D.changed) && D.changed.selectedText === D.changed.words && D.changed.texts.includes(D.changed.words), 'a row whose saved words differ from the page\'s shows the dropdown: his words chosen, the page\'s words last (' + (D.changed && D.changed.id) + ')');
   say(D.plain && !D.plain.shown && !D.plain.labels.length, 'a row neither changed nor offered has no dropdown (' + (D.plain && D.plain.id) + ')');
   say(D.quoted && D.quoted.none, 'a quoted row has no dropdown (' + (D.quoted && D.quoted.id) + ')');
   const oo = D.offered && OPTS && OPTS.rows[D.offered.id], ol = D.offered && lines.find((l) => l.id === D.offered.id);
-  say(!!oo && D.offered.shown && pw(D.offered) && JSON.stringify(D.offered.texts.slice(-oo.length)) === JSON.stringify(oo.map((o) => o.text)) && D.offered.texts[0] === ol.text && D.offered.labels.slice(-oo.length).every((lab, i) => lab.endsWith(oo[i].why)), 'a row with options shows them, in order, each with its why, after the page\'s words (' + (D.offered ? D.offered.id + ', ' + (oo ? oo.length : 0) : 'none run') + ')');
+  say(!!oo && D.offered.shown && pw(D.offered) && JSON.stringify(D.offered.texts.slice(-oo.length - 1, -1)) === JSON.stringify(oo.map((o) => o.text)) && D.offered.texts[D.offered.texts.length - 1] === ol.text && D.offered.labels.slice(-oo.length - 1, -1).every((lab, i) => lab.endsWith(oo[i].why)) && D.offered.groups.slice(-oo.length - 1, -1).every((g) => g === 'Offered'), 'a row with options shows them under "Offered", in order, each with its why, before the page\'s words (' + (D.offered ? D.offered.id + ', ' + (oo ? oo.length : 0) : 'none run') + ')');
   say(D.pick && D.pick.field === D.pick.text && (ol.live || D.pick.shown.length && D.pick.shown.every((t) => t === D.pick.text)) && D.pick.after.selectedText === D.pick.text, 'picking an option puts it in the row and changes the line in the page');
   say(D.pick && D.pick.file === D.pick.text, 'a picked option reaches notes.json through the same save as typing');
   say(D.hand && /^Your own words: /.test(D.hand.selected || ''), 'typing by hand after a pick still works, and the dropdown then reads "your own words"');
   say(D.back && !D.back.inFile && D.back.field === D.back.text && D.back.after.selectedText === D.back.text && D.back.shown.every((t) => strip1(t) === strip1(D.back.text)), 'picking the page\'s words clears the saved words: gone from notes.json, the page\'s own back in the row and the page');
+  // his versions (Kahran, 10 Dec: "when I do multiple options please keep adding them as dropdowns")
+  { const T = rep.tried || {}, W = T.words || {}, yours = (d) => d ? d.texts.filter((t, i) => d.groups[i] === 'Yours') : [];
+    say(T.id && T.fragSaved && JSON.stringify(T.afterA) === JSON.stringify([W.a]), 'his versions: a wording he leaves (the field loses focus) is kept in tried-193.json; a fragment autosaved and then typed over is not (' + (T.id || 'not run') + ': ' + JSON.stringify(T.afterA) + ')');
+    const B = T.afterB;
+    say(B && B.file.includes(W.a) && !B.file.includes(W.frag) && B.drop.shown && B.drop.groups[0] === 'Yours' && B.drop.groups[1] === 'Yours' && B.drop.texts[0] === W.b && /^Your own words: /.test(B.drop.labels[0]) && B.drop.texts[1] === W.a && pw(B.drop) && !B.drop.forget,
+      'his versions: a second wording, left: the dropdown lists both under "Yours" (the saved words first, then the earlier), the file holds the first');
+    const F = T.failed;
+    say(F && F.saved && F.notes === W.c && F.tag === 'saved' && F.inMemory && !F.inFile && F.owe >= 1 && T.retried.includes(W.c) && T.retried.includes(W.d), 'his versions: a failed write to tried-193.json leaves the row\'s own save as it was (saved), keeps the version for the session, and sends it with the next one');
+    const P = T.pickA;
+    say(P && P.notes === W.a && P.file.includes(W.d) && P.file.includes(W.b) && P.drop.texts[0] === W.a && yours(P.drop).includes(W.b) && yours(P.drop).includes(W.d) && P.shown.length && P.shown.every((t) => t === W.a) && P.drop.forget,
+      'his versions: picking an earlier one makes it the saved words (notes.json, the page) and keeps the one it replaced; "forget this version" shows for it');
+    const RL = T.reload;
+    say(RL && RL.field === W.a && yours(RL.drop).includes(W.b) && yours(RL.drop).includes(W.d) && !RL.drop.forget, 'his versions: after a reload they are all still in the dropdown');
+    const G = T.forget, GB = T.forgetBefore;
+    say(GB && GB.forget && G && !G.file.includes(W.b) && G.file.includes(W.a) && !G.drop.texts.includes(W.b) && G.notes === W.a && G.field === W.a && !G.drop.forget,
+      'his versions: "forget this version" takes it out of tried-193.json and the dropdown, and the row goes back to the words it replaced');
+    const O = T.offered;
+    say(O && !O.after.includes(O.off) && JSON.stringify([...O.after].sort()) === JSON.stringify([...O.before].sort()) && O.notesGone, 'his versions: an offered option picked and left unedited adds nothing, nor does going back to the page\'s words');
+    say(T.foreignKept === true, 'his versions: the other desks\' notes in notes.json are untouched by them');
+    const PF = rep.phone.forget;
+    say(PF && PF.open && PF.shown && PF.h >= 44 && PF.fs >= 16 && PF.right <= 390, 'phone: in the sheet, an earlier version picked shows "forget this version", 44px+ tall, 16px words, inside the width' + (PF ? ' (' + [PF.h, PF.fs, PF.right].join(', ') + ')' : ''));
+  }
   const E = rep.e2e;
   say(E.saved && E.foreignKept, 'typed words reach notes.json through the server; the other desks\' notes in it stay');
   say(E.midKept, 'a note another desk wrote while this one was open survives the next save here');
@@ -186,8 +272,13 @@ if (notes) {
   const wrong = mine.filter(([id, v]) => { if (!v || typeof v.at !== 'string') return true; const { at, pick, ...rest } = v; return Object.keys(rest).length && note.valid(lines, id, rest) !== ''; }).map(([id]) => id);
   say(!wrong.length, 'every note in notes.json on one of this desk\'s rows is one it could have saved (' + mine.length + ' of ' + Object.keys(notes).length + ')' + (wrong.length ? ': ' + wrong.join(', ') : ''));
 }
+const TRIEDREAL = path.join(studies, 'words-desk', 'tried-193.json');
+let triedReal = null; try { triedReal = JSON.parse(fs.readFileSync(TRIEDREAL, 'utf8')); } catch {}
+const tBad = triedReal && typeof triedReal === 'object' && !Array.isArray(triedReal) ? Object.entries(triedReal).filter(([id, v]) => { const l = lines.find((x) => x.id === id);
+  return !l || l.kind === 'q' || !Array.isArray(v) || !v.length || v.length > 12 || new Set(v).size !== v.length || v.some((t) => typeof t !== 'string' || !t.trim() || t.length > 2000); }).map(([id]) => id) : ['(does not parse)'];
+say(!tBad.length && note.triedFile() === TRIEDREAL, 'studies/words-desk/tried-193.json: {row id: [his earlier wordings]}, rows of this desk, not quoted, at most 12 each, none twice, 1 to 2000 characters (' + (triedReal ? Object.keys(triedReal).length : 0) + ' rows)' + (tBad.length ? ': not ' + tBad.slice(0, 5).join(' ') : ''));
 const srvSrc = fs.readFileSync(path.join(studies, 'server.cjs'), 'utf8');
-say(/pathname === '\/api\/study-193\/note' \|\| pathname === '\/api\/study-193\/notes'\) \{ require\('\.\/iterations\/193\/note\.cjs'\)/.test(srvSrc) && ['141', '144'].every((n) => new RegExp("pathname === '/api/study-" + n + "/note' \\|\\| pathname === '/api/study-" + n + "/notes'\\) \\{ require\\('\\./iterations/144/note\\.cjs'\\)").test(srvSrc)), 'server.cjs sends 193\'s addresses to 193\'s note.cjs, and 141\'s and 144\'s still to 144\'s');
+say(/pathname === '\/api\/study-193\/note' \|\| pathname === '\/api\/study-193\/notes' \|\| pathname === '\/api\/study-193\/tried'\) \{ require\('\.\/iterations\/193\/note\.cjs'\)/.test(srvSrc) && ['141', '144'].every((n) => new RegExp("pathname === '/api/study-" + n + "/note' \\|\\| pathname === '/api/study-" + n + "/notes'\\) \\{ require\\('\\./iterations/144/note\\.cjs'\\)").test(srvSrc)), 'server.cjs sends 193\'s addresses (note, notes, tried) to 193\'s note.cjs, and 141\'s and 144\'s still to 144\'s');
 
 // 5. the frozen pages
 const frozen = J('frozen.json');
@@ -201,7 +292,8 @@ say(!diff, 'the studies the desk reads (' + dirs.map((d) => d.split('/').pop()).
 // 6. the endpoint, live, against a throwaway file
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'study193-check-'));
 process.env.NOTES = path.join(tmp, 'notes.json');
-const SEED = { '140-close-headline': { pick: 3, at: '2026-12-01T00:00:00.000Z' }, 'zz-another-desk': { note: 'theirs', at: '2026-12-02T00:00:00.000Z' }, '143-why-2': { note: 'say app store', at: '2026-12-03T00:00:00.000Z' } };
+const SEED = { '140-close-headline': { pick: 3, at: '2026-12-01T00:00:00.000Z' }, 'zz-another-desk': { note: 'theirs', at: '2026-12-02T00:00:00.000Z' }, '143-why-2': { note: 'say app store', at: '2026-12-03T00:00:00.000Z' },
+  '180-plain': { text: 'His dictated words, on a row the desk no longer has.', at: '2026-12-10T00:00:00.000Z' } };
 fs.writeFileSync(process.env.NOTES, JSON.stringify(SEED, null, 1) + '\n');
 const realBefore = fs.existsSync(NOTESFILE) ? fs.readFileSync(NOTESFILE, 'utf8') : null;
 const srv = http.createServer((req, res) => note(req, res));
@@ -217,7 +309,7 @@ srv.listen(0, '127.0.0.1', async () => {
   const s1 = await call(port, { row: ph.id, save: { text: 'His words.', note: 'plainer' } });
   const n1 = now();
   say(s1 === 200 && n1[ph.id].text === 'His words.' && n1[ph.id].note === 'plainer' && !isNaN(Date.parse(n1[ph.id].at)), 'a save writes text, note and the time (' + ph.id + ')');
-  say(Object.keys(SEED).every((k) => JSON.stringify(n1[k]) === JSON.stringify(SEED[k])) && Object.keys(n1).join() === [...Object.keys(SEED), ph.id].join(), 'it keeps every note it does not own, as they were and in the file\'s order (141\'s pick, 144\'s note, an unknown desk\'s)');
+  say(Object.keys(SEED).every((k) => JSON.stringify(n1[k]) === JSON.stringify(SEED[k])) && Object.keys(n1).join() === [...Object.keys(SEED), ph.id].join(), 'it keeps every note it does not own, as they were and in the file\'s order (141\'s pick, 144\'s note, an unknown desk\'s, and 180-plain, a row this desk no longer has)');
   // another desk writes between two saves here: the next save reads the file again and keeps it
   fs.writeFileSync(process.env.NOTES, JSON.stringify({ ...now(), '142-tag-1': { note: 'shorter', at: '2026-12-09T00:00:00.000Z' } }, null, 1) + '\n');
   const s2 = await call(port, { row: '142-question', save: { text: 'How do you fix a first try?' } });
@@ -262,6 +354,40 @@ srv.listen(0, '127.0.0.1', async () => {
   srv2.close();
   const got = await new Promise((resolve) => http.get({ host: '127.0.0.1', port, path: '/api/study-193/notes', agent: false }, (res) => { let b = ''; res.on('data', (d) => { b += d; }); res.on('end', () => resolve([res.statusCode, b])); }));
   say(got[0] === 200 && JSON.stringify(JSON.parse(got[1])) === JSON.stringify(now()), 'GET /api/study-193/notes reads back the same file the saves write');
+  // his versions' endpoint, on a throwaway file (TRIED=)
+  const triedRealBefore = fs.existsSync(TRIEDREAL) ? fs.readFileSync(TRIEDREAL, 'utf8') : null;
+  process.env.TRIED = path.join(tmp, 'tried-193.json');
+  const other = lines.find((l) => l.kind !== 'q' && l.id !== ph.id).id;
+  const TSEED = { [other]: ['their earlier wording'] };
+  fs.writeFileSync(process.env.TRIED, JSON.stringify(TSEED, null, 1) + '\n');
+  const notesBefore = fs.readFileSync(process.env.NOTES, 'utf8');
+  const tnow = () => { try { return JSON.parse(fs.readFileSync(process.env.TRIED, 'utf8')); } catch { return null; } };
+  const T = '/api/study-193/tried', tc = (body) => call(port, body, 'POST', {}, T);
+  const a1 = await tc({ row: ph.id, add: 'First.' }), a2 = await tc({ row: ph.id, add: 'Second.' }), a3 = await tc({ row: ph.id, add: 'First.' });
+  say(a1 === 200 && a2 === 200 && a3 === 200 && JSON.stringify(tnow()[ph.id]) === JSON.stringify(['Second.', 'First.']), 'tried: add keeps his wordings newest last, none twice (one added again moves to the end)');
+  say(JSON.stringify(tnow()[other]) === JSON.stringify(TSEED[other]) && Object.keys(tnow()).join() === [other, ph.id].join(), 'tried: it changes only the row it was sent and keeps every other row as it was, in the file\'s order');
+  for (let i = 0; i < 14; i++) await tc({ row: ph.id, add: 'Wording ' + i });
+  say(tnow()[ph.id].length === 12 && tnow()[ph.id][11] === 'Wording 13' && tnow()[ph.id][0] === 'Wording 2', 'tried: at most 12 a row, the oldest go first');
+  const d1 = await tc({ row: ph.id, drop: 'Wording 5' });
+  say(d1 === 200 && !tnow()[ph.id].includes('Wording 5') && tnow()[ph.id].length === 11 && JSON.stringify(tnow()[other]) === JSON.stringify(TSEED[other]), 'tried: drop takes one out of that row only');
+  const d2 = await tc({ row: other, drop: 'their earlier wording' });
+  say(d2 === 200 && !(other in tnow()) && ph.id in tnow(), 'tried: dropping a row\'s last wording removes the row, and only it');
+  const tw = JSON.stringify(tnow()), tback = fs.readFileSync(process.env.TRIED, 'utf8');
+  const foreignRow = Object.keys(SEED).find((k) => !lines.some((l) => l.id === k));
+  for (const [name, body] of [['a quoted row (' + quoted.id + ')', { row: quoted.id, add: 'x' }], ['another desk\'s row (' + foreignRow + ')', { row: foreignRow, add: 'x' }], ['an unknown row', { row: '999-nope', add: 'x' }],
+    ['empty words', { row: ph.id, add: '   ' }], ['words over 2000 characters', { row: ph.id, add: 'x'.repeat(2001) }], ['add and drop at once', { row: ph.id, add: 'x', drop: 'y' }], ['a save', { row: ph.id, save: { text: 'x' } }], ['not JSON', '{row']]) {
+    fs.writeFileSync(process.env.TRIED, tback); const st = await tc(body);
+    say(st === 400 && JSON.stringify(tnow()) === tw, 'tried: refused (400): ' + name + (st !== 400 ? ' (answered ' + st + ')' : ''));
+  }
+  say(await call(port, { row: ph.id, add: 'x' }, 'POST', { origin: 'http://evil.example' }, T) === 403 && JSON.stringify(tnow()) === tw, 'tried: a cross-site POST is refused (403)');
+  fs.writeFileSync(process.env.TRIED, '{"half": ');
+  const tb = await tc({ row: ph.id, add: 'x' });
+  say(tb === 500 && fs.readFileSync(process.env.TRIED, 'utf8') === '{"half": ', 'tried: a file that does not parse is left as it is, not overwritten (500)');
+  fs.writeFileSync(process.env.TRIED, tback);
+  const tg = await new Promise((resolve) => http.get({ host: '127.0.0.1', port, path: T, agent: false }, (res) => { let b = ''; res.on('data', (d) => { b += d; }); res.on('end', () => resolve([res.statusCode, b])); }));
+  say(tg[0] === 200 && JSON.stringify(JSON.parse(tg[1])) === tw, 'tried: GET /api/study-193/tried reads back the same file');
+  say(fs.readFileSync(process.env.NOTES, 'utf8') === notesBefore, 'tried: notes.json (every desk\'s notes) is not touched by it');
+  say((fs.existsSync(TRIEDREAL) ? fs.readFileSync(TRIEDREAL, 'utf8') : null) === triedRealBefore, 'the real tried-193.json was not touched');
   say((fs.existsSync(NOTESFILE) ? fs.readFileSync(NOTESFILE, 'utf8') : null) === realBefore, 'the real notes file was not touched');
   srv.close();
   fs.rmSync(tmp, { recursive: true, force: true });
