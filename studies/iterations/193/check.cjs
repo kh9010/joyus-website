@@ -215,6 +215,7 @@ if (rep) {
   say(P.sheetTyped && P.sheetTyped.join() === 'How do you fix a first try?', 'phone: typing in the sheet changes the line in the page');
   say(P.quoted && P.quoted.row === '165-q-03' && P.quoted.fields === 0 && P.quoted.qt, 'phone: a quoted line tapped opens with nothing to type in');
   say(P.linesShown && P.variant.file === '191/b.html' && P.variant.shown, 'phone: Lines shows the list in place of the page; a variant can be picked (191 b)');
+  say(P.swapSeek >= 0.98, 'phone: the page swapped while the desk is scrolling to a line does not stall it; the next line is still found (' + P.swapSeek + ')');
   say(P.sheetDrop === true, 'phone: a line changed in the sheet shows the dropdown there');
   const PH = P.home;
   say(PH && PH.seen >= 0.98 && PH.smallest >= 15 && PH.left >= 0 && PH.right <= PH.width, 'phone: focusing the homepage blurb brings its block on screen, its words 15px+, inside the page\'s width (pratham, 211' + (PH ? ', ' + [PH.seen, PH.smallest, PH.right + '/' + PH.width].join(', ') : '') + ')');

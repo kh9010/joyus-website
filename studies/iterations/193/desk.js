@@ -437,8 +437,11 @@
       if (want1 !== id || !F.ready) return;
       window.__desk193.seeking = id;
       const list = els(target);
-      const score = l.appended ? await D193.seek(F.W, list, null) : await D193.seek(F.W, list, l.seekWith ? (S.byId[target].at[F.file] || {})[F.W.innerWidth <= 760 ? 'phone' : 'wide'] : hint);
-      window.__desk193.seen[id] = score;
+      // a seek on a frame that is swapped under it may throw: the next seek still runs
+      try {
+        const score = l.appended ? await D193.seek(F.W, list, null) : await D193.seek(F.W, list, l.seekWith ? (S.byId[target].at[F.file] || {})[F.W.innerWidth <= 760 ? 'phone' : 'wide'] : hint);
+        window.__desk193.seen[id] = score;
+      } catch (e) { /* the page it was seeking is gone */ }
       window.__desk193.seeking = null;
     });
   }

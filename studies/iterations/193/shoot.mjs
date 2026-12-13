@@ -381,15 +381,22 @@ try {
   await ev(`document.getElementById('lines').click()`); await sleep(100);
   rep.phone.lines = await ev(MEASURE);
   rep.phone.linesShown = await ev(`getComputedStyle(document.getElementById('side')).display !== 'none' && getComputedStyle(document.getElementById('view')).display === 'none'`);
-  // the variants switch on a phone (back from Lines the desk seeks the focused row again: let that seek finish before the
-  // frame is swapped, or it waits on a frame that is gone and every later seek queues behind it)
-  await ev(`document.getElementById('lines').click()`); await sleep(100); await c.waitFor(`__desk193.seeking === null`, 30000);
+  // the variants switch on a phone. Back from Lines the desk seeks the focused row again, and the frame is swapped while
+  // that seek is still running, on purpose: it must end by itself (seek.js waits on the desk's timer, not the frame's),
+  // or every later seek here would queue behind it and this run would time out
+  await ev(`document.getElementById('lines').click()`); await sleep(100);
   await ev(`(() => { const s = document.getElementById('psel'); s.value = 'ewc'; s.dispatchEvent(new Event('change')); })()`); await ready('191/a.html');
   await ev(`(() => { const s = document.getElementById('vsel'); s.value = '191/b.html'; s.dispatchEvent(new Event('change')); })()`); await ready('191/b.html');
   rep.phone.variant = await ev(`({ file: __desk193.state().file, shown: !document.getElementById('vsel').hidden })`);
   // Pratham on a phone (211 since 13 Dec, one page: 192's variants left with it)
   await ev(`(() => { const s = document.getElementById('psel'); s.value = 'pratham'; s.dispatchEvent(new Event('change')); })()`); await ready('211/case.html');
   rep.phone.pratham = await ev(MEASURE);
+  // the page is swapped the moment a seek has started (13 Dec): that seek must end by itself, and the next one must run
+  await ev(`(() => { const d = __desk193, id = '211-close-p'; delete d.seen[id]; d.focusRow(null); d.focusRow(id, { from: 'list' });
+    const t = setInterval(() => { if (d.seeking !== id) return; clearInterval(t); const s = document.getElementById('psel'); s.value = 'ewc'; s.dispatchEvent(new Event('change')); }, 1); })()`);
+  await ready('191/a.html');
+  rep.phone.swapSeek = await focus('191-03').then(() => ev(`__desk193.seen['191-03']`), () => -1);
+  await ev(`(() => { const s = document.getElementById('psel'); s.value = 'pratham'; s.dispatchEvent(new Event('change')); })()`); await ready('211/case.html');
   // the homepage blurb on a phone: focusing it brings the block on screen; its words 15px+ and inside the page's width
   await focus('pratham-home');
   rep.phone.home = await ev(`(() => { const W = document.getElementById('frame').contentWindow, b = W.document.querySelector('[data-d193-home]'); if (!b) return null;
