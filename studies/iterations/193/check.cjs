@@ -92,12 +92,20 @@ const qRules = Object.entries(WHOSE).filter(([k]) => k !== 'about').flatMap(([pi
 const unmet = qRules.filter(([pid, r]) => !lines.some((l) => l.page === pid && l.kind === 'q' && (r.t ? l.text.startsWith(r.t) : r.q ? true : r.id === l.id)));
 say(!unmet.length, 'each quoted line whose.json names is a quoted row (' + qRules.length + ')' + (unmet.length ? ': not ' + unmet.map(([p, r]) => p + ' ' + (r.t || r.q)).join(' | ') : ''));
 const Q = lines.filter((l) => l.kind === 'q');
-say(Q.length === 23 && Q.every((l) => !l.blurb && !/^Divya/.test(l.whose) && l.whose !== 'the work deck'), 'quoted rows: ' + Q.length + ' (Agemo\'s asks editable since 10 Dec), none of them in a closing section, none of them Divya\'s own or the work deck\'s (both editable since 10 Dec)');
+say(Q.length === 18 && Q.every((l) => !l.blurb && !/^Divya/.test(l.whose) && l.whose !== 'the work deck'), 'quoted rows: ' + Q.length + ' (Agemo\'s asks editable since 10 Dec; Pratham is 211 since 13 Dec, which quotes no one), none of them in a closing section, none of them Divya\'s own or the work deck\'s (both editable since 10 Dec)');
 // 10 Dec, Kahran: "the work deck is a weird thing to quote because that's another artifact of ours"
-const DK = { tatsam: 3, pratham: 5, tomboyx: 4, xtdb: 4 }, dk = lines.filter((l) => /work deck/.test(l.whose) && !/^the survey/.test(l.whose) && !l.id.startsWith('139-'));
-say(dk.every(fromDeck) && Object.entries(DK).every(([p, n]) => dk.filter((l) => l.page === p).length === n) && dk.length === 16, 'the work deck\'s lines are editable rows marked "ours, from the work deck" (' + Object.entries(DK).map(([p]) => p + ' ' + dk.filter((l) => l.page === p && fromDeck(l)).length).join(', ') + ')' + (dk.some((l) => !fromDeck(l)) ? ': not ' + dk.filter((l) => !fromDeck(l)).map((l) => l.id).join(' ') : ''));
-const SV = lines.filter((l) => /^the survey/.test(l.whose));
-say(SV.length > 0 && SV.every((l) => l.kind === 'q'), 'the survey\'s words, as the work deck has them, stay quoted and locked (' + SV.length + ')' + (SV.some((l) => l.kind !== 'q') ? ': not ' + SV.filter((l) => l.kind !== 'q').map((l) => l.id).join(' ') : ''));
+const DK = { tatsam: 3, pratham: 4, tomboyx: 4, xtdb: 4 }, dk = lines.filter((l) => /work deck/.test(l.whose) && !/^the survey/.test(l.whose) && !l.id.startsWith('139-'));
+say(dk.every(fromDeck) && Object.entries(DK).every(([p, n]) => dk.filter((l) => l.page === p).length === n) && dk.length === 15, 'the work deck\'s lines are editable rows marked "ours, from the work deck" (' + Object.entries(DK).map(([p]) => p + ' ' + dk.filter((l) => l.page === p && fromDeck(l)).length).join(', ') + ')' + (dk.some((l) => !fromDeck(l)) ? ': not ' + dk.filter((l) => !fromDeck(l)).map((l) => l.id).join(' ') : ''));
+// 13 Dec: Pratham on the desk is Study 211 (case.html) in place of 192 a, b and c. 211 quotes no one from outside Joyus
+// (its words.json), so the survey's lines left with 192 and no Pratham row is quoted; 211's question is his, the
+// touchpoints' and the four things' names are ours, every other line a draft of Claude's he owes; its own closing section
+// is hidden (the desk's closing-section rows carry it), so none of its nine lines is a row
+const W211 = J('../211/words.json').lines, PR = lines.filter((l) => l.page === 'pratham' && !l.appended);
+const SUM211 = ['who-label', 'who', 'what-label', 'what', 'short-label', 'short', 'came-label', 'came', 'tag'];
+const prBad = PR.filter((l) => { const k = l.id.replace(/^211-/, ''), w = W211[k]; return !l.id.startsWith('211-') || !w || SUM211.includes(k) || w.text !== l.text || Object.keys(l.at).join() !== '211/case.html' || l.kind === 'q' ||
+  (w.kind === 'his' ? l.kind !== 'his' : /^(t\d|s\d)-when$|^foot$/.test(k) ? l.kind !== 'ours' : l.kind !== 'ph'); }).map((l) => l.id);
+say(PR.length === Object.keys(W211).length - SUM211.length && !prBad.length && !lines.some((l) => /^the survey/.test(l.whose) || /^192\//.test(Object.keys(l.at).join())),
+  'Pratham is 211: one row per line of 211\'s words.json outside its closing section (' + PR.length + '), its words, none quoted; the question his, the names ours, the rest drafts he owes; no 192 row left' + (prBad.length ? ': not ' + prBad.slice(0, 5).join(' ') : ''));
 for (const p of pages) {
   const b = lines.filter((l) => l.page === p.id && l.blurb);
   const ap = b.filter((l) => l.appended);
@@ -135,8 +143,10 @@ say(OPTS && typeof OPTS.about === 'string' && OPTS.about.trim() && optRows.lengt
 // 10 Dec, Kahran: "let's remove all of the In plain words sections, we can use the ideas as options for other areas".
 // The pages are frozen, so the desk hides the section in the preview only (pages.json hide) and has no row for it.
 const GONE = { tatsam: '180-plain', ewc: '191-45', rachna: '165-c-plain' };
-say(JSON.stringify(pages.filter((p) => p.hide).map((p) => p.id)) === JSON.stringify(Object.keys(GONE)) && pages.filter((p) => p.hide).every((p) => p.hide.sel === 'section.plain' && p.hide.why === 'In plain words removed, Kahran, 10 Dec'),
+const SUMHIDE = { sel: 'section.sum', why: '211\'s own closing section, carried by the desk\'s closing-section rows, 13 Dec' };
+say(JSON.stringify(pages.filter((p) => p.hide && p.id !== 'pratham').map((p) => p.id)) === JSON.stringify(Object.keys(GONE)) && pages.filter((p) => p.hide && p.id !== 'pratham').every((p) => p.hide.sel === 'section.plain' && p.hide.why === 'In plain words removed, Kahran, 10 Dec'),
   'pages.json hides In plain words (section.plain) on Tatsam, EWC and Rachna, with the reason ("In plain words removed, Kahran, 10 Dec")');
+say(JSON.stringify(pages.find((p) => p.id === 'pratham').hide) === JSON.stringify(SUMHIDE), 'pages.json hides 211\'s own closing section (section.sum) on Pratham, with the reason (13 Dec)');
 for (const [pid, id] of Object.entries(GONE)) {
   const back = lines.filter((l) => l.page === pid && (l.id === id || /plain words/i.test(l.label)));
   say(!back.length, pages.find((p) => p.id === pid).title + ': no In plain words row on the desk (' + id + ' gone)' + (back.length ? ': ' + back.map((l) => l.id).join(' ') : ''));
@@ -172,7 +182,11 @@ if (rep) {
     say(H && H.typed && H.typed.shown.join() === 'A homepage line, typed on the desk' && H.typed.seen >= 0.98 && H.back.join() === hl.text, f + ': words typed for the homepage blurb show in its block, on screen; "Page\'s words" puts the site map\'s line back');
     say(H && H.clicked && H.clicked.focus === hl.id && H.clicked.active === hl.id, f + ': a click on the homepage blurb in the page focuses its row');
     const AFTER = { '180/case.html': ['section.ans', 'section[end]', 'div.hi', 'div.foot', 'aside[home]'], '165/case.html': ['section.ans', 'section[end]', 'div.hi', 'div.foot', 'aside[home]'],
-      '191/a.html': ['section.ans', 'section.sum', 'div.on', 'div.foot', 'aside[home]'], '191/b.html': ['section.ans', 'div.on', 'div.foot', 'aside[home]'] };
+      '191/a.html': ['section.ans', 'section.sum', 'div.on', 'div.foot', 'aside[home]'], '191/b.html': ['section.ans', 'div.on', 'div.foot', 'aside[home]'],
+      '211/case.html': ['section.ans', 'section[end]', 'div.on', 'div.foot', 'aside[home]'] };
+    if (p.id === 'pratham') { const X = R.hidden;
+      say(X && X.found === 1 && X.hidden && !X.inText && !X.listed && JSON.stringify(X.after) === JSON.stringify(AFTER[f]),
+        f + ': its own closing section is not shown in the preview (in the frozen file, hidden by the desk, its words nowhere on screen); the page goes ' + AFTER[f].join(' > ') + (X && JSON.stringify(X.after) !== JSON.stringify(AFTER[f]) ? ': it goes ' + X.after.join(' > ') : X && !X.hidden ? ': it shows' : '')); }
     if (GONE[p.id]) { const X = R.hidden;
       say(X && X.found === 1 && X.hidden && !X.inText && !X.listed && JSON.stringify(X.after) === JSON.stringify(AFTER[f]),
         f + ': In plain words is not shown in the preview (in the frozen file, hidden by the desk, its words nowhere on screen, no row in the list); the page goes ' + AFTER[f].join(' > ') + (X && JSON.stringify(X.after) !== JSON.stringify(AFTER[f]) ? ': it goes ' + X.after.join(' > ') : X && !X.hidden ? ': it shows' : '')); }
@@ -200,10 +214,10 @@ if (rep) {
   say(P.sideHidden && P.sheet.open && P.sheet.row === '142-question' && P.sheet.fields === 2, 'phone: one pane; a tap on a line in the page opens that line in the sheet, words and note');
   say(P.sheetTyped && P.sheetTyped.join() === 'How do you fix a first try?', 'phone: typing in the sheet changes the line in the page');
   say(P.quoted && P.quoted.row === '165-q-03' && P.quoted.fields === 0 && P.quoted.qt, 'phone: a quoted line tapped opens with nothing to type in');
-  say(P.linesShown && P.variant.file === '192/c.html' && P.variant.shown, 'phone: Lines shows the list in place of the page; a variant can be picked (192 c)');
+  say(P.linesShown && P.variant.file === '191/b.html' && P.variant.shown, 'phone: Lines shows the list in place of the page; a variant can be picked (191 b)');
   say(P.sheetDrop === true, 'phone: a line changed in the sheet shows the dropdown there');
   const PH = P.home;
-  say(PH && PH.seen >= 0.98 && PH.smallest >= 15 && PH.left >= 0 && PH.right <= PH.width, 'phone: focusing the homepage blurb brings its block on screen, its words 15px+, inside the page\'s width (pratham c' + (PH ? ', ' + [PH.seen, PH.smallest, PH.right + '/' + PH.width].join(', ') : '') + ')');
+  say(PH && PH.seen >= 0.98 && PH.smallest >= 15 && PH.left >= 0 && PH.right <= PH.width, 'phone: focusing the homepage blurb brings its block on screen, its words 15px+, inside the page\'s width (pratham, 211' + (PH ? ', ' + [PH.seen, PH.smallest, PH.right + '/' + PH.width].join(', ') : '') + ')');
   for (const f of ['180/case.html', '165/case.html']) {
     const X = (P.hidden || {})[f], rs = lines.filter((l) => l.at[f]), un = X ? rs.filter((l) => !(X.seen[l.id] >= 0.98)).map((l) => l.id + ' ' + X.seen[l.id]) : ['not run'];
     say(X && X.hidden && !X.inText && !un.length, 'phone (390x844), ' + f + ': In plain words hidden, and focusing each row still brings its line fully on screen (' + rs.length + ')' + (un.length ? ': not ' + un.slice(0, 5).join(', ') : ''));
@@ -212,7 +226,7 @@ if (rep) {
   say(G && !G.warn && !G.row && !/not saved/.test(G.status) && rep.e2e.goneKept === true, 'a note in notes.json for a row the desk no longer has (180-plain) is kept in the file as it was, with no row and no warning on the desk');
   const PC = P.choice, PB = PC && PC.buttons;
   say(PC && PB.length === 3 && PB.every((b) => b.h >= 44 && b.fs >= 16) && PC.againH >= 44 && PC.smallest >= 15 && PC.right <= PC.width && PC.scrollWidth <= PC.width && PC.marks.length === 1 && PC.marks[0].k === 'ours' && PC.line && PC.desk.scrollWidth <= PC.desk.width,
-    'phone (390x844, pratham c): the homepage question and options, chosen: buttons 44px+ and 16px, nothing under 15px, no sideways scroll, ours marked, the line shown' + (PC ? ' (' + [PB.length && Math.min(...PB.map((b) => b.h)), PC.smallest, PC.right + '/' + PC.width, PC.scrollWidth].join(', ') + ')' : ''));
+    'phone (390x844, pratham, 211): the homepage question and options, chosen: buttons 44px+ and 16px, nothing under 15px, no sideways scroll, ours marked, the line shown' + (PC ? ' (' + [PB.length && Math.min(...PB.map((b) => b.h)), PC.smallest, PC.right + '/' + PC.width, PC.scrollWidth].join(', ') + ')' : ''));
   const orders = pages.map((p) => homeOrder(p.id));
   say(orders.some((o) => o[0] !== 'ours') && orders.some((o) => o[0] === 'ours'), 'the options\' order is fixed per page and not always ours first: ' + pages.map((p, i) => p.id + ' ' + orders[i].join('/')).join(', '));
   const D = rep.drop || {}, strip1 = (t) => String(t).replace(/\s+/g, ' ').trim();

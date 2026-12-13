@@ -381,11 +381,14 @@ try {
   await ev(`document.getElementById('lines').click()`); await sleep(100);
   rep.phone.lines = await ev(MEASURE);
   rep.phone.linesShown = await ev(`getComputedStyle(document.getElementById('side')).display !== 'none' && getComputedStyle(document.getElementById('view')).display === 'none'`);
-  // the variants switch on a phone
-  await ev(`document.getElementById('lines').click()`);
-  await ev(`(() => { const s = document.getElementById('psel'); s.value = 'pratham'; s.dispatchEvent(new Event('change')); })()`); await ready('192/a.html');
-  await ev(`(() => { const s = document.getElementById('vsel'); s.value = '192/c.html'; s.dispatchEvent(new Event('change')); })()`); await ready('192/c.html');
+  // the variants switch on a phone (back from Lines the desk seeks the focused row again: let that seek finish before the
+  // frame is swapped, or it waits on a frame that is gone and every later seek queues behind it)
+  await ev(`document.getElementById('lines').click()`); await sleep(100); await c.waitFor(`__desk193.seeking === null`, 30000);
+  await ev(`(() => { const s = document.getElementById('psel'); s.value = 'ewc'; s.dispatchEvent(new Event('change')); })()`); await ready('191/a.html');
+  await ev(`(() => { const s = document.getElementById('vsel'); s.value = '191/b.html'; s.dispatchEvent(new Event('change')); })()`); await ready('191/b.html');
   rep.phone.variant = await ev(`({ file: __desk193.state().file, shown: !document.getElementById('vsel').hidden })`);
+  // Pratham on a phone (211 since 13 Dec, one page: 192's variants left with it)
+  await ev(`(() => { const s = document.getElementById('psel'); s.value = 'pratham'; s.dispatchEvent(new Event('change')); })()`); await ready('211/case.html');
   rep.phone.pratham = await ev(MEASURE);
   // the homepage blurb on a phone: focusing it brings the block on screen; its words 15px+ and inside the page's width
   await focus('pratham-home');
@@ -393,7 +396,7 @@ try {
     const fs = [...b.querySelectorAll('*')].map((e) => parseFloat(W.getComputedStyle(e).fontSize)); const r = b.getBoundingClientRect();
     return { seen: __desk193.seen['pratham-home'], smallest: Math.min(...fs), right: Math.round(r.right), left: Math.round(r.left), width: W.innerWidth }; })()`);
   rep.phone.homeDesk = await ev(MEASURE);
-  // the homepage question and options on a phone (pratham c): typed in the list, chosen in the page, then cleared
+  // the homepage question and options on a phone (pratham, 211): typed in the list, chosen in the page, then cleared
   {
     const hq = lines.filter((l) => l.page === 'pratham' && /^home-/.test(l.appended || ''));
     await ev(`document.getElementById('lines').click()`); await sleep(100);

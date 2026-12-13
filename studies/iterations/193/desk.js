@@ -259,7 +259,7 @@
     F.ready = false; F.file = file; F.els = new Map(); F.orig = new Map(); F.live = new Set(); if (F.mo) F.mo.disconnect();
     frame.onload = () => {
       const t0 = Date.now();
-      const wait = () => { let ok = false; try { ok = frame.contentWindow.__ready || Date.now() - t0 > 8000; } catch {} if (ok && F.file === file) attach(); else if (F.file === file) setTimeout(wait, 80); };
+      const wait = () => { let ok = false; try { const d = frame.contentDocument; ok = frame.contentWindow.__ready || (!d.querySelector('script') && d.fonts.status === 'loaded') || Date.now() - t0 > 8000; } catch {} if (ok && F.file === file) attach(); else if (F.file === file) setTimeout(wait, 80); };
       wait();
     };
     frame.src = '../' + file;
