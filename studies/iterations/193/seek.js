@@ -5,7 +5,7 @@
 // and returns, for each element, the middle of the longest stretch where it is best seen; seek() goes there.
 window.D193 = (() => {
   const frames = (W, n = 2) => new Promise((r) => { const f = () => (--n ? W.requestAnimationFrame(f) : r()); W.requestAnimationFrame(f); });
-  const timeout = (W, ms) => new Promise((r) => W.setTimeout(r, ms));
+  const timeout = (W, ms) => new Promise((r) => setTimeout(r, ms));   // this window's own timer: the desk's frame can be swapped mid-seek, and its timers stop with it
   const tick = (W) => Promise.race([frames(W), timeout(W, 120)]);   // a frame where frames run, a short wait where they do not
   function seen(W, e) {
     if (!e || !e.isConnected) return 0;
@@ -39,10 +39,11 @@ window.D193 = (() => {
   const maxY = (W) => Math.max(0, W.document.scrollingElement.scrollHeight - W.innerHeight);
   async function go(W, y) { W.scrollTo({ top: y, left: 0, behavior: 'instant' }); W.dispatchEvent(new W.Event('scroll')); await tick(W); }
   // while looking, the page's own fades are switched off (139's callouts fade in over .45s, so a look two frames
-  // after a scroll would miss them); the style is taken out again when the look is done
+  // after a scroll would miss them; on a phone its list rises in by an animation, not a transition, so animations
+  // jump to their end too: 14 Dec, callouts 1 and 4 were missed there); the style is taken out again when the look is done
   async function still(W, fn) {
     const css = W.document.createElement('style');
-    css.textContent = '*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}';
+    css.textContent = '*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important;scroll-behavior:auto!important}';
     W.document.head.append(css);
     try { return await fn(); } finally { css.remove(); }
   }

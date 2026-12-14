@@ -36,8 +36,9 @@ http.createServer((req, res) => {
   if (pathname === '/api/study-141/note' || pathname === '/api/study-141/notes') { require('./iterations/144/note.cjs')(req, res); return; }
   if (pathname === '/api/study-144/note' || pathname === '/api/study-144/notes') { require('./iterations/144/note.cjs')(req, res); return; }
   // Study 193's writing desk writes the same file through its own note.cjs, which keeps every note it does not own;
-  // /tried is his earlier versions of a row (studies/words-desk/tried-193.json), through the same file
-  if (pathname === '/api/study-193/note' || pathname === '/api/study-193/notes' || pathname === '/api/study-193/tried') { require('./iterations/193/note.cjs')(req, res); return; }
+  // /tried is his earlier versions of a row (studies/words-desk/tried-193.json), /seen the rows he looked at and kept
+  // (studies/words-desk/seen-193.json, 14 Dec), through the same file
+  if (pathname === '/api/study-193/note' || pathname === '/api/study-193/notes' || pathname === '/api/study-193/tried' || pathname === '/api/study-193/seen') { require('./iterations/193/note.cjs')(req, res); return; }
   if (pathname === '/') { res.writeHead(302, { Location: '/studies/' }).end(); return; }
   if (pathname.endsWith('/')) pathname += 'index.html';
   const file = path.resolve(root, '.' + pathname);

@@ -73,6 +73,7 @@ const LOCATE = (rows) => `(() => {
   });
 })()`;
 
+const READY = "window.__ready || (!document.querySelector('script') && document.readyState === 'complete' && document.fonts.status === 'loaded')";   // a page with no script of its own (211) is ready once loaded
 const c = await chrome();
 const out = [];
 const problems = [];
@@ -86,7 +87,7 @@ try {
       const v = vname ? vname.split(' ')[0] : '';
       const study = file.split('/')[0];
       await c.visit(BASE + '/studies/iterations/' + file, 1440, 900);
-      try { await c.waitFor('window.__ready', 10000); } catch { problems.push(file + ': no __ready'); }
+      try { await c.waitFor(READY, 10000); } catch { problems.push(file + ': no __ready'); }
       let found;
       const from144 = L144.filter((l) => l.study === study);
       if (from144.length) {
@@ -128,8 +129,10 @@ try {
           if (f.gone) row.gone = P.hide.why;
           byKey.set(key, row);
         }
-        row.at[file] = { sel: f.sels[0] };
-        if (f.sels.length > 1) row.at[file].also = f.sels.slice(1);
+        // a mark the page uses more than once (180's "the work deck" label, under two of its whys): one row, every place
+        // (14 Dec, Kahran: "I should be able to change the first 'work deck'"; before, only the last place was the row's)
+        if (row.at[file]) row.at[file].also = [...(row.at[file].also || []), ...f.sels];
+        else { row.at[file] = { sel: f.sels[0] }; if (f.sels.length > 1) row.at[file].also = f.sels.slice(1); }
       }
     }
     const rows = [...byKey.values()].filter((r) => !r.gone);
@@ -159,7 +162,7 @@ try {
     const rows = out.filter((r) => r.at[file] && !r.appended);
     for (const [size, w, h] of [['wide', 1440, 900], ['phone', 390, 844]]) {
       await c.visit(BASE + '/studies/iterations/' + file, w, h);
-      try { await c.waitFor('window.__ready', 10000); } catch {}
+      try { await c.waitFor(READY, 10000); } catch {}
       await c.evaluate(SEEK);
       const res = await c.evaluate(`(async () => { const sels = ${JSON.stringify(rows.map((r) => { const t = r.seekWith ? out.find((o) => o.id === r.seekWith).at[file] : r.at[file]; return [t.sel, ...(t.also || [])]; }))};
         return D193.scan(window, sels.map((g) => g.map((s) => document.querySelector(s))), 0.12); })()`);

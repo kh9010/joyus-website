@@ -7,6 +7,9 @@
 //                dropdown: the page's words, his own, each option (picking one saves it as typing does)
 //                his versions (tried-193.json, 10 Dec) are kept per row and listed there too, under "Yours"
 //   pages.json's hide: a section of a page the preview does not show (In plain words, removed 10 Dec); no row for it
+//   pages.json's dress: a small block of CSS the preview adds to a page (XTDB's first panel, 14 Dec); rows unchanged
+//   drafts.json  the words Claude saved for him through the API on 10 Dec (14 Dec): a placeholder row still holding one
+//                of them, or nothing, that he has not ticked (seen-193.json) or worked on (tried-193.json) is "to look at"
 // Wide: the lines on the left, the page on the right. Typing in a row changes that line in the page at once; focusing a
 // row takes the page to where that line is shown; clicking a line in the page focuses its row. Phone (760 and under):
 // the page fills the screen; tapping a line opens it in a sheet (144's edit-on-the-page); Lines shows the list.
@@ -15,10 +18,12 @@
 (() => {
   const API = '/api/study-193/note', NOTES = '../../words-desk/notes.json', KEY = 'study-193-drafts', MAX = 2000;
   const TRIED = '/api/study-193/tried', TRIEDF = '../../words-desk/tried-193.json';
+  const SEEN = '/api/study-193/seen', SEENF = '../../words-desk/seen-193.json', SEENKEY = 'study-193-seen';
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const phone = () => matchMedia('(max-width:760px)').matches;
-  const S = { pages: [], lines: [], byId: {}, opts: {}, saved: {}, drafts: {}, sending: {}, failed: {}, tried: {}, picked: {}, server: null, page: null, file: null, focus: null, owed: false };
+  const S = { pages: [], lines: [], byId: {}, opts: {}, saved: {}, drafts: {}, sending: {}, failed: {}, tried: {}, picked: {}, server: null, page: null, file: null, focus: null, owed: false,
+    claude: {}, seen: {}, seenOwe: {}, seenFail: {}, look: false };
   const timers = {}, inputs = {};          // row id -> save timer; row id -> its textareas (the list's and the sheet's)
 
   // ---- the state of a row -----------------------------------------------------------------------------
@@ -30,6 +35,29 @@
   const owed = (id) => S.byId[id].kind === 'ph' && words(id) == null;
   const want = (id) => { const d = S.drafts[id]; if (!d) return undefined; const o = {}; if (d.text != null && d.text.trim() && d.text !== S.byId[id].text) o.text = d.text; if (d.note && d.note.trim()) o.note = d.note; return Object.keys(o).length ? o : null; };
   const state = (id) => (S.sending[id] ? 'saving' : id in S.drafts ? 'not saved' : S.saved[id] ? 'saved' : '');
+  // to look at (Kahran, 14 Dec): a placeholder row he has not ticked, not worked on (tried-193.json), and that holds
+  // nothing, or exactly the words Claude saved for it (drafts.json) with no note. His and Divya's rows never are.
+  const look = (id) => { const l = S.byId[id]; if (!l || l.kind !== 'ph' || S.seen[id] || (S.tried[id] || []).length) return false;
+    const v = cur(id); return !v || (typeof v.text === 'string' && v.text === S.claude[id] && !noteOf(id)); };
+  // "Looks good": a tick in seen-193.json through note.cjs; until the server has it, it is kept in this browser and the row says "not saved"
+  const keepSeen = () => { try { localStorage.setItem(SEENKEY, JSON.stringify(S.seenOwe)); } catch {} };
+  function tick(id, on) {
+    if (on) S.seen[id] = new Date().toISOString(); else delete S.seen[id];
+    S.seenOwe[id] = on; keepSeen(); delete S.seenFail[id];
+    paintRow(id); paintCounts(); sendSeen(id);
+  }
+  async function sendSeen(id) {
+    if (!(id in S.seenOwe)) return;
+    const on = S.seenOwe[id];
+    try {
+      const r = await fetch(SEEN, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ row: id, on }) });
+      if (!r.ok) throw new Error('the server said ' + r.status);
+      const back = await r.json();
+      if (S.seenOwe[id] === on) { delete S.seenOwe[id]; if (back.seen) S.seen[id] = back.seen; }
+      delete S.seenFail[id]; keepSeen();
+    } catch (e) { S.seenFail[id] = e.message.startsWith('the server') ? e.message : 'no answer from the server'; }
+    paintRow(id); paintCounts();
+  }
 
   async function send(id) {
     clearTimeout(timers[id]);
@@ -167,13 +195,19 @@
       x.addEventListener('blur', () => { if (l.id in S.drafts) send(l.id); if (x.dataset.f === 'text') leave(l.id); });
     }
     clear.addEventListener('click', () => clearRow(l.id));
-    box.append(t, sel, fg, n, was, acts);
+    const lk = el('div', 'lk');
+    if (l.kind === 'ph') {
+      const ok = el('button', 'good', 'Looks good'); ok.type = 'button'; ok.addEventListener('click', () => tick(l.id, true));
+      const un = el('button', 'undo', 'Undo'); un.type = 'button'; un.addEventListener('click', () => tick(l.id, false));
+      lk.append(ok, el('span', 'lkd', 'looked'), un, el('span', 'tag st nos'));
+    }
+    box.append(t, sel, fg, n, was, acts, lk);
     return box;
   }
   function rowEl(l) {
     const li = el('li', 'row k-' + l.kind + (l.blurb ? ' end' : '')); li.id = 'r-' + l.id; li.dataset.id = l.id;
     const head = el('div', 'head');
-    head.append(el('span', 'lab', l.label), el('span', 'tag w', l.kind === 'q' ? 'quoted · ' + l.whose : l.whose), el('span', 'tag st'));
+    head.append(el('span', 'lab', l.label), el('span', 'tag w', l.kind === 'q' ? 'quoted · ' + l.whose : l.whose), el('span', 'tag st'), el('span', 'tag tl', 'to look at'));
     li.append(head, editor(l, false));
     li.addEventListener('pointerdown', (e) => { if (!e.target.closest('textarea,button,select')) focusRow(l.id, { from: 'list' }); });
     return li;
@@ -191,16 +225,21 @@
       if (acts) acts.classList.toggle('has', w != null || !!noteOf(id));
       const n = li.querySelector('textarea.note'); if (n) n.classList.toggle('has', !!n.value);
       const sel = li.querySelector('select.opts'); if (sel) paintChoices(sel, id);
+      const tl = look(id), sn = !!S.seen[id];
+      li.classList.toggle('tolook', tl); li.classList.toggle('looked', sn);
+      const nos = li.querySelector('.lk .nos'); if (nos) nos.textContent = id in S.seenOwe && S.seenFail[id] ? 'not saved · ' + S.seenFail[id] : '';
     }
   }
   const owedIn = (rows) => rows.filter((l) => owed(l.id)).length;
+  const lookIn = (rows) => rows.filter((l) => look(l.id)).length;
   function paintCounts() {
-    for (const b of document.querySelectorAll('.pick button')) { const n = owedIn(pageRows(S.pages.find((p) => p.id === b.dataset.page))); const s = b.querySelector('.n'); s.textContent = n; s.classList.toggle('z', !n); }
+    for (const b of document.querySelectorAll('.pick button')) { const rs = pageRows(S.pages.find((p) => p.id === b.dataset.page)), n = owedIn(rs); const s = b.querySelector('.n'); s.textContent = n; s.classList.toggle('z', !n);
+      const k = lookIn(rs), t = b.querySelector('.tl'); t.textContent = k ? k + ' to look at' : ''; }
     for (const b of document.querySelectorAll('.vars button')) { const n = owedIn(rowsOf(b.dataset.file)); const s = b.querySelector('.n'); s.textContent = n; s.classList.toggle('z', !n); }
-    for (const o of $('psel').options) { const p = S.pages.find((x) => x.id === o.value); o.textContent = p.title + ' · ' + owedIn(pageRows(p)); }
+    for (const o of $('psel').options) { const p = S.pages.find((x) => x.id === o.value), k = lookIn(pageRows(p)); o.textContent = p.title + ' · ' + owedIn(pageRows(p)) + (k ? ' · ' + k + ' to look at' : ''); }
     for (const o of $('vsel').options) o.textContent = o.dataset.name + ' · ' + owedIn(rowsOf(o.value));
     const rows = rowsOf(S.file), unsaved = Object.keys(S.drafts).length;
-    let s = owedIn(rows) + ' owed · ' + rows.filter((l) => words(l.id) != null).length + ' changed';
+    let s = owedIn(rows) + ' owed · ' + rows.filter((l) => words(l.id) != null).length + ' changed · ' + lookIn(rows) + ' to look at';
     if (S.server === false) s += ' · not saved to disk: no studies server; kept in this browser';
     else if (unsaved) s += ' · ' + unsaved + ' not saved';
     else if (S.server) s += ' · saved';
@@ -216,7 +255,7 @@
       const og = el('optgroup'); og.label = cat; psel.append(og);
       for (const p of S.pages.filter((x) => x.cat === cat)) {
         const b = el('button'); b.type = 'button'; b.dataset.page = p.id;
-        b.append(el('span', '', p.title), el('span', 'n'));
+        b.append(el('span', '', p.title), el('span', 'n'), el('span', 'tl'));
         b.addEventListener('click', () => open(p.id));
         nav.append(b);
         const o = el('option', '', p.title); o.value = p.id; og.append(o);
@@ -259,7 +298,7 @@
     F.ready = false; F.file = file; F.els = new Map(); F.orig = new Map(); F.live = new Set(); if (F.mo) F.mo.disconnect();
     frame.onload = () => {
       const t0 = Date.now();
-      const wait = () => { let ok = false; try { ok = frame.contentWindow.__ready || Date.now() - t0 > 8000; } catch {} if (ok && F.file === file) attach(); else if (F.file === file) setTimeout(wait, 80); };
+      const wait = () => { let ok = false; try { const d = frame.contentDocument; ok = frame.contentWindow.__ready || (!d.querySelector('script') && d.fonts.status === 'loaded') || Date.now() - t0 > 8000; } catch {} if (ok && F.file === file) attach(); else if (F.file === file) setTimeout(wait, 80); };
       wait();
     };
     frame.src = '../' + file;
@@ -358,6 +397,8 @@
     D.head.append(css);
     // a section the desk does not show (pages.json hide; 10 Dec, In plain words removed): hidden in the preview only, the page is frozen
     if (S.page.hide) { const h = D.createElement('style'); h.setAttribute('data-d193-hide', S.page.hide.why); h.textContent = S.page.hide.sel + '{display:none!important}'; D.head.append(h); }
+    // a look the preview adds (pages.json dress; 14 Dec, XTDB's client line as a pull quotation, Kahran's ask, Divya's to judge): preview only
+    if (S.page.dress) { const h = D.createElement('style'); h.setAttribute('data-d193-dress', S.page.dress.why); h.textContent = S.page.dress.css; D.head.append(h); }
     appendEnd();
     rowsOf(F.file).forEach((l) => els(l.id));
     // the page's own script rewriting a line (143's count): that line is only marked, never swapped
@@ -437,8 +478,11 @@
       if (want1 !== id || !F.ready) return;
       window.__desk193.seeking = id;
       const list = els(target);
-      const score = l.appended ? await D193.seek(F.W, list, null) : await D193.seek(F.W, list, l.seekWith ? (S.byId[target].at[F.file] || {})[F.W.innerWidth <= 760 ? 'phone' : 'wide'] : hint);
-      window.__desk193.seen[id] = score;
+      // a seek on a frame that is swapped under it may throw: the next seek still runs
+      try {
+        const score = l.appended ? await D193.seek(F.W, list, null) : await D193.seek(F.W, list, l.seekWith ? (S.byId[target].at[F.file] || {})[F.W.innerWidth <= 760 ? 'phone' : 'wide'] : hint);
+        window.__desk193.seen[id] = score;
+      } catch (e) { /* the page it was seeking is gone */ }
       window.__desk193.seeking = null;
     });
   }
@@ -449,7 +493,7 @@
     $('slabel').textContent = l.label;
     const body = $('sbody'); body.replaceChildren();
     const box = el('div', 'row k-' + l.kind); box.dataset.id = id;
-    const head = el('div', 'head'); head.append(el('span', 'lab', l.label), el('span', 'tag w', l.kind === 'q' ? 'quoted · ' + l.whose : l.whose), el('span', 'tag st'));
+    const head = el('div', 'head'); head.append(el('span', 'lab', l.label), el('span', 'tag w', l.kind === 'q' ? 'quoted · ' + l.whose : l.whose), el('span', 'tag st'), el('span', 'tag tl', 'to look at'));
     box.append(head, editor(l, true)); body.append(box);
     paintRow(id);
     const sh = $('sheet');
@@ -471,11 +515,12 @@
     if (!on && S.focus) { const f = S.focus; S.focus = null; requestAnimationFrame(() => focusRow(f, { from: 'list' })); }
   });
   $('owed').addEventListener('click', () => { S.owed = !S.owed; $('owed').setAttribute('aria-pressed', String(S.owed)); $('rows').classList.toggle('owed', S.owed); });
+  $('look').addEventListener('click', () => { S.look = !S.look; $('look').setAttribute('aria-pressed', String(S.look)); $('rows').classList.toggle('look', S.look); });
 
   // ---- start --------------------------------------------------------------------------------------------
   window.__desk193 = { seen: {}, ready: null, seeking: null,
     state: () => ({ page: S.page && S.page.id, file: S.file, focus: S.focus, server: S.server, saved: S.saved, drafts: S.drafts, failed: S.failed, live: [...F.live] }),
-    els: (id) => els(id), words, homePick, tried: () => S.tried, owe: () => owe.length, homeOrder, owed, open, focusRow, hit, apply, choices, opts: () => S.opts,
+    els: (id) => els(id), words, homePick, tried: () => S.tried, owe: () => owe.length, homeOrder, owed, look, seen: () => S.seen, open, focusRow, hit, apply, choices, opts: () => S.opts,
     shown: (id) => els(id).map((e) => e.textContent),
     // every row of the open file against the page: how many elements its selector finds, whether its words are there, and no element twice
     audit: () => { const seen = new Map(), out = {};
@@ -486,7 +531,9 @@
         const shared = es.filter((e) => e && seen.has(e)).map((e) => seen.get(e)); es.forEach((e) => e && seen.set(e, l.id));
         out[l.id] = { counts, text, shared }; }
       return out; } };
-  Promise.all([fetch('pages.json').then((r) => r.json()), fetch('lines.json').then((r) => r.json()), fetch('options.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}))]).then(async ([P, L, O]) => {
+  Promise.all([fetch('pages.json').then((r) => r.json()), fetch('lines.json').then((r) => r.json()), fetch('options.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({})),
+    fetch('drafts.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}))]).then(async ([P, L, O, C]) => {
+    S.claude = C && typeof C === 'object' && !Array.isArray(C) ? C : {};
     S.pages = P.pages; S.lines = L; S.byId = Object.fromEntries(L.map((l) => [l.id, l]));
     S.opts = O && O.rows && typeof O.rows === 'object' ? O.rows : {};
     for (const id of Object.keys(S.drafts)) if (!S.byId[id] || S.byId[id].kind === 'q') delete S.drafts[id];
@@ -501,6 +548,13 @@
       const t = await r.json();
       for (const [k, v] of Object.entries(t && typeof t === 'object' ? t : {})) if (S.byId[k] && S.byId[k].kind !== 'q' && Array.isArray(v)) S.tried[k] = v.filter((x) => typeof x === 'string' && x.trim());
     } catch {}
+    try {   // the rows he has looked at; without the endpoint (a server started before it), the file as it is
+      let r = await fetch(SEEN, { cache: 'no-store' }).catch(() => null);
+      if (!r || !r.ok) r = await fetch(SEENF, { cache: 'no-store' });
+      const t = await r.json();
+      for (const [k, v] of Object.entries(t && typeof t === 'object' ? t : {})) if (S.byId[k] && typeof v === 'string') S.seen[k] = v;
+    } catch {}
+    try { const o = JSON.parse(localStorage.getItem(SEENKEY) || '{}') || {}; for (const [k, v] of Object.entries(o)) if (S.byId[k] && typeof v === 'boolean') { S.seenOwe[k] = v; if (v) S.seen[k] ||= new Date().toISOString(); else delete S.seen[k]; } } catch {}
     // a saved note only counts here if it is for one of this desk's rows (the file also holds 141's and 144's)
     for (const id of Object.keys(S.saved)) if (!S.byId[id]) delete S.saved[id];
     paintPicker();
@@ -510,6 +564,7 @@
     const pg = S.pages.find((x) => x.id === p) || S.pages[0];
     open(pg.id, hv ? pg.files.map(([f]) => f).find((f) => f.endsWith('/' + hv + '.html')) : at && at[0] === pg.id ? at[1] : null);
     for (const id of Object.keys(S.drafts)) if (S.server) send(id);
+    for (const id of Object.keys(S.seenOwe)) sendSeen(id);
     window.__desk193.loaded = true;
   });
   addEventListener('pagehide', () => { for (const id of Object.keys(S.drafts)) if (S.server && !S.sending[id]) fetch(API, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ row: id, save: want(id) }) }).catch(() => {}); });

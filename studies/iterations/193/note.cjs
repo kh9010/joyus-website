@@ -18,11 +18,17 @@
 // 2000 characters). Same care as the notes: read fresh before each write, only that row changed, every other kept, a
 // temp file then a rename, a file that does not parse refused (500) and left as it is, quoted and unknown rows refused.
 // TRIED=<path> points it at another file, as NOTES= does. notes.json is never touched by it.
+// Looked at (Kahran, 14 Dec: "see what's left that I haven't looked at myself, and just mark those"): GET
+// /api/study-193/seen reads, POST /api/study-193/seen {row, on: true|false} ticks (stamps the server's time) or unticks
+// one row of studies/words-desk/seen-193.json ({row id: ISO time}). Same care as tried: read fresh, only that row
+// changed, a temp file then a rename, a broken file refused (500) and left, quoted and unknown rows refused, a
+// cross-site POST refused. SEEN=<path> points it at another file.
 const fs = require('node:fs');
 const path = require('node:path');
 const LINES = path.join(__dirname, 'lines.json');
 const notesFile = () => process.env.NOTES || path.join(__dirname, '..', '..', 'words-desk', 'notes.json');
 const triedFile = () => process.env.TRIED || path.join(__dirname, '..', '..', 'words-desk', 'tried-193.json');
+const seenFile = () => process.env.SEEN || path.join(__dirname, '..', '..', 'words-desk', 'seen-193.json');
 const KEEP = 12;
 const MAX = 2000;
 const lines = () => JSON.parse(fs.readFileSync(LINES, 'utf8'));
@@ -40,9 +46,10 @@ function valid(rows, row, save) {
 }
 
 module.exports = function note(req, res) {
-  const m = /^\/api\/study-193\/(note|notes|tried)$/.exec(new URL(req.url, 'http://x').pathname);
+  const m = /^\/api\/study-193\/(note|notes|tried|seen)$/.exec(new URL(req.url, 'http://x').pathname);
   if (!m) { res.writeHead(404).end(); return; }
   if (m[1] === 'tried') { tried(req, res); return; }
+  if (m[1] === 'seen') { seen(req, res); return; }
   if (m[1] === 'notes') {
     if (req.method !== 'GET') { res.writeHead(405, { Allow: 'GET' }).end(); return; }
     let notes = {};
@@ -118,8 +125,43 @@ function tried(req, res) {
     res.writeHead(200, json).end(JSON.stringify({ row: msg.row, tried: list }));
   });
 }
+// the rows he has looked at himself and kept as they are ("Looks good"): {row id: ISO time}
+function seen(req, res) {
+  const json = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  const read = () => { try { return JSON.parse(fs.readFileSync(seenFile(), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return {}; return undefined; } };
+  const ok = (t) => t && typeof t === 'object' && !Array.isArray(t);
+  if (req.method === 'GET') {
+    const t = read();
+    if (!ok(t)) { res.writeHead(500).end('seen-193.json unreadable'); return; }
+    res.writeHead(200, json).end(JSON.stringify(t));
+    return;
+  }
+  if (req.method !== 'POST') { res.writeHead(405, { Allow: 'GET, POST' }).end(); return; }
+  const origin = req.headers.origin;
+  if (origin && origin !== 'http://' + req.headers.host) { res.writeHead(403).end(); return; }
+  let body = '';
+  req.on('data', (d) => { body += d; if (body.length > 32768) { res.writeHead(413).end(); req.destroy(); } });
+  req.on('end', () => {
+    if (res.headersSent) return;
+    let msg, rows;
+    try { msg = JSON.parse(body); } catch { res.writeHead(400).end('not JSON'); return; }
+    try { rows = lines(); } catch { res.writeHead(500).end(); return; }
+    if (!msg || typeof msg !== 'object' || Object.keys(msg).sort().join(',') !== 'on,row' || typeof msg.on !== 'boolean') { res.writeHead(400).end('send {row, on: true|false}'); return; }
+    const why = valid(rows, msg.row, null);
+    if (why) { res.writeHead(400).end(why); return; }
+    // read fresh, right before the write
+    const t = read();
+    if (!ok(t)) { res.writeHead(500).end('seen-193.json unreadable, not overwritten'); return; }
+    if (msg.on) t[msg.row] = new Date().toISOString(); else delete t[msg.row];
+    const file = seenFile(), tmp = file + '.' + process.pid + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(t, null, 1) + '\n');
+    fs.renameSync(tmp, file);
+    res.writeHead(200, json).end(JSON.stringify({ row: msg.row, seen: t[msg.row] || null }));
+  });
+}
 
 module.exports.valid = valid;
 module.exports.file = notesFile;
 module.exports.triedFile = triedFile;
+module.exports.seenFile = seenFile;
 module.exports.lines = lines;
