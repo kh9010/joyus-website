@@ -21,6 +21,10 @@
 //  - one line per callout (Kahran, 14 Dec): Agemo product design's hide takes the gray line under each of 139's seven
 //    callouts (both places: the phone list and the wide callouts, not the captions); their seven rows (144's) and options
 //    gone; on screen the callouts are one line each; notes he left on them stay in the file, no row, no warning
+//  - XTDB's client line as a pull quotation (Kahran, 14 Dec; a treatment for Divya to judge): pages.json's dress on XTDB
+//    only, with its reason; in the browser the style is in that page's frame and no other; on 171's first panel the line
+//    comes first, bigger, with one drawn pink opening mark; focused, fully on screen, wide and phone; through the panel's
+//    stretch of the scroll it never overlaps the picture and nothing scrolls sideways
 //  - his versions (tried-193.json, Kahran 10 Dec: "keep adding them as dropdowns"): a wording counts when he leaves it,
 //    never on an autosave; listed under "Yours"; kept over a reload; forget drops one; an offered pick adds nothing; the
 //    endpoint on a throwaway file changes one row, keeps the rest, refuses quoted and foreign rows and a broken file
@@ -189,6 +193,13 @@ for (const [pid, id] of Object.entries(GONE)) {
   const back = lines.filter((l) => l.page === pid && (l.id === id || /plain words/i.test(l.label)));
   say(!back.length, pages.find((p) => p.id === pid).title + ': no In plain words row on the desk (' + id + ' gone)' + (back.length ? ': ' + back.map((l) => l.id).join(' ') : ''));
 }
+// 14 Dec, Kahran (XTDB): "I really want that to be like a big pull, like a big quotation there where I put that one
+// quotation mark". The page is frozen, so the preview dresses it (pages.json dress); the treatment is Divya's to judge.
+const DRESSWHY = 'the client\'s line as a big pull quotation, Kahran, 14 Dec; a treatment for Divya to judge';
+{ const dr = pages.filter((p) => p.dress), x = pages.find((p) => p.id === 'xtdb'), css = (x && x.dress && x.dress.css) || '';
+  say(dr.length === 1 && dr[0].id === 'xtdb' && JSON.stringify(Object.keys(x.dress)) === '["css","why"]' && x.dress.why === DRESSWHY
+    && css.split('}').filter((r) => r.trim()).every((r) => r.trim().startsWith('#sheet>.slot:first-child .say')) && /\.did::before\{content:"\\201C"/.test(css) && /\.did\{order:-1/.test(css),
+    'pages.json dresses XTDB only: its first panel\'s line as a pull quotation, one drawn opening mark, the line first, with the reason (14 Dec, Divya\'s to judge)' + (dr.length !== 1 ? ': on ' + dr.map((p) => p.id).join(' ') : '')); }
 const owedNow = Object.fromEntries(pages.map((p) => [p.id, lines.filter((l) => l.page === p.id && l.kind === 'ph').length]));
 console.log('  note placeholders owed, as built: ' + Object.entries(owedNow).map(([k, v]) => k + ' ' + v).join(', '));
 
@@ -228,6 +239,9 @@ if (rep) {
     if (p.id === 'agemo-design') { const X = R.hidden;   // 14 Dec: 14 spans, seven callouts in two places each
       say(X && X.found === 14 && X.hidden && !X.inText && !X.listed && !rs.some((l) => CALLOUT.includes(l.id)),
         f + ': the gray line under each callout is not shown in the preview (14 places, in the frozen file, hidden by the desk, its words nowhere on screen, no row in the list)' + (X ? ' (' + X.found + (X.hidden ? '' : ', shown') + (X.inText ? ', its words on screen' : '') + ')' : '')); }
+    say(R.dressed === (p.id === 'xtdb' ? 1 : 0), f + ': ' + (p.id === 'xtdb' ? 'the dress style is in the frame' : 'no dress style in the frame') + ' (' + R.dressed + ')');
+    if (p.id === 'xtdb') { const bad = Object.entries(R.pull || {}).filter(([id, X]) => !(X.mark === '"\u201C"' && X.markColor === 'rgb(233, 30, 123)' && X.pink === '#E91E7B' && X.fs >= X.otherFs * 1.2 && X.markFs >= X.fs * 1.8 && X.quoteFirst && X.apartHere && X.walk && (id.endsWith('-did') ? X.seenDid : X.seenWhen) >= 0.98)).map(([id, X]) => id + ' ' + JSON.stringify(X));
+      say(Object.keys(R.pull || {}).length === 2 && !bad.length, f + ': wide, the client\'s line is a pull quotation: drawn pink opening mark, bigger than the other panels\' lines, first, the small line under it; focused, each fully on screen; no overlap with the picture or sideways scroll through the panel\'s stretch' + (bad.length ? ': ' + bad.join(' | ').slice(0, 400) : '')); }
     if (GONE[p.id]) { const X = R.hidden;   // Tatsam: the section and its four gray lines (14 Dec)
       say(X && X.found === (p.id === 'tatsam' ? 1 + GRAY.length : 1) && X.hidden && !X.inText && !X.listed && JSON.stringify(X.after) === JSON.stringify(AFTER[f]),
         f + ': In plain words' + (p.id === 'tatsam' ? ' and the four gray lines are' : ' is') + ' not shown in the preview (in the frozen file, hidden by the desk, its words nowhere on screen, no row in the list); the page goes ' + AFTER[f].join(' > ') + (X && JSON.stringify(X.after) !== JSON.stringify(AFTER[f]) ? ': it goes ' + X.after.join(' > ') : X && !X.hidden ? ': it shows' : '')); }
@@ -252,6 +266,8 @@ if (rep) {
     say(m && m.scrollWidth <= m.width && m.smallest >= 15 && m.tapMin >= 44 && m.fieldMin >= 16, tag + ' (' + (m && m.width) + '): no sideways scroll, nothing under 15px, taps 44px+, fields 16px+ (' + (m ? [m.scrollWidth, m.smallest, m.tapMin, m.fieldMin].join(', ') + (m.tapMin < 44 ? ' ' + m.tapWhat : '') + (m.smallest < 15 ? ' ' + m.smallestWhat : '') : '') + ')');
   }
   const P = rep.phone;
+  { const pr = Object.entries(P.pull || {}), bad = pr.filter(([id, X]) => !(X.seen >= 0.98 && X.mark === '"\u201C"' && X.fs >= X.otherFs * 1.2 && X.quoteFirst && X.apartHere && X.walk)).map(([id, X]) => id + ' ' + JSON.stringify(X));
+    say(pr.length === 2 && !bad.length, 'phone: XTDB\'s pull quotation and the line under it, focused, fully on screen; drawn mark, bigger, first; no overlap with the picture or sideways scroll through the panel\'s stretch' + (bad.length ? ': ' + bad.join(' | ').slice(0, 400) : '')); }
   say(P.sideHidden && P.sheet.open && P.sheet.row === '142-question' && P.sheet.fields === 2, 'phone: one pane; a tap on a line in the page opens that line in the sheet, words and note');
   say(P.sheetTyped && P.sheetTyped.join() === 'How do you fix a first try?', 'phone: typing in the sheet changes the line in the page');
   say(P.quoted && P.quoted.row === '165-q-03' && P.quoted.fields === 0 && P.quoted.qt, 'phone: a quoted line tapped opens with nothing to type in');

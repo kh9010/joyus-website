@@ -4,7 +4,7 @@
 // lines.json (each row's place on the page). Taken from 193's desk.js, cut to what the preview does:
 //   every saved row's words at its selector (and its second place, `also`), quoted rows and rows the page's own script
 //   writes (`live`, 143's count) left alone; the closing section appended from the -end-* rows (191's form, before
-//   Say hi); the section named by `hide` hidden. Not the homepage block: that is on 212's homepage now.
+//   Say hi); the section named by `hide` hidden; the CSS named by `dress` added (XTDB, 14 Dec). Not the homepage block: that is on 212's homepage now.
 // Words: per row, whichever of saved.json (the snapshot, committed) and the desk's live GET /api/study-193/notes has
 // the later `at`; no server, the snapshot alone.
 // Links in the page: an in-page link (#...) and mailto stay as the page does them; a link to another desk page opens
@@ -33,6 +33,7 @@
   function attach(page, file, rows, words, pages) {
     const W = frame.contentWindow, D = frame.contentDocument;
     if (page.hide) { const h = D.createElement('style'); h.textContent = page.hide.sel + '{display:none!important}'; D.head.append(h); }
+    if (page.dress) { const h = D.createElement('style'); h.setAttribute('data-v212-dress', page.dress.why); h.textContent = page.dress.css; D.head.append(h); }
     appendEnd(D, rows);
     const orig = new Map(), live = new Set(rows.filter((l) => l.live).map((l) => l.id)), at = new Map();
     for (const l of rows) {

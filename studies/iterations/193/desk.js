@@ -7,6 +7,7 @@
 //                dropdown: the page's words, his own, each option (picking one saves it as typing does)
 //                his versions (tried-193.json, 10 Dec) are kept per row and listed there too, under "Yours"
 //   pages.json's hide: a section of a page the preview does not show (In plain words, removed 10 Dec); no row for it
+//   pages.json's dress: a small block of CSS the preview adds to a page (XTDB's first panel, 14 Dec); rows unchanged
 //   drafts.json  the words Claude saved for him through the API on 10 Dec (14 Dec): a placeholder row still holding one
 //                of them, or nothing, that he has not ticked (seen-193.json) or worked on (tried-193.json) is "to look at"
 // Wide: the lines on the left, the page on the right. Typing in a row changes that line in the page at once; focusing a
@@ -396,6 +397,8 @@
     D.head.append(css);
     // a section the desk does not show (pages.json hide; 10 Dec, In plain words removed): hidden in the preview only, the page is frozen
     if (S.page.hide) { const h = D.createElement('style'); h.setAttribute('data-d193-hide', S.page.hide.why); h.textContent = S.page.hide.sel + '{display:none!important}'; D.head.append(h); }
+    // a look the preview adds (pages.json dress; 14 Dec, XTDB's client line as a pull quotation, Kahran's ask, Divya's to judge): preview only
+    if (S.page.dress) { const h = D.createElement('style'); h.setAttribute('data-d193-dress', S.page.dress.why); h.textContent = S.page.dress.css; D.head.append(h); }
     appendEnd();
     rowsOf(F.file).forEach((l) => els(l.id));
     // the page's own script rewriting a line (143's count): that line is only marked, never swapped
