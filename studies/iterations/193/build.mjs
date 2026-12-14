@@ -129,8 +129,10 @@ try {
           if (f.gone) row.gone = P.hide.why;
           byKey.set(key, row);
         }
-        row.at[file] = { sel: f.sels[0] };
-        if (f.sels.length > 1) row.at[file].also = f.sels.slice(1);
+        // a mark the page uses more than once (180's "the work deck" label, under two of its whys): one row, every place
+        // (14 Dec, Kahran: "I should be able to change the first 'work deck'"; before, only the last place was the row's)
+        if (row.at[file]) row.at[file].also = [...(row.at[file].also || []), ...f.sels];
+        else { row.at[file] = { sel: f.sels[0] }; if (f.sels.length > 1) row.at[file].also = f.sels.slice(1); }
       }
     }
     const rows = [...byKey.values()].filter((r) => !r.gone);

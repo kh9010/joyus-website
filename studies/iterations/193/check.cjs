@@ -96,6 +96,11 @@ const qRules = Object.entries(WHOSE).filter(([k]) => k !== 'about').flatMap(([pi
 const unmet = qRules.filter(([pid, r]) => !lines.some((l) => l.page === pid && l.kind === 'q' && (r.t ? l.text.startsWith(r.t) : r.q ? true : r.id === l.id)));
 say(!unmet.length, 'each quoted line whose.json names is a quoted row (' + qRules.length + ')' + (unmet.length ? ': not ' + unmet.map(([p, r]) => p + ' ' + (r.t || r.q)).join(' | ') : ''));
 const Q = lines.filter((l) => l.kind === 'q');
+// a mark the page uses twice is one row with both places (14 Dec: 180's source labels, each under two whys)
+{ const html180 = fs.readFileSync(path.join(__dirname, '..', '180', 'case.html'), 'utf8');
+  for (const [id, ph] of [['180-who-deck', 'who-deck'], ['180-who-guide', 'who-guide']]) {
+    const n = html180.split('data-ph="' + ph + '"').length - 1, r = lines.find((l) => l.id === id), a = r && r.at['180/case.html'];
+    say(n === 2 && a && [a.sel, ...(a.also || [])].length === n && new Set([a.sel, ...(a.also || [])]).size === n, id + ': the label is on the page ' + n + ' times and the row has every place'); } }
 say(Q.length === 18 && Q.every((l) => !l.blurb && !/^Divya/.test(l.whose) && l.whose !== 'the work deck'), 'quoted rows: ' + Q.length + ' (Agemo\'s asks editable since 10 Dec; Pratham is 211 since 13 Dec, which quotes no one), none of them in a closing section, none of them Divya\'s own or the work deck\'s (both editable since 10 Dec)');
 // 10 Dec, Kahran: "the work deck is a weird thing to quote because that's another artifact of ours"
 const DK = { tatsam: 3, pratham: 4, tomboyx: 4, xtdb: 4 }, dk = lines.filter((l) => /work deck/.test(l.whose) && !/^the survey/.test(l.whose) && !l.id.startsWith('139-'));
