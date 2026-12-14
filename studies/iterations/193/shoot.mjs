@@ -18,6 +18,10 @@
 //    note in the file for a row the desk no longer has (180-plain; 180-w1-a, a gray line removed 14 Dec; 139-callout-1-line,
 //    a callout line removed 14 Dec) is kept, not flagged; Agemo product design's hide (139's callout lines, 14 Dec) the same,
 //    and 139 seeks every row on a phone too
+//  - pages.json's dress (14 Dec, XTDB's client line as a pull quotation, Kahran's ask, Divya's to judge): the style is in
+//    the frame on that page only; on 171 the line comes first, bigger than the other panels' lines, with one drawn opening
+//    mark; focused, it and the line under it are fully on screen, wide and phone; through the panel's whole stretch of the
+//    scroll nothing overlaps the picture and nothing scrolls sideways
 //  - to look at (14 Dec; SEEN= a throwaway too): a row holding its drafts.json words is marked, Looks good ticks it into
 //    the file, undo marks it again, a failed tick stays in the browser and is sent on reload, his own words unmark it
 //  - his versions (tried-193.json, 10 Dec; TRIED= a throwaway too): a wording left (blur) is kept, an autosaved fragment
@@ -81,6 +85,25 @@ const HIDDEN = (sel) => `(() => { const W = document.getElementById('frame').con
   const words = secs.map((e) => (e.querySelector('p') || e).textContent.trim().slice(0, 60)), text = D.body.innerText;
   return { found: secs.length, hidden: secs.every((e) => !shown(e) && D193.seen(W, e) === 0), inText: /In plain words/.test(text) || words.some((w) => text.includes(w)),
     after: kids.slice(kids.findIndex((k) => k.startsWith('section.ans'))), listed: [...document.querySelectorAll('#rows .lab')].filter((e) => /plain words/i.test(e.textContent)).length }; })()`;
+// pages.json's dress on 171 (14 Dec): the first panel's two lines, the drawn mark, and a walk through the panel's stretch of the scroll
+const DRESSED = `document.getElementById('frame').contentDocument.querySelectorAll('style[data-d193-dress]').length`;
+const PULL = `(async () => { const W = document.getElementById('frame').contentWindow, D = W.document, slot = D.querySelector('#sheet > .slot');
+  const did = slot.querySelector('.did'), when = slot.querySelector('.when'), pic = slot.querySelector('.pic'), b = W.getComputedStyle(did, '::before');
+  const other = D.querySelectorAll('#sheet > .slot')[1].querySelector('.did');
+  const apart = () => { const a = did.getBoundingClientRect(), w = when.getBoundingClientRect(), p = pic.getBoundingClientRect(), f = slot.querySelector('.fold').getBoundingClientRect();
+    const off = (r, q) => r.right <= q.left + 1 || q.right <= r.left + 1 || r.bottom <= q.top + 1 || q.bottom <= r.top + 1;
+    return off(a, p) && off(w, p) && a.left >= f.left && a.right <= f.right + 1 && w.right <= f.right + 1 && a.bottom <= w.top + 1; };
+  const out = { mark: b.content, markColor: b.color, pink: W.getComputedStyle(D.documentElement).getPropertyValue('--pink').trim(), markFs: parseFloat(b.fontSize),
+    fs: parseFloat(W.getComputedStyle(did).fontSize), otherFs: parseFloat(W.getComputedStyle(other).fontSize), quoteFirst: did.getBoundingClientRect().bottom <= when.getBoundingClientRect().top + 1,
+    seenDid: D193.seen(W, did), seenWhen: D193.seen(W, when), apartHere: apart() };
+  const y0 = W.scrollY, top = slot.getBoundingClientRect().top + y0, bottom = top + slot.offsetHeight, steps = [];
+  for (let y = Math.max(0, top - W.innerHeight); y <= bottom; y += Math.max(40, Math.round(W.innerHeight / 6))) {
+    W.scrollTo({ top: y, behavior: 'instant' }); W.dispatchEvent(new W.Event('scroll')); await new Promise((r) => setTimeout(r, 60));
+    steps.push({ y, apart: apart(), sw: D.documentElement.scrollWidth <= W.innerWidth });
+  }
+  W.scrollTo({ top: y0, behavior: 'instant' }); W.dispatchEvent(new W.Event('scroll'));
+  return { ...out, steps: steps.length, walk: steps.every((x) => x.apart && x.sw), bad: steps.filter((x) => !(x.apart && x.sw)).map((x) => x.y) }; })()`;
+const PULLROWS = { xtdb: ['171-open-did', '171-open-when'] };
 // the homepage block in the frame: what shows, in what order, what is chosen and marked
 const BLOCK = `(() => { const W = document.getElementById('frame').contentWindow, D = W.document, b = D.querySelector('[data-d193-home]'); if (!b) return null;
   const disp = (e) => !!e && W.getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0;
@@ -115,6 +138,8 @@ try {
       await ready(file);
       const R = rep.files[file] = { page: P.id, audit: await ev('__desk193.audit()'), seen: {}, locked: {}, typed: null, clicked: null };
       if (P.hide) R.hidden = await ev(HIDDEN(P.hide.sel));
+      R.dressed = await ev(DRESSED);
+      if (P.dress) { R.pull = {}; for (const id of PULLROWS[P.id] || []) { await focus(id); R.pull[id] = await ev(PULL); } }
       const rows = lines.filter((l) => l.at[file]);
       for (const l of rows) {
         const t0 = Date.now();
@@ -501,6 +526,12 @@ try {
     await ev(`__desk193.open(${JSON.stringify(P.id)}, ${JSON.stringify(file)})`); await ready(file);
     const H = rep.phone.hidden[file] = { ...(await ev(HIDDEN(P.hide.sel))), seen: {} };
     for (const l of lines.filter((x) => x.at[file])) { await focus(l.id); H.seen[l.id] = await ev(`__desk193.seen[${JSON.stringify(l.id)}]`); }
+  }
+  // pages.json's dress on a phone (171, 14 Dec): the pull quotation and the line under it, focused, fully on screen
+  rep.phone.pull = {};
+  for (const P of pages.filter((x) => x.dress)) {
+    await ev(`__desk193.open(${JSON.stringify(P.id)})`); await ready(P.files[0][0]);
+    for (const id of PULLROWS[P.id] || []) { await focus(id); rep.phone.pull[id] = { seen: await ev(`__desk193.seen[${JSON.stringify(id)}]`), ...(await ev(PULL)) }; }
   }
   // to look at on a phone: the button in the list and in the sheet, 44px+ tall, 16px words, inside the width
   {
