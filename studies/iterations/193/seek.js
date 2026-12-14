@@ -39,10 +39,11 @@ window.D193 = (() => {
   const maxY = (W) => Math.max(0, W.document.scrollingElement.scrollHeight - W.innerHeight);
   async function go(W, y) { W.scrollTo({ top: y, left: 0, behavior: 'instant' }); W.dispatchEvent(new W.Event('scroll')); await tick(W); }
   // while looking, the page's own fades are switched off (139's callouts fade in over .45s, so a look two frames
-  // after a scroll would miss them); the style is taken out again when the look is done
+  // after a scroll would miss them; on a phone its list rises in by an animation, not a transition, so animations
+  // jump to their end too: 14 Dec, callouts 1 and 4 were missed there); the style is taken out again when the look is done
   async function still(W, fn) {
     const css = W.document.createElement('style');
-    css.textContent = '*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}';
+    css.textContent = '*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important;scroll-behavior:auto!important}';
     W.document.head.append(css);
     try { return await fn(); } finally { css.remove(); }
   }

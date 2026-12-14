@@ -18,6 +18,9 @@
 //    the browser it is not shown and the page goes from the close to the closing section; a note left for it is kept
 //  - the gray lines, removed (Kahran, 14 Dec): Tatsam's hide also takes the gray line under each why's quote (.why > p.ours);
 //    their four rows and options gone; notes he left on them stay in the file, no row, no warning
+//  - one line per callout (Kahran, 14 Dec): Agemo product design's hide takes the gray line under each of 139's seven
+//    callouts (both places: the phone list and the wide callouts, not the captions); their seven rows (144's) and options
+//    gone; on screen the callouts are one line each; notes he left on them stay in the file, no row, no warning
 //  - his versions (tried-193.json, Kahran 10 Dec: "keep adding them as dropdowns"): a wording counts when he leaves it,
 //    never on an autosave; listed under "Yours"; kept over a reload; forget drops one; an offered pick adds nothing; the
 //    endpoint on a throwaway file changes one row, keeps the rest, refuses quoted and foreign rows and a broken file
@@ -71,9 +74,12 @@ for (const p of pages) for (const [f] of p.files) {
   const rs = lines.filter((l) => l.at[f]);
   say(rs.length > 0 && rs.every((l) => l.at[f].sel), f + ': ' + rs.length + ' rows, each with a selector');
 }
+// 14 Dec, Kahran: "we only need one line of a callout for each of them": 139's seven callout lines are hidden on the desk
+// and are no rows; every other 139 row is still 144's, in 144's order
+const CALLOUT = [1, 2, 3, 4, 5, 6, 7].map((n) => '139-callout-' + n + '-line');
 for (const s of ['98', '139', '142', '143']) {
-  const a = L144.filter((l) => l.study === s), b = lines.filter((l) => l.id.startsWith(s + '-'));
-  say(a.length === b.length && a.every((l, i) => b[i] && b[i].id === l.id && b[i].text === l.text && ((b[i].kind === 'q') === !!l.quoted || ASKS.includes(l.id)) && (b[i].kind === 'ph') === !!l.placeholder), s + ': the rows are 144\'s, same ids, words, order, quoted and placeholder marks (' + a.length + (s === '142' ? '; the four asks editable since 10 Dec' : '') + ')');
+  const a = L144.filter((l) => l.study === s && !CALLOUT.includes(l.id)), b = lines.filter((l) => l.id.startsWith(s + '-'));
+  say(a.length === b.length && a.every((l, i) => b[i] && b[i].id === l.id && b[i].text === l.text && ((b[i].kind === 'q') === !!l.quoted || ASKS.includes(l.id)) && (b[i].kind === 'ph') === !!l.placeholder), s + ': the rows are 144\'s, same ids, words, order, quoted and placeholder marks (' + a.length + (s === '142' ? '; the four asks editable since 10 Dec' : s === '139' ? '; the seven callout lines removed 14 Dec' : '') + ')');
 }
 // 10 Dec, Kahran: an edit to one of Agemo's asks is shown in brackets inside the quote ("Clean[...] up onboarding"), so the
 // four asks on 142 are editable rows that still say they are Agemo's; every other quoted row stays locked
@@ -164,7 +170,17 @@ const SUMHIDE = { sel: 'section.sum', why: '211\'s own closing section, carried 
 const PLAIN = { sel: 'section.plain', why: 'In plain words removed, Kahran, 10 Dec' };
 const HIDES = { tatsam: { sel: 'section.plain, .why > p.ours', why: 'In plain words removed, Kahran, 10 Dec; the gray line under each why\'s quote removed, Kahran, 14 Dec' }, ewc: PLAIN, rachna: PLAIN };
 const GRAY = ['180-w1-a', '180-w2-a', '180-w3-a', '180-w5-a'];
-say(JSON.stringify(pages.filter((p) => p.hide && p.id !== 'pratham').map((p) => p.id)) === JSON.stringify(Object.keys(GONE)) && pages.filter((p) => p.hide && p.id !== 'pratham').every((p) => JSON.stringify(p.hide) === JSON.stringify(HIDES[p.id])),
+// 14 Dec, Kahran (Agemo product design): "we only need one line of a callout for each of them ... we don't need those
+// second lines for any of them": the gray line (span) under each callout's headline, in the phone list (#band) and beside
+// the marks (#stage > div.co); the captions (p.cap) keep theirs
+const CALLHIDE = { sel: '#band > li > div > span, #stage > div.co > span', why: 'The gray line under each callout removed, one line each, Kahran, 14 Dec' };
+const OTHERHIDE = ['pratham', 'agemo-design'];
+say(JSON.stringify(pages.find((p) => p.id === 'agemo-design').hide) === JSON.stringify(CALLHIDE), 'pages.json hides the gray line under each of 139\'s callouts on Agemo product design, with the reason (14 Dec)');
+{ const back = lines.filter((l) => CALLOUT.includes(l.id) || (l.page === 'agemo-design' && /^Callout \d, line/.test(l.label)));
+  say(!back.length && !CALLOUT.some((id) => OPTS && OPTS.rows && id in OPTS.rows) && !CALLOUT.some((id) => DRAFTS && id in DRAFTS), 'Agemo product design: no row, no options and no draft for the seven callout lines (removed 14 Dec)' + (back.length ? ': ' + back.map((l) => l.id).join(' ') : ''));
+  const heads = lines.filter((l) => /^139-callout-\d-head$/.test(l.id)).map((l) => l.id);
+  say(heads.length === 7, 'Agemo product design: the seven callout headlines are still rows (' + heads.length + ')'); }
+say(JSON.stringify(pages.filter((p) => p.hide && !OTHERHIDE.includes(p.id)).map((p) => p.id)) === JSON.stringify(Object.keys(GONE)) && pages.filter((p) => p.hide && !OTHERHIDE.includes(p.id)).every((p) => JSON.stringify(p.hide) === JSON.stringify(HIDES[p.id])),
   'pages.json hides In plain words (section.plain) on Tatsam, EWC and Rachna ("In plain words removed, Kahran, 10 Dec"), and on Tatsam the gray lines under the quotes as well (.why > p.ours, 14 Dec)');
 { const back = lines.filter((l) => GRAY.includes(l.id) || (l.at['180/case.html'] && [l.at['180/case.html'].sel, ...(l.at['180/case.html'].also || [])].some((x) => /p\.ours|data-ph="w\d-a"/.test(x))));
   say(!back.length && !GRAY.some((id) => OPTS && OPTS.rows && id in OPTS.rows), 'Tatsam: no row and no options for the four gray lines (' + GRAY.join(' ') + ', removed 14 Dec)' + (back.length ? ': ' + back.map((l) => l.id).join(' ') : '')); }
@@ -209,6 +225,9 @@ if (rep) {
     if (p.id === 'pratham') { const X = R.hidden;
       say(X && X.found === 1 && X.hidden && !X.inText && !X.listed && JSON.stringify(X.after) === JSON.stringify(AFTER[f]),
         f + ': its own closing section is not shown in the preview (in the frozen file, hidden by the desk, its words nowhere on screen); the page goes ' + AFTER[f].join(' > ') + (X && JSON.stringify(X.after) !== JSON.stringify(AFTER[f]) ? ': it goes ' + X.after.join(' > ') : X && !X.hidden ? ': it shows' : '')); }
+    if (p.id === 'agemo-design') { const X = R.hidden;   // 14 Dec: 14 spans, seven callouts in two places each
+      say(X && X.found === 14 && X.hidden && !X.inText && !X.listed && !rs.some((l) => CALLOUT.includes(l.id)),
+        f + ': the gray line under each callout is not shown in the preview (14 places, in the frozen file, hidden by the desk, its words nowhere on screen, no row in the list)' + (X ? ' (' + X.found + (X.hidden ? '' : ', shown') + (X.inText ? ', its words on screen' : '') + ')' : '')); }
     if (GONE[p.id]) { const X = R.hidden;   // Tatsam: the section and its four gray lines (14 Dec)
       say(X && X.found === (p.id === 'tatsam' ? 1 + GRAY.length : 1) && X.hidden && !X.inText && !X.listed && JSON.stringify(X.after) === JSON.stringify(AFTER[f]),
         f + ': In plain words' + (p.id === 'tatsam' ? ' and the four gray lines are' : ' is') + ' not shown in the preview (in the frozen file, hidden by the desk, its words nowhere on screen, no row in the list); the page goes ' + AFTER[f].join(' > ') + (X && JSON.stringify(X.after) !== JSON.stringify(AFTER[f]) ? ': it goes ' + X.after.join(' > ') : X && !X.hidden ? ': it shows' : '')); }
@@ -241,12 +260,12 @@ if (rep) {
   say(P.sheetDrop === true, 'phone: a line changed in the sheet shows the dropdown there');
   const PH = P.home;
   say(PH && PH.seen >= 0.98 && PH.smallest >= 15 && PH.left >= 0 && PH.right <= PH.width, 'phone: focusing the homepage blurb brings its block on screen, its words 15px+, inside the page\'s width (pratham, 211' + (PH ? ', ' + [PH.seen, PH.smallest, PH.right + '/' + PH.width].join(', ') : '') + ')');
-  for (const f of ['180/case.html', '165/case.html']) {
+  for (const f of ['180/case.html', '165/case.html', '139/case.html']) {
     const X = (P.hidden || {})[f], rs = lines.filter((l) => l.at[f]), un = X ? rs.filter((l) => !(X.seen[l.id] >= 0.98)).map((l) => l.id + ' ' + X.seen[l.id]) : ['not run'];
-    say(X && X.hidden && !X.inText && !un.length, 'phone (390x844), ' + f + ': In plain words' + (f.startsWith('180/') ? ' and the gray lines' : '') + ' hidden, and focusing each row still brings its line fully on screen (' + rs.length + ')' + (un.length ? ': not ' + un.slice(0, 5).join(', ') : ''));
+    say(X && X.hidden && !X.inText && !un.length, 'phone (390x844), ' + f + ': ' + (f.startsWith('139/') ? 'the callouts\' gray lines' : 'In plain words' + (f.startsWith('180/') ? ' and the gray lines' : '')) + ' hidden, and focusing each row still brings its line fully on screen (' + rs.length + ')' + (un.length ? ': not ' + un.slice(0, 5).join(', ') : ''));
   }
   const G = rep.wide.goneNote;
-  say(G && !G.warn && !G.row && !/not saved/.test(G.status) && rep.e2e.goneKept === true, 'a note in notes.json for a row the desk no longer has (180-plain; 180-w1-a, a gray line removed 14 Dec) is kept in the file as it was, with no row and no warning on the desk');
+  say(G && !G.warn && !G.row && !/not saved/.test(G.status) && rep.e2e.goneKept === true, 'a note in notes.json for a row the desk no longer has (180-plain; 180-w1-a, a gray line removed 14 Dec; 139-callout-1-line, a callout line removed 14 Dec) is kept in the file as it was, with no row and no warning on the desk');
   const PC = P.choice, PB = PC && PC.buttons;
   say(PC && PB.length === 3 && PB.every((b) => b.h >= 44 && b.fs >= 16) && PC.againH >= 44 && PC.smallest >= 15 && PC.right <= PC.width && PC.scrollWidth <= PC.width && PC.marks.length === 1 && PC.marks[0].k === 'ours' && PC.line && PC.desk.scrollWidth <= PC.desk.width,
     'phone (390x844, pratham, 211): the homepage question and options, chosen: buttons 44px+ and 16px, nothing under 15px, no sideways scroll, ours marked, the line shown' + (PC ? ' (' + [PB.length && Math.min(...PB.map((b) => b.h)), PC.smallest, PC.right + '/' + PC.width, PC.scrollWidth].join(', ') + ')' : ''));
@@ -334,12 +353,12 @@ if (notes) {
 const TRIEDREAL = path.join(studies, 'words-desk', 'tried-193.json');
 let triedReal = null; try { triedReal = JSON.parse(fs.readFileSync(TRIEDREAL, 'utf8')); } catch {}
 const tBad = triedReal && typeof triedReal === 'object' && !Array.isArray(triedReal) ? Object.entries(triedReal).filter(([id, v]) => { const l = lines.find((x) => x.id === id);
-  if (!l && GRAY.includes(id)) return !Array.isArray(v);   // his wordings for a gray line removed 14 Dec: kept as a record
+  if (!l && (GRAY.includes(id) || CALLOUT.includes(id))) return !Array.isArray(v);   // his wordings for a gray line or a callout line removed 14 Dec: kept as a record
   return !l || l.kind === 'q' || !Array.isArray(v) || !v.length || v.length > 12 || new Set(v).size !== v.length || v.some((t) => typeof t !== 'string' || !t.trim() || t.length > 2000); }).map(([id]) => id) : ['(does not parse)'];
-say(!tBad.length && note.triedFile() === TRIEDREAL, 'studies/words-desk/tried-193.json: {row id: [his earlier wordings]}, rows of this desk (or a Tatsam gray line removed 14 Dec), not quoted, at most 12 each, none twice, 1 to 2000 characters (' + (triedReal ? Object.keys(triedReal).length : 0) + ' rows)' + (tBad.length ? ': not ' + tBad.slice(0, 5).join(' ') : ''));
+say(!tBad.length && note.triedFile() === TRIEDREAL, 'studies/words-desk/tried-193.json: {row id: [his earlier wordings]}, rows of this desk (or a Tatsam gray line or an Agemo callout line removed 14 Dec), not quoted, at most 12 each, none twice, 1 to 2000 characters (' + (triedReal ? Object.keys(triedReal).length : 0) + ' rows)' + (tBad.length ? ': not ' + tBad.slice(0, 5).join(' ') : ''));
 const SEENREAL = path.join(studies, 'words-desk', 'seen-193.json');
 let seenReal = null; try { seenReal = JSON.parse(fs.readFileSync(SEENREAL, 'utf8')); } catch {}
-const sBad = seenReal && typeof seenReal === 'object' && !Array.isArray(seenReal) ? Object.entries(seenReal).filter(([id, v]) => { const l = lines.find((x) => x.id === id); return (!l && !GRAY.includes(id)) || (l && l.kind === 'q') || typeof v !== 'string' || isNaN(Date.parse(v)); }).map(([id]) => id) : ['(does not parse)'];
+const sBad = seenReal && typeof seenReal === 'object' && !Array.isArray(seenReal) ? Object.entries(seenReal).filter(([id, v]) => { const l = lines.find((x) => x.id === id); return (!l && !GRAY.includes(id) && !CALLOUT.includes(id)) || (l && l.kind === 'q') || typeof v !== 'string' || isNaN(Date.parse(v)); }).map(([id]) => id) : ['(does not parse)'];
 say(!sBad.length && note.seenFile() === SEENREAL, 'studies/words-desk/seen-193.json: {row id: when he looked}, rows of this desk, not quoted (' + (seenReal ? Object.keys(seenReal).length : 0) + ' rows)' + (sBad.length ? ': not ' + sBad.slice(0, 5).join(' ') : ''));
 const srvSrc = fs.readFileSync(path.join(studies, 'server.cjs'), 'utf8');
 say(/pathname === '\/api\/study-193\/note' \|\| pathname === '\/api\/study-193\/notes' \|\| pathname === '\/api\/study-193\/tried' \|\| pathname === '\/api\/study-193\/seen'\) \{ require\('\.\/iterations\/193\/note\.cjs'\)/.test(srvSrc) && ['141', '144'].every((n) => new RegExp("pathname === '/api/study-" + n + "/note' \\|\\| pathname === '/api/study-" + n + "/notes'\\) \\{ require\\('\\./iterations/144/note\\.cjs'\\)").test(srvSrc)), 'server.cjs sends 193\'s addresses (note, notes, tried, seen) to 193\'s note.cjs, and 141\'s and 144\'s still to 144\'s');
