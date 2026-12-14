@@ -15,7 +15,7 @@
 //    "your own words"; picking the page's words clears the saved words
 //  - pages.json's hide (In plain words, removed 10 Dec): on those files the section is in the page but not shown, no row
 //    for it, the page's order after the close; the scroll-driven ones (180, 165) still seek every row on a phone too; a
-//    note in the file for a row the desk no longer has (180-plain) is kept, not flagged
+//    note in the file for a row the desk no longer has (180-plain; 180-w1-a, a gray line removed 14 Dec) is kept, not flagged
 //  - to look at (14 Dec; SEEN= a throwaway too): a row holding its drafts.json words is marked, Looks good ticks it into
 //    the file, undo marks it again, a failed tick stays in the browser and is sent on reload, his own words unmark it
 //  - his versions (tried-193.json, 10 Dec; TRIED= a throwaway too): a wording left (blur) is kept, an autosaved fragment
@@ -42,7 +42,8 @@ const only = process.env.ONLY ? process.env.ONLY.split(',') : null;      // ONLY
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'study193-shoot-'));
 const NOTES = path.join(tmp, 'notes.json');
 const FOREIGN = { '140-close-headline': { pick: 3, at: '2026-12-01T00:00:00.000Z' }, '143-why-2': { note: 'say app store', at: '2026-12-02T00:00:00.000Z' },
-  '180-plain': { text: 'His dictated words, on a row the desk no longer has.', at: '2026-12-10T00:00:00.000Z' } };   // In plain words, removed 10 Dec: kept, never flagged
+  '180-plain': { text: 'His dictated words, on a row the desk no longer has.', at: '2026-12-10T00:00:00.000Z' },   // In plain words, removed 10 Dec: kept, never flagged
+  '180-w1-a': { text: 'His words on a gray line, removed 14 Dec.', at: '2026-12-13T00:00:00.000Z' } };               // the gray lines, removed 14 Dec: the same
 // to look at (14 Dec): one row holding Claude's draft from drafts.json, saved as the 10 Dec batch saved it
 const DRAFTS = JSON.parse(fs.readFileSync(path.join(here, 'drafts.json'), 'utf8')), DID = 'secret-senses-end-who';
 fs.writeFileSync(NOTES, JSON.stringify({ ...FOREIGN, [DID]: { text: DRAFTS[DID], at: '2026-12-10T12:24:42.000Z' } }, null, 1) + '\n');
@@ -103,7 +104,7 @@ try {
   await c.visit(DESKAT() + '#tatsam', 1440, 900);
   await ready(pages[0].files[0][0]);
   rep.wide.desk = await ev(MEASURE);
-  rep.wide.goneNote = { status: await ev(`document.getElementById('status').textContent`), warn: await ev(`document.getElementById('status').classList.contains('warn')`), row: await ev(`!!document.querySelector('#r-180-plain')`) };
+  rep.wide.goneNote = { status: await ev(`document.getElementById('status').textContent`), warn: await ev(`document.getElementById('status').classList.contains('warn')`), row: await ev(`!!document.querySelector('#r-180-plain, #r-180-w1-a')`) };
   for (const P of pages) {
     if (only && !only.includes(P.id)) continue;
     for (const [file] of P.files) {
@@ -513,7 +514,7 @@ try {
     rep.phone.look.sheetMeasure = await ev(MEASURE);
     await ev(`document.getElementById('sdone').click()`);
   }
-  E.goneKept = JSON.stringify(JSON.parse(fs.readFileSync(NOTES, 'utf8'))['180-plain']) === JSON.stringify(FOREIGN['180-plain']);
+  E.goneKept = ['180-plain', '180-w1-a'].every((k) => JSON.stringify(JSON.parse(fs.readFileSync(NOTES, 'utf8'))[k]) === JSON.stringify(FOREIGN[k]));
   rep.errors = c.errors.slice();
 } catch (e) {
   // a run that stops part way still writes its report, saying so: check.cjs fails on it rather than reading an old one

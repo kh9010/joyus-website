@@ -16,6 +16,8 @@
 //    row has one, a row with options lists them, picking one reaches the page and notes.json, the page's words clear it
 //  - In plain words, removed (Kahran, 10 Dec): pages.json hides the section on Tatsam, EWC and Rachna; no row for it; in
 //    the browser it is not shown and the page goes from the close to the closing section; a note left for it is kept
+//  - the gray lines, removed (Kahran, 14 Dec): Tatsam's hide also takes the gray line under each why's quote (.why > p.ours);
+//    their four rows and options gone; notes he left on them stay in the file, no row, no warning
 //  - his versions (tried-193.json, Kahran 10 Dec: "keep adding them as dropdowns"): a wording counts when he leaves it,
 //    never on an autosave; listed under "Yours"; kept over a reload; forget drops one; an offered pick adds nothing; the
 //    endpoint on a throwaway file changes one row, keeps the rest, refuses quoted and foreign rows and a broken file
@@ -157,8 +159,15 @@ say(OPTS && typeof OPTS.about === 'string' && OPTS.about.trim() && optRows.lengt
 // The pages are frozen, so the desk hides the section in the preview only (pages.json hide) and has no row for it.
 const GONE = { tatsam: '180-plain', ewc: '191-45', rachna: '165-c-plain' };
 const SUMHIDE = { sel: 'section.sum', why: '211\'s own closing section, carried by the desk\'s closing-section rows, 13 Dec' };
-say(JSON.stringify(pages.filter((p) => p.hide && p.id !== 'pratham').map((p) => p.id)) === JSON.stringify(Object.keys(GONE)) && pages.filter((p) => p.hide && p.id !== 'pratham').every((p) => p.hide.sel === 'section.plain' && p.hide.why === 'In plain words removed, Kahran, 10 Dec'),
-  'pages.json hides In plain words (section.plain) on Tatsam, EWC and Rachna, with the reason ("In plain words removed, Kahran, 10 Dec")');
+// 14 Dec, Kahran: "take out all of the gray text on the Tatsam one ... we just keep the quote and then where the quote
+// is from": Tatsam's hide also takes the gray line under each why's quote (p.ours: w1, w2, w3, w5; why 4 has none)
+const PLAIN = { sel: 'section.plain', why: 'In plain words removed, Kahran, 10 Dec' };
+const HIDES = { tatsam: { sel: 'section.plain, .why > p.ours', why: 'In plain words removed, Kahran, 10 Dec; the gray line under each why\'s quote removed, Kahran, 14 Dec' }, ewc: PLAIN, rachna: PLAIN };
+const GRAY = ['180-w1-a', '180-w2-a', '180-w3-a', '180-w5-a'];
+say(JSON.stringify(pages.filter((p) => p.hide && p.id !== 'pratham').map((p) => p.id)) === JSON.stringify(Object.keys(GONE)) && pages.filter((p) => p.hide && p.id !== 'pratham').every((p) => JSON.stringify(p.hide) === JSON.stringify(HIDES[p.id])),
+  'pages.json hides In plain words (section.plain) on Tatsam, EWC and Rachna ("In plain words removed, Kahran, 10 Dec"), and on Tatsam the gray lines under the quotes as well (.why > p.ours, 14 Dec)');
+{ const back = lines.filter((l) => GRAY.includes(l.id) || (l.at['180/case.html'] && [l.at['180/case.html'].sel, ...(l.at['180/case.html'].also || [])].some((x) => /p\.ours|data-ph="w\d-a"/.test(x))));
+  say(!back.length && !GRAY.some((id) => OPTS && OPTS.rows && id in OPTS.rows), 'Tatsam: no row and no options for the four gray lines (' + GRAY.join(' ') + ', removed 14 Dec)' + (back.length ? ': ' + back.map((l) => l.id).join(' ') : '')); }
 say(JSON.stringify(pages.find((p) => p.id === 'pratham').hide) === JSON.stringify(SUMHIDE), 'pages.json hides 211\'s own closing section (section.sum) on Pratham, with the reason (13 Dec)');
 for (const [pid, id] of Object.entries(GONE)) {
   const back = lines.filter((l) => l.page === pid && (l.id === id || /plain words/i.test(l.label)));
@@ -200,9 +209,9 @@ if (rep) {
     if (p.id === 'pratham') { const X = R.hidden;
       say(X && X.found === 1 && X.hidden && !X.inText && !X.listed && JSON.stringify(X.after) === JSON.stringify(AFTER[f]),
         f + ': its own closing section is not shown in the preview (in the frozen file, hidden by the desk, its words nowhere on screen); the page goes ' + AFTER[f].join(' > ') + (X && JSON.stringify(X.after) !== JSON.stringify(AFTER[f]) ? ': it goes ' + X.after.join(' > ') : X && !X.hidden ? ': it shows' : '')); }
-    if (GONE[p.id]) { const X = R.hidden;
-      say(X && X.found === 1 && X.hidden && !X.inText && !X.listed && JSON.stringify(X.after) === JSON.stringify(AFTER[f]),
-        f + ': In plain words is not shown in the preview (in the frozen file, hidden by the desk, its words nowhere on screen, no row in the list); the page goes ' + AFTER[f].join(' > ') + (X && JSON.stringify(X.after) !== JSON.stringify(AFTER[f]) ? ': it goes ' + X.after.join(' > ') : X && !X.hidden ? ': it shows' : '')); }
+    if (GONE[p.id]) { const X = R.hidden;   // Tatsam: the section and its four gray lines (14 Dec)
+      say(X && X.found === (p.id === 'tatsam' ? 1 + GRAY.length : 1) && X.hidden && !X.inText && !X.listed && JSON.stringify(X.after) === JSON.stringify(AFTER[f]),
+        f + ': In plain words' + (p.id === 'tatsam' ? ' and the four gray lines are' : ' is') + ' not shown in the preview (in the frozen file, hidden by the desk, its words nowhere on screen, no row in the list); the page goes ' + AFTER[f].join(' > ') + (X && JSON.stringify(X.after) !== JSON.stringify(AFTER[f]) ? ': it goes ' + X.after.join(' > ') : X && !X.hidden ? ': it shows' : '')); }
     { const C = R.choice, hl2 = rs.find((l) => l.appended === 'home'), lineWant = (hl2 && hl2.text) || null, ord = homeOrder(p.id), W4 = C && C.words;
       say(C && C.empty && C.empty.q === null && !C.empty.buttons.length && !C.empty.marks.length && C.empty.line === lineWant && C.cleared && C.cleared.q === null && !C.cleared.buttons.length && C.cleared.line === lineWant,
         f + ': with the question and options empty the homepage block shows none of them, only the title and the line, as before (and again after they are cleared)');
@@ -234,10 +243,10 @@ if (rep) {
   say(PH && PH.seen >= 0.98 && PH.smallest >= 15 && PH.left >= 0 && PH.right <= PH.width, 'phone: focusing the homepage blurb brings its block on screen, its words 15px+, inside the page\'s width (pratham, 211' + (PH ? ', ' + [PH.seen, PH.smallest, PH.right + '/' + PH.width].join(', ') : '') + ')');
   for (const f of ['180/case.html', '165/case.html']) {
     const X = (P.hidden || {})[f], rs = lines.filter((l) => l.at[f]), un = X ? rs.filter((l) => !(X.seen[l.id] >= 0.98)).map((l) => l.id + ' ' + X.seen[l.id]) : ['not run'];
-    say(X && X.hidden && !X.inText && !un.length, 'phone (390x844), ' + f + ': In plain words hidden, and focusing each row still brings its line fully on screen (' + rs.length + ')' + (un.length ? ': not ' + un.slice(0, 5).join(', ') : ''));
+    say(X && X.hidden && !X.inText && !un.length, 'phone (390x844), ' + f + ': In plain words' + (f.startsWith('180/') ? ' and the gray lines' : '') + ' hidden, and focusing each row still brings its line fully on screen (' + rs.length + ')' + (un.length ? ': not ' + un.slice(0, 5).join(', ') : ''));
   }
   const G = rep.wide.goneNote;
-  say(G && !G.warn && !G.row && !/not saved/.test(G.status) && rep.e2e.goneKept === true, 'a note in notes.json for a row the desk no longer has (180-plain) is kept in the file as it was, with no row and no warning on the desk');
+  say(G && !G.warn && !G.row && !/not saved/.test(G.status) && rep.e2e.goneKept === true, 'a note in notes.json for a row the desk no longer has (180-plain; 180-w1-a, a gray line removed 14 Dec) is kept in the file as it was, with no row and no warning on the desk');
   const PC = P.choice, PB = PC && PC.buttons;
   say(PC && PB.length === 3 && PB.every((b) => b.h >= 44 && b.fs >= 16) && PC.againH >= 44 && PC.smallest >= 15 && PC.right <= PC.width && PC.scrollWidth <= PC.width && PC.marks.length === 1 && PC.marks[0].k === 'ours' && PC.line && PC.desk.scrollWidth <= PC.desk.width,
     'phone (390x844, pratham, 211): the homepage question and options, chosen: buttons 44px+ and 16px, nothing under 15px, no sideways scroll, ours marked, the line shown' + (PC ? ' (' + [PB.length && Math.min(...PB.map((b) => b.h)), PC.smallest, PC.right + '/' + PC.width, PC.scrollWidth].join(', ') + ')' : ''));
@@ -325,11 +334,12 @@ if (notes) {
 const TRIEDREAL = path.join(studies, 'words-desk', 'tried-193.json');
 let triedReal = null; try { triedReal = JSON.parse(fs.readFileSync(TRIEDREAL, 'utf8')); } catch {}
 const tBad = triedReal && typeof triedReal === 'object' && !Array.isArray(triedReal) ? Object.entries(triedReal).filter(([id, v]) => { const l = lines.find((x) => x.id === id);
+  if (!l && GRAY.includes(id)) return !Array.isArray(v);   // his wordings for a gray line removed 14 Dec: kept as a record
   return !l || l.kind === 'q' || !Array.isArray(v) || !v.length || v.length > 12 || new Set(v).size !== v.length || v.some((t) => typeof t !== 'string' || !t.trim() || t.length > 2000); }).map(([id]) => id) : ['(does not parse)'];
-say(!tBad.length && note.triedFile() === TRIEDREAL, 'studies/words-desk/tried-193.json: {row id: [his earlier wordings]}, rows of this desk, not quoted, at most 12 each, none twice, 1 to 2000 characters (' + (triedReal ? Object.keys(triedReal).length : 0) + ' rows)' + (tBad.length ? ': not ' + tBad.slice(0, 5).join(' ') : ''));
+say(!tBad.length && note.triedFile() === TRIEDREAL, 'studies/words-desk/tried-193.json: {row id: [his earlier wordings]}, rows of this desk (or a Tatsam gray line removed 14 Dec), not quoted, at most 12 each, none twice, 1 to 2000 characters (' + (triedReal ? Object.keys(triedReal).length : 0) + ' rows)' + (tBad.length ? ': not ' + tBad.slice(0, 5).join(' ') : ''));
 const SEENREAL = path.join(studies, 'words-desk', 'seen-193.json');
 let seenReal = null; try { seenReal = JSON.parse(fs.readFileSync(SEENREAL, 'utf8')); } catch {}
-const sBad = seenReal && typeof seenReal === 'object' && !Array.isArray(seenReal) ? Object.entries(seenReal).filter(([id, v]) => { const l = lines.find((x) => x.id === id); return !l || l.kind === 'q' || typeof v !== 'string' || isNaN(Date.parse(v)); }).map(([id]) => id) : ['(does not parse)'];
+const sBad = seenReal && typeof seenReal === 'object' && !Array.isArray(seenReal) ? Object.entries(seenReal).filter(([id, v]) => { const l = lines.find((x) => x.id === id); return (!l && !GRAY.includes(id)) || (l && l.kind === 'q') || typeof v !== 'string' || isNaN(Date.parse(v)); }).map(([id]) => id) : ['(does not parse)'];
 say(!sBad.length && note.seenFile() === SEENREAL, 'studies/words-desk/seen-193.json: {row id: when he looked}, rows of this desk, not quoted (' + (seenReal ? Object.keys(seenReal).length : 0) + ' rows)' + (sBad.length ? ': not ' + sBad.slice(0, 5).join(' ') : ''));
 const srvSrc = fs.readFileSync(path.join(studies, 'server.cjs'), 'utf8');
 say(/pathname === '\/api\/study-193\/note' \|\| pathname === '\/api\/study-193\/notes' \|\| pathname === '\/api\/study-193\/tried' \|\| pathname === '\/api\/study-193\/seen'\) \{ require\('\.\/iterations\/193\/note\.cjs'\)/.test(srvSrc) && ['141', '144'].every((n) => new RegExp("pathname === '/api/study-" + n + "/note' \\|\\| pathname === '/api/study-" + n + "/notes'\\) \\{ require\\('\\./iterations/144/note\\.cjs'\\)").test(srvSrc)), 'server.cjs sends 193\'s addresses (note, notes, tried, seen) to 193\'s note.cjs, and 141\'s and 144\'s still to 144\'s');
