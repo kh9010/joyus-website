@@ -59,6 +59,15 @@ textarea:focus{outline:2px solid var(--ink);outline-offset:0;border-color:var(--
 .was{margin:4px 0 0;font-size:15px;color:var(--fade);max-width:none;overflow-wrap:anywhere}
 .was:empty{display:none}
 .owed .row:not(.k-ph),.owed .row.done{display:none}
+/* to look at (14 Dec): one label, one button; ticked, a quiet "looked" and an undo */
+.pick button>span:first-child{flex:1 1 auto}
+.pick .tl{font-size:15px;color:var(--ink2);white-space:nowrap}.pick .tl:empty{display:none}
+.tag.tl{display:none;color:var(--ink);font-weight:500;padding:0}.tolook .tag.tl{display:inline}
+.lk{display:none;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}.tolook .lk,.looked .lk{display:flex}
+.lk button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:16px}
+.lk .lkd,.lk .undo{display:none}.looked .lk .lkd,.looked .lk .undo{display:inline-block}.looked .lk .good{display:none}
+.lk .lkd{font-size:15px;color:var(--fade)}
+.look .row:not(.tolook){display:none}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:62dvh;overflow-y:auto;background:var(--paper);border-top:2px solid var(--ink);padding:10px 16px 16px;box-shadow:0 -8px 24px rgba(0,0,0,.12)}
 .sheet.top{top:0;bottom:auto;border-top:0;border-bottom:2px solid var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}

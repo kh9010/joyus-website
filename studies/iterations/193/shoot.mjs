@@ -16,6 +16,8 @@
 //  - pages.json's hide (In plain words, removed 10 Dec): on those files the section is in the page but not shown, no row
 //    for it, the page's order after the close; the scroll-driven ones (180, 165) still seek every row on a phone too; a
 //    note in the file for a row the desk no longer has (180-plain) is kept, not flagged
+//  - to look at (14 Dec; SEEN= a throwaway too): a row holding its drafts.json words is marked, Looks good ticks it into
+//    the file, undo marks it again, a failed tick stays in the browser and is sent on reload, his own words unmark it
 //  - his versions (tried-193.json, 10 Dec; TRIED= a throwaway too): a wording left (blur) is kept, an autosaved fragment
 //    typed over is not; the dropdown lists them under "Yours"; a failed write keeps it in memory and sends it with the
 //    next; picking one keeps the one it replaced; a reload keeps them; forget drops one; an offered pick adds nothing
@@ -41,11 +43,16 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'study193-shoot-'));
 const NOTES = path.join(tmp, 'notes.json');
 const FOREIGN = { '140-close-headline': { pick: 3, at: '2026-12-01T00:00:00.000Z' }, '143-why-2': { note: 'say app store', at: '2026-12-02T00:00:00.000Z' },
   '180-plain': { text: 'His dictated words, on a row the desk no longer has.', at: '2026-12-10T00:00:00.000Z' } };   // In plain words, removed 10 Dec: kept, never flagged
-fs.writeFileSync(NOTES, JSON.stringify(FOREIGN, null, 1) + '\n');
+// to look at (14 Dec): one row holding Claude's draft from drafts.json, saved as the 10 Dec batch saved it
+const DRAFTS = JSON.parse(fs.readFileSync(path.join(here, 'drafts.json'), 'utf8')), DID = 'secret-senses-end-who';
+fs.writeFileSync(NOTES, JSON.stringify({ ...FOREIGN, [DID]: { text: DRAFTS[DID], at: '2026-12-10T12:24:42.000Z' } }, null, 1) + '\n');
 const TRIEDF = path.join(tmp, 'tried-193.json');
 fs.writeFileSync(TRIEDF, '{}\n');
 const triedNow = () => JSON.parse(fs.readFileSync(TRIEDF, 'utf8'));
-const srv = spawn(process.execPath, [path.join(here, '..', '..', 'server.cjs')], { env: { ...process.env, PORT: String(PORT), NOTES, TRIED: TRIEDF }, stdio: 'ignore' });
+const SEENF = path.join(tmp, 'seen-193.json');
+fs.writeFileSync(SEENF, '{}\n');
+const seenNow = () => JSON.parse(fs.readFileSync(SEENF, 'utf8'));
+const srv = spawn(process.execPath, [path.join(here, '..', '..', 'server.cjs')], { env: { ...process.env, PORT: String(PORT), NOTES, TRIED: TRIEDF, SEEN: SEENF }, stdio: 'ignore' });
 for (let i = 0; i < 50; i++) { try { if ((await fetch(BASE + '/api/study-193/notes')).ok) break; } catch {} await sleep(100); }
 
 const rep = { at: new Date().toISOString(), only, files: {}, wide: {}, phone: {}, e2e: {}, errors: [] };
@@ -352,6 +359,62 @@ try {
   D.quoted = { id: q165 && q165.id, none: q165 ? await ev(`!!document.querySelector('#r-${q165.id}') && !document.querySelector('#r-${q165.id} select')`) : false };
   rep.wide.after = await ev(MEASURE);
 
+  // ---- to look at (Kahran, 14 Dec: "see what's left that I haven't looked at myself, and just mark those") -----
+  {
+    const LK = rep.look = { id: DID };
+    const ssFile = pages.find((p) => p.id === 'secret-senses').files[0][0];
+    const rowLook = (id) => `(() => { const li = document.querySelector('#r-${id}'); if (!li) return null; const vis = (s) => { const e = li.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; };
+      return { look: __desk193.look(${JSON.stringify(id)}), cls: li.classList.contains('tolook'), label: vis('.tag.tl') ? li.querySelector('.tag.tl').textContent : null, good: vis('.lk .good'), looked: vis('.lk .lkd'), undo: vis('.lk .undo'), nos: li.querySelector('.lk .nos') ? li.querySelector('.lk .nos').textContent : null }; })()`;
+    const listLook = `(() => { const rs = [...document.querySelectorAll('#rows .row')]; const lab = (li) => { const e = li.querySelector('.tag.tl'); return !!e && getComputedStyle(e).display !== 'none'; };
+      return { marked: rs.filter(lab).map((li) => li.dataset.id), notPh: rs.filter((li) => lab(li) && !li.classList.contains('k-ph')).map((li) => li.dataset.id), shouldBe: rs.filter((li) => __desk193.look(li.dataset.id)).map((li) => li.dataset.id),
+        visible: rs.filter((li) => getComputedStyle(li).display !== 'none').map((li) => li.dataset.id) }; })()`;
+    // across the desk only placeholder rows are ever to look at; on Tatsam (his, ours, quoted and placeholder rows) the list agrees
+    LK.nonPh = await ev(`${JSON.stringify(lines.filter((l) => l.kind !== 'ph').map((l) => l.id))}.filter((id) => __desk193.look(id))`);
+    await ev(`__desk193.open('tatsam')`); await ready(pages[0].files[0][0]);
+    LK.tatsam = await ev(listLook);
+    await ev(`__desk193.open('secret-senses')`); await ready(ssFile);
+    LK.draft = await ev(rowLook(DID));
+    LK.list = await ev(listLook);
+    LK.count = await ev(`document.querySelector('.pick button[data-page="secret-senses"] .tl').textContent`);
+    LK.status = await ev(`document.getElementById('status').textContent`);
+    const empty = lines.find((l) => l.page === 'secret-senses' && l.kind === 'ph' && l.id !== DID && !l.appended);
+    LK.empty = { id: empty.id, ...(await ev(rowLook(empty.id))) };
+    // the "To look at" toggle shows only the rows to look at, and off again shows them all
+    await ev(`document.getElementById('look').click()`); await sleep(50);
+    LK.filtered = { ...(await ev(listLook)), pressed: await ev(`document.getElementById('look').getAttribute('aria-pressed')`) };
+    await ev(`document.getElementById('look').click()`); await sleep(50);
+    LK.unfiltered = await ev(listLook);
+    // Looks good: the row is no longer to look at, says looked with an undo, and the tick reaches seen-193.json
+    await ev(`document.querySelector('#r-${DID} .lk .good').click()`);
+    await tryWait(`!('${DID}' in JSON.parse(localStorage.getItem('study-193-seen') || '{}'))`, 5000); await sleep(100);
+    LK.ticked = { ...(await ev(rowLook(DID))), file: seenNow()[DID] || null, count: await ev(`document.querySelector('.pick button[data-page="secret-senses"] .tl').textContent`), notesKept: JSON.parse(fs.readFileSync(NOTES, 'utf8'))[DID]?.text === DRAFTS[DID] };
+    rep.wide.look = await ev(MEASURE);
+    await ev(`document.querySelector('#r-${DID} .lk .undo').click()`);
+    await tryWait(`!('${DID}' in JSON.parse(localStorage.getItem('study-193-seen') || '{}'))`, 5000); await sleep(100);
+    LK.undone = { ...(await ev(rowLook(DID))), inFile: DID in seenNow() };
+    // a failed save: the tick stays in the browser, the row says not saved; a reload sends it
+    await ev(`window.__f3 = window.fetch; window.fetch = (u, o) => (String(u).includes('/api/study-193/seen') && o && o.method === 'POST' ? Promise.reject(new TypeError('down')) : __f3(u, o))`);
+    await ev(`document.querySelector('#r-${DID} .lk .good').click()`);
+    await tryWait(`/not saved/.test(document.querySelector('#r-${DID} .lk .nos').textContent)`, 5000);
+    LK.failed = { ...(await ev(rowLook(DID))), kept: await ev(`JSON.parse(localStorage.getItem('study-193-seen') || '{}')[${JSON.stringify(DID)}]`), inFile: DID in seenNow() };
+    await c.visit(DESKAT() + '#secret-senses', 1440, 900); await ready(ssFile);
+    LK.resent = await tryWait(`!('${DID}' in JSON.parse(localStorage.getItem('study-193-seen') || '{}'))`, 5000) && !!seenNow()[DID];
+    LK.afterReload = await ev(rowLook(DID));
+    await ev(`document.querySelector('#r-${DID} .lk .undo').click()`);
+    await tryWait(`!('${DID}' in JSON.parse(localStorage.getItem('study-193-seen') || '{}'))`, 5000); await sleep(100);
+    LK.undone2 = { look: await ev(`__desk193.look(${JSON.stringify(DID)})`), inFile: DID in seenNow() };
+    // his own words: typing different words unmarks it; going back to the page's words after leaving his still does not mark it (he worked on it)
+    await focus(DID);
+    await typeInto(`#r-${DID} textarea.words`, 'Secret Senses, in his own words');
+    LK.typed = await ev(rowLook(DID));
+    await tryWait(`document.querySelector('#r-${DID}').dataset.state === 'saved' && !('${DID}' in __desk193.state().drafts)`, 10000);
+    await ev(`document.activeElement && document.activeElement.blur()`); await sleep(200); await tryWait(`__desk193.owe() === 0`, 5000);
+    await ev(`document.querySelector('#r-${DID} .acts button').click()`);
+    await tryWait(`!('${DID}' in __desk193.state().drafts) && document.querySelector('#r-${DID}').dataset.state !== 'saving'`, 10000); await sleep(200);
+    LK.pageWords = { ...(await ev(rowLook(DID))), tried: (triedNow()[DID] || []).length, saved: DID in JSON.parse(fs.readFileSync(NOTES, 'utf8')) };
+    LK.seenOnly = JSON.stringify(Object.keys(seenNow())) === '[]';
+  }
+
   // ---- phone ----------------------------------------------------------------------------------------------
   await c.visit(DESKAT() + '#agemo-strategy', 390, 844); await ready('142/case.html');
   rep.phone.page = await ev(MEASURE);
@@ -435,6 +498,21 @@ try {
     const H = rep.phone.hidden[file] = { ...(await ev(HIDDEN(P.hide.sel))), seen: {} };
     for (const l of lines.filter((x) => x.at[file])) { await focus(l.id); H.seen[l.id] = await ev(`__desk193.seen[${JSON.stringify(l.id)}]`); }
   }
+  // to look at on a phone: the button in the list and in the sheet, 44px+ tall, 16px words, inside the width
+  {
+    const lid = lines.find((l) => l.page === 'secret-senses' && l.kind === 'ph' && !l.appended && l.id !== DID).id;
+    await ev(`__desk193.open('secret-senses')`); await ready(pages.find((p) => p.id === 'secret-senses').files[0][0]);
+    const btn = (sel) => `(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return null; const r = b.getBoundingClientRect(); return { shown: getComputedStyle(b).display !== 'none' && r.height > 0, h: Math.round(r.height), fs: parseFloat(getComputedStyle(b).fontSize), right: Math.round(r.right), text: b.textContent }; })()`;
+    await ev(`document.getElementById('lines').click()`); await sleep(100);
+    await ev(`document.querySelector('#r-${lid} .lk .good').scrollIntoView({ block: 'center' })`); await sleep(50);
+    rep.phone.look = { id: lid, list: await ev(btn(`#r-${lid} .lk .good`)), measure: await ev(MEASURE) };
+    await ev(`document.getElementById('lines').click()`); await sleep(100);
+    await ev(`__desk193.focusRow(${JSON.stringify(lid)}, { from: 'page' })`); await sleep(150);
+    rep.phone.look.sheet = await ev(btn('#sbody .lk .good'));
+    rep.phone.look.sheetLabel = await ev(`(() => { const e = document.querySelector('#sbody .tag.tl'); return !!e && getComputedStyle(e).display !== 'none' ? e.textContent : null; })()`);
+    rep.phone.look.sheetMeasure = await ev(MEASURE);
+    await ev(`document.getElementById('sdone').click()`);
+  }
   E.goneKept = JSON.stringify(JSON.parse(fs.readFileSync(NOTES, 'utf8'))['180-plain']) === JSON.stringify(FOREIGN['180-plain']);
   rep.errors = c.errors.slice();
 } catch (e) {
@@ -447,7 +525,7 @@ try {
 }
 rep.realNotesUntouched = true;   // NOTES= was a throwaway; check.cjs compares the real file itself
 const hash = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(here, f))).digest('hex').slice(0, 16);
-rep.hashes = Object.fromEntries(['index.html', 'desk.js', 'desk.css', 'seek.js', 'lines.json', 'pages.json', 'note.cjs', 'options.json'].map((f) => [f, hash(f)]));
+rep.hashes = Object.fromEntries(['index.html', 'desk.js', 'desk.css', 'seek.js', 'lines.json', 'pages.json', 'note.cjs', 'options.json', 'drafts.json'].map((f) => [f, hash(f)]));
 fs.writeFileSync(path.join(here, 'report.json'), JSON.stringify(rep, null, 1) + '\n');
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('report.json written', only ? '(only ' + only.join(',') + ')' : '', rep.errors.length ? rep.errors.length + ' errors' : '');
