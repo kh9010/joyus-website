@@ -19,6 +19,10 @@
 //  - his versions (tried-193.json, Kahran 10 Dec: "keep adding them as dropdowns"): a wording counts when he leaves it,
 //    never on an autosave; listed under "Yours"; kept over a reload; forget drops one; an offered pick adds nothing; the
 //    endpoint on a throwaway file changes one row, keeps the rest, refuses quoted and foreign rows and a broken file
+//  - to look at (Kahran, 14 Dec): drafts.json's shape; in the browser only placeholder rows are marked, a row holding its
+//    draft is, Looks good unmarks it and reaches seen-193.json, undo marks it again, a failed tick stays in the browser
+//    and is sent on reload, his own words or his worked-on versions unmark it; the button 44px+ and 16px on a phone;
+//    the seen endpoint on a throwaway file (only that row, a broken file left, quoted and foreign rows refused)
 //  - the frozen pages: every page the desk shows is byte for byte the file it was read from (frozen.json, git blob ids)
 //    and unchanged against HEAD; 141's and 144's folders too
 const fs = require('node:fs');
@@ -133,6 +137,10 @@ say(lines.filter((l) => /^home-/.test(l.appended || '')).length === 44, 'homepag
 const HOME_ORDERS = [['ours', 'alt1', 'alt2'], ['ours', 'alt2', 'alt1'], ['alt1', 'ours', 'alt2'], ['alt1', 'alt2', 'ours'], ['alt2', 'ours', 'alt1'], ['alt2', 'alt1', 'ours']];
 const homeOrder = (id) => HOME_ORDERS[[...id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 6];
 say(lines.filter((l) => l.appended === 'home').length === pages.length, 'homepage blurb rows: ' + lines.filter((l) => l.appended === 'home').length + ', one per page');
+// the words Claude saved for him through the API on 10 Dec (drafts.json, 14 Dec): {row id: text}, rows of this desk, not quoted
+let DRAFTS = null; try { DRAFTS = J('drafts.json'); } catch {}
+const drBad = DRAFTS && typeof DRAFTS === 'object' && !Array.isArray(DRAFTS) ? Object.entries(DRAFTS).filter(([id, t]) => { const l = lines.find((x) => x.id === id); return !l || l.kind === 'q' || typeof t !== 'string' || !t.trim() || t.length > 2000; }).map(([id]) => id) : ['(does not parse)'];
+say(DRAFTS && Object.keys(DRAFTS).length > 0 && !drBad.length, 'drafts.json: {row id: Claude\'s saved draft}, every id a row of this desk, not quoted, 1 to 2000 characters (' + (DRAFTS ? Object.keys(DRAFTS).length : 0) + ' rows)' + (drBad.length ? ': not ' + drBad.slice(0, 5).join(' ') : ''));
 // the options offered on the desk (options.json): shape and ids only; the words in it are proposals and change
 let OPTS = null; try { OPTS = J('options.json'); } catch {}
 const optRows = OPTS && OPTS.rows && typeof OPTS.rows === 'object' && !Array.isArray(OPTS.rows) ? Object.entries(OPTS.rows) : [];
@@ -159,7 +167,7 @@ let rep = null;
 try { rep = J('report.json'); } catch {}
 const hash = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(here, f))).digest('hex').slice(0, 16);
 const stale = rep ? Object.entries(rep.hashes || {}).filter(([f, h]) => hash(f) !== h).map(([f]) => f) : ['report.json'];
-say(rep && !stale.length && Object.keys(rep.hashes).length === 8 && !rep.only && !rep.stopped, 'report.json is a full run of shoot.mjs on these files' + (stale.length ? ': changed since: ' + stale.join(', ') + ' (run shoot.mjs)' : rep && rep.only ? ': it ran only ' + rep.only.join(',') : rep && rep.stopped ? ': it stopped: ' + rep.stopped : ''));
+say(rep && !stale.length && Object.keys(rep.hashes).length === 9 && !rep.only && !rep.stopped, 'report.json is a full run of shoot.mjs on these files' + (stale.length ? ': changed since: ' + stale.join(', ') + ' (run shoot.mjs)' : rep && rep.only ? ': it ran only ' + rep.only.join(',') : rep && rep.stopped ? ': it stopped: ' + rep.stopped : ''));
 if (rep) {
   for (const p of pages) for (const [f] of p.files) {
     const R = rep.files[f];
@@ -264,6 +272,28 @@ if (rep) {
     const PF = rep.phone.forget;
     say(PF && PF.open && PF.shown && PF.h >= 44 && PF.fs >= 16 && PF.right <= 390, 'phone: in the sheet, an earlier version picked shows "forget this version", 44px+ tall, 16px words, inside the width' + (PF ? ' (' + [PF.h, PF.fs, PF.right].join(', ') + ')' : ''));
   }
+  // to look at (Kahran, 14 Dec: "see what's left that I haven't looked at myself, and just mark those")
+  { const K = rep.look || {}, id = K.id, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    say(K.nonPh && !K.nonPh.length && K.tatsam && !K.tatsam.notPh.length && same(K.tatsam.marked, K.tatsam.shouldBe) && K.tatsam.marked.length > 0, 'to look at: only placeholder rows are ever marked; no row of his, ours or quoted, on the whole desk or in Tatsam\'s list (' + (K.tatsam ? K.tatsam.marked.length + ' marked on Tatsam' : 'not run') + (K.nonPh && K.nonPh.length ? ': marked ' + K.nonPh.slice(0, 5).join(' ') : '') + ')');
+    say(K.draft && K.draft.look && K.draft.cls && K.draft.label === 'to look at' && K.draft.good && !K.draft.looked && !K.draft.undo, 'to look at: a row holding the words drafts.json has for it is marked "to look at", with "Looks good" (' + id + ')');
+    say(K.empty && K.empty.look && K.empty.label === 'to look at' && K.empty.good, 'to look at: a placeholder row with nothing saved is marked too (' + (K.empty && K.empty.id) + ')');
+    const n = K.list ? K.list.shouldBe.length : -1;
+    say(K.list && same(K.list.marked, K.list.shouldBe) && K.count === n + ' to look at' && new RegExp(' · ' + n + ' to look at').test(K.status || ''), 'to look at: the page list and the status give the count (' + K.count + ')');
+    say(K.filtered && K.filtered.pressed === 'true' && same(K.filtered.visible, K.list.shouldBe) && K.unfiltered && K.unfiltered.visible.length > K.filtered.visible.length, 'to look at: the "To look at" toggle shows only those rows, and off shows them all again (' + (K.filtered ? K.filtered.visible.length : 0) + ')');
+    const T = K.ticked;
+    say(T && !T.look && !T.cls && T.label === null && !T.good && T.looked && T.undo && T.file && !isNaN(Date.parse(T.file)) && T.count === (n - 1 ? n - 1 + ' to look at' : '') && T.notesKept, 'to look at: Looks good unmarks it, shows "looked" with an undo, reaches seen-193.json with the time, the count goes down, notes.json unchanged');
+    say(K.undone && K.undone.look && K.undone.good && !K.undone.looked && !K.undone.inFile, 'to look at: undo marks it again and takes it out of seen-193.json');
+    const F = K.failed;
+    say(F && /^not saved/.test(F.nos) && F.looked && !F.look && F.kept === true && !F.inFile && K.resent && K.afterReload && K.afterReload.looked && K.undone2 && K.undone2.look && !K.undone2.inFile, 'to look at: a failed tick stays in the browser and the row says "' + (F && F.nos) + '"; a reload sends it; undo after that still works');
+    say(K.typed && !K.typed.look && K.typed.label === null && !K.typed.good, 'to look at: typing different words unmarks it at once');
+    say(K.pageWords && !K.pageWords.look && K.pageWords.tried > 0 && !K.pageWords.saved, 'to look at: a row he has worked on (a version of his in tried-193.json) is not marked, even back at the page\'s words');
+    say(K.seenOnly === true, 'to look at: seen-193.json is left as it was found (the shoot\'s throwaway)');
+    const PL = rep.phone.look;
+    say(PL && PL.list && PL.list.shown && PL.list.h >= 44 && PL.list.fs >= 16 && PL.list.right <= 390 && PL.sheet && PL.sheet.shown && PL.sheet.h >= 44 && PL.sheet.fs >= 16 && PL.sheet.right <= 390 && PL.sheetLabel === 'to look at',
+      'phone: "Looks good" in the list and in the sheet, 44px+ tall, 16px words, inside the width' + (PL && PL.list && PL.sheet ? ' (' + [PL.list.h, PL.list.fs, PL.sheet.h, PL.sheet.fs].join(', ') + ')' : ''));
+    for (const [tag, m] of [['wide, a row looked at', rep.wide.look], ['phone, the lines with Looks good', PL && PL.measure], ['phone, Looks good in the sheet', PL && PL.sheetMeasure]])
+      say(m && m.scrollWidth <= m.width && m.smallest >= 15 && m.tapMin >= 44 && m.fieldMin >= 16, tag + ' (' + (m && m.width) + '): no sideways scroll, nothing under 15px, taps 44px+, fields 16px+' + (m ? ' (' + [m.scrollWidth, m.smallest, m.tapMin, m.fieldMin].join(', ') + (m.tapMin < 44 ? ' ' + m.tapWhat : '') + ')' : ''));
+  }
   const E = rep.e2e;
   say(E.saved && E.foreignKept, 'typed words reach notes.json through the server; the other desks\' notes in it stay');
   say(E.midKept, 'a note another desk wrote while this one was open survives the next save here');
@@ -292,8 +322,12 @@ let triedReal = null; try { triedReal = JSON.parse(fs.readFileSync(TRIEDREAL, 'u
 const tBad = triedReal && typeof triedReal === 'object' && !Array.isArray(triedReal) ? Object.entries(triedReal).filter(([id, v]) => { const l = lines.find((x) => x.id === id);
   return !l || l.kind === 'q' || !Array.isArray(v) || !v.length || v.length > 12 || new Set(v).size !== v.length || v.some((t) => typeof t !== 'string' || !t.trim() || t.length > 2000); }).map(([id]) => id) : ['(does not parse)'];
 say(!tBad.length && note.triedFile() === TRIEDREAL, 'studies/words-desk/tried-193.json: {row id: [his earlier wordings]}, rows of this desk, not quoted, at most 12 each, none twice, 1 to 2000 characters (' + (triedReal ? Object.keys(triedReal).length : 0) + ' rows)' + (tBad.length ? ': not ' + tBad.slice(0, 5).join(' ') : ''));
+const SEENREAL = path.join(studies, 'words-desk', 'seen-193.json');
+let seenReal = null; try { seenReal = JSON.parse(fs.readFileSync(SEENREAL, 'utf8')); } catch {}
+const sBad = seenReal && typeof seenReal === 'object' && !Array.isArray(seenReal) ? Object.entries(seenReal).filter(([id, v]) => { const l = lines.find((x) => x.id === id); return !l || l.kind === 'q' || typeof v !== 'string' || isNaN(Date.parse(v)); }).map(([id]) => id) : ['(does not parse)'];
+say(!sBad.length && note.seenFile() === SEENREAL, 'studies/words-desk/seen-193.json: {row id: when he looked}, rows of this desk, not quoted (' + (seenReal ? Object.keys(seenReal).length : 0) + ' rows)' + (sBad.length ? ': not ' + sBad.slice(0, 5).join(' ') : ''));
 const srvSrc = fs.readFileSync(path.join(studies, 'server.cjs'), 'utf8');
-say(/pathname === '\/api\/study-193\/note' \|\| pathname === '\/api\/study-193\/notes' \|\| pathname === '\/api\/study-193\/tried'\) \{ require\('\.\/iterations\/193\/note\.cjs'\)/.test(srvSrc) && ['141', '144'].every((n) => new RegExp("pathname === '/api/study-" + n + "/note' \\|\\| pathname === '/api/study-" + n + "/notes'\\) \\{ require\\('\\./iterations/144/note\\.cjs'\\)").test(srvSrc)), 'server.cjs sends 193\'s addresses (note, notes, tried) to 193\'s note.cjs, and 141\'s and 144\'s still to 144\'s');
+say(/pathname === '\/api\/study-193\/note' \|\| pathname === '\/api\/study-193\/notes' \|\| pathname === '\/api\/study-193\/tried' \|\| pathname === '\/api\/study-193\/seen'\) \{ require\('\.\/iterations\/193\/note\.cjs'\)/.test(srvSrc) && ['141', '144'].every((n) => new RegExp("pathname === '/api/study-" + n + "/note' \\|\\| pathname === '/api/study-" + n + "/notes'\\) \\{ require\\('\\./iterations/144/note\\.cjs'\\)").test(srvSrc)), 'server.cjs sends 193\'s addresses (note, notes, tried, seen) to 193\'s note.cjs, and 141\'s and 144\'s still to 144\'s');
 
 // 5. the frozen pages
 const frozen = J('frozen.json');
@@ -403,6 +437,33 @@ srv.listen(0, '127.0.0.1', async () => {
   say(tg[0] === 200 && JSON.stringify(JSON.parse(tg[1])) === tw, 'tried: GET /api/study-193/tried reads back the same file');
   say(fs.readFileSync(process.env.NOTES, 'utf8') === notesBefore, 'tried: notes.json (every desk\'s notes) is not touched by it');
   say((fs.existsSync(TRIEDREAL) ? fs.readFileSync(TRIEDREAL, 'utf8') : null) === triedRealBefore, 'the real tried-193.json was not touched');
+  // looked at (14 Dec), on a throwaway file (SEEN=)
+  const seenRealBefore = fs.existsSync(SEENREAL) ? fs.readFileSync(SEENREAL, 'utf8') : null;
+  process.env.SEEN = path.join(tmp, 'seen-193.json');
+  const SSEED = { [other]: '2026-12-14T00:00:00.000Z' };
+  fs.writeFileSync(process.env.SEEN, JSON.stringify(SSEED, null, 1) + '\n');
+  const notesBefore2 = fs.readFileSync(process.env.NOTES, 'utf8'), triedBefore2 = fs.readFileSync(process.env.TRIED, 'utf8');
+  const snow = () => { try { return JSON.parse(fs.readFileSync(process.env.SEEN, 'utf8')); } catch { return null; } };
+  const SN = '/api/study-193/seen', sc = (body) => call(port, body, 'POST', {}, SN);
+  const o1 = await sc({ row: ph.id, on: true });
+  say(o1 === 200 && !isNaN(Date.parse(snow()[ph.id])) && snow()[other] === SSEED[other] && Object.keys(snow()).join() === [other, ph.id].join(), 'seen: a tick stamps that row with the time and keeps every other row as it was, in the file\'s order');
+  const o2 = await sc({ row: ph.id, on: false });
+  say(o2 === 200 && !(ph.id in snow()) && JSON.stringify(snow()) === JSON.stringify(SSEED), 'seen: an untick takes out that row only');
+  const sw = JSON.stringify(snow()), sback = fs.readFileSync(process.env.SEEN, 'utf8');
+  for (const [name, body] of [['a quoted row (' + quoted.id + ')', { row: quoted.id, on: true }], ['another desk\'s row (' + foreignRow + ')', { row: foreignRow, on: true }], ['an unknown row', { row: '999-nope', on: true }],
+    ['on not a boolean', { row: ph.id, on: 'yes' }], ['no on', { row: ph.id }], ['an extra key', { row: ph.id, on: true, at: 'x' }], ['not JSON', '{row']]) {
+    fs.writeFileSync(process.env.SEEN, sback); const st = await sc(body);
+    say(st === 400 && JSON.stringify(snow()) === sw, 'seen: refused (400): ' + name + (st !== 400 ? ' (answered ' + st + ')' : ''));
+  }
+  say(await call(port, { row: ph.id, on: true }, 'POST', { origin: 'http://evil.example' }, SN) === 403 && JSON.stringify(snow()) === sw, 'seen: a cross-site POST is refused (403)');
+  fs.writeFileSync(process.env.SEEN, '{"half": ');
+  const sb = await sc({ row: ph.id, on: true });
+  say(sb === 500 && fs.readFileSync(process.env.SEEN, 'utf8') === '{"half": ', 'seen: a file that does not parse is left as it is, not overwritten (500)');
+  fs.writeFileSync(process.env.SEEN, sback);
+  const sg = await new Promise((resolve) => http.get({ host: '127.0.0.1', port, path: SN, agent: false }, (res) => { let b = ''; res.on('data', (d) => { b += d; }); res.on('end', () => resolve([res.statusCode, b])); }));
+  say(sg[0] === 200 && JSON.stringify(JSON.parse(sg[1])) === sw, 'seen: GET /api/study-193/seen reads back the same file');
+  say(fs.readFileSync(process.env.NOTES, 'utf8') === notesBefore2 && fs.readFileSync(process.env.TRIED, 'utf8') === triedBefore2, 'seen: notes.json and tried-193.json are not touched by it');
+  say((fs.existsSync(SEENREAL) ? fs.readFileSync(SEENREAL, 'utf8') : null) === seenRealBefore, 'the real seen-193.json was not touched');
   say((fs.existsSync(NOTESFILE) ? fs.readFileSync(NOTESFILE, 'utf8') : null) === realBefore, 'the real notes file was not touched');
   srv.close();
   fs.rmSync(tmp, { recursive: true, force: true });
