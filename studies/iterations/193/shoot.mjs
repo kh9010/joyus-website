@@ -450,7 +450,7 @@ try {
   // or every later seek here would queue behind it and this run would time out
   await ev(`document.getElementById('lines').click()`); await sleep(100);
   await ev(`(() => { const s = document.getElementById('psel'); s.value = 'ewc'; s.dispatchEvent(new Event('change')); })()`); await ready('191/a.html');
-  await ev(`(() => { const s = document.getElementById('vsel'); s.value = '191/b.html'; s.dispatchEvent(new Event('change')); })()`); await ready('191/b.html');
+  // no page has a second version since 14 Dec (EWC's b, the closing section at the beginning, left: Kahran, it goes at the end)
   rep.phone.variant = await ev(`({ file: __desk193.state().file, shown: !document.getElementById('vsel').hidden })`);
   // Pratham on a phone (211 since 13 Dec, one page: 192's variants left with it)
   await ev(`(() => { const s = document.getElementById('psel'); s.value = 'pratham'; s.dispatchEvent(new Event('change')); })()`); await ready('211/case.html');
