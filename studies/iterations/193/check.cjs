@@ -204,7 +204,7 @@ if (rep) {
     say(H && H.typed && H.typed.shown.join() === 'A homepage line, typed on the desk' && H.typed.seen >= 0.98 && H.back.join() === hl.text, f + ': words typed for the homepage blurb show in its block, on screen; "Page\'s words" puts the site map\'s line back');
     say(H && H.clicked && H.clicked.focus === hl.id && H.clicked.active === hl.id, f + ': a click on the homepage blurb in the page focuses its row');
     const AFTER = { '180/case.html': ['section.ans', 'section[end]', 'div.hi', 'div.foot', 'aside[home]'], '165/case.html': ['section.ans', 'section[end]', 'div.hi', 'div.foot', 'aside[home]'],
-      '191/a.html': ['section.ans', 'section.sum', 'div.on', 'div.foot', 'aside[home]'], '191/b.html': ['section.ans', 'div.on', 'div.foot', 'aside[home]'],
+      '191/a.html': ['section.ans', 'section.sum', 'div.on', 'div.foot', 'aside[home]'],
       '211/case.html': ['section.ans', 'section[end]', 'div.on', 'div.foot', 'aside[home]'] };
     if (p.id === 'pratham') { const X = R.hidden;
       say(X && X.found === 1 && X.hidden && !X.inText && !X.listed && JSON.stringify(X.after) === JSON.stringify(AFTER[f]),
@@ -236,7 +236,7 @@ if (rep) {
   say(P.sideHidden && P.sheet.open && P.sheet.row === '142-question' && P.sheet.fields === 2, 'phone: one pane; a tap on a line in the page opens that line in the sheet, words and note');
   say(P.sheetTyped && P.sheetTyped.join() === 'How do you fix a first try?', 'phone: typing in the sheet changes the line in the page');
   say(P.quoted && P.quoted.row === '165-q-03' && P.quoted.fields === 0 && P.quoted.qt, 'phone: a quoted line tapped opens with nothing to type in');
-  say(P.linesShown && P.variant.file === '191/b.html' && P.variant.shown, 'phone: Lines shows the list in place of the page; a variant can be picked (191 b)');
+  say(P.linesShown && P.variant.file === '191/a.html' && !P.variant.shown && pages.every((p) => p.files.length === 1), 'phone: Lines shows the list in place of the page; no page has a second version (EWC b left, 14 Dec), so the version picker is not shown');
   say(P.swapSeek >= 0.98, 'phone: the page swapped while the desk is scrolling to a line does not stall it; the next line is still found (' + P.swapSeek + ')');
   say(P.sheetDrop === true, 'phone: a line changed in the sheet shows the dropdown there');
   const PH = P.home;
