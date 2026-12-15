@@ -39,6 +39,10 @@ The page is designed as numbered **studies** on the branch **`divya-oct06-coming
 - Study images: cropped to the subject, at most three to a row, every one a link to the full file (`study.css` `.zoom`).
 - Headless Chrome runs on SwiftShader (CPU): they never touch Divya's GPU.
 
+### Approvals: a change clears them
+
+Approvals on the launch checklist (Divya, 15 Dec 2026: "If one of us makes a change, then that approval is gone. Then it has to go through the approval cycle again. Karan's thing also needs to know this"). Each case study has two columns, **Approved by Divya** and **Approved by Kahran**. An approval is stored with a fingerprint of the case's folder (`studies/iterations/238/<address>/`, which includes its homepage question, answers and picture in `home.json`). **Any change to the page, by anyone or any Claude session, clears both approvals by itself, and both people approve again.** So: do not edit an approved page for a small tidy-up without saying so; after a change, tell the person that the approvals are gone; never write or restore an approval for either of them. The shared files (`238/shared/`: the bar, the summary, the form, the footer) are outside the fingerprint: a change there has to be told to both.
+
 ## Updating the live page
 
 The live page is Study 40 (+ 41) with the study-only font bar removed. To ship a newer study:

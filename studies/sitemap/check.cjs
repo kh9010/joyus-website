@@ -144,11 +144,11 @@ const badLatest = D.tree.flatMap(nodes).filter(p => p.latest && !(p.latest.lengt
 test(!badLatest.length, D.tree.flatMap(nodes).filter(p => p.latest).length + ' latest approved links: each names its study, opens in it, and says who approved' + (badLatest.length ? ': not ' + badLatest.join(', ') : ''));
 test(!noFile.length, 'every local link opens' + (noFile.length ? ': ' + noFile.slice(0, 8).join('; ') : ''));
 
-// 9. the launch checklist: eleven case studies, no id twice, every tick is a tick on the list, every link opens
+// 9. the launch checklist: ten case studies (XTDB off since 15 Dec), no id twice, every tick is a tick on the list, every link opens
 {
   const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'launch.json'), 'utf8')), T = JSON.parse(fs.readFileSync(path.join(__dirname, 'launch-ticks.json'), 'utf8'));
-  const ids = require('./launch.cjs').ids(L), lost = Object.keys(T).filter(k => !ids.includes(k)), shut = L.cases.filter(c => !fs.existsSync(path.join(__dirname, c.url.split('?')[0]))).map(c => c.id);
-  test(L.cases.length === 11 && new Set(ids).size === ids.length && !lost.length && !shut.length, 'launch checklist: 11 case studies, ' + ids.length + ' things to tick, ' + Object.keys(T).length + ' ticked' + (lost.length ? '; ticks for nothing: ' + lost.join(', ') : '') + (shut.length ? '; links that do not open: ' + shut.join(', ') : ''));
+  const ids = require('./launch.cjs').ids(L), lost = Object.keys(T).filter(k => !ids.includes(k)), shut = L.cases.filter(c => !fs.existsSync(path.join(__dirname, c.dir, 'index.html'))).map(c => c.id);
+  test(L.cases.length === 10 && Object.entries(T).every(([id, v]) => /^(no )?\d{4}-\d\d-\d\d( @[0-9a-f]{10})?$/.test(v) && / @/.test(v) === /\.(divya|kahran)$/.test(id) && (!v.startsWith('no') || id.includes('.'))) && new Set(ids).size === ids.length && !lost.length && !shut.length, 'launch checklist: 10 case studies, ' + ids.length + ' things to tick, ' + Object.keys(T).length + ' ticked' + (lost.length ? '; ticks for nothing: ' + lost.join(', ') : '') + (shut.length ? '; links that do not open: ' + shut.join(', ') : ''));
 }
 
 console.log(bad ? bad + ' failure(s)' : 'site map holds: ' + pages.length + ' items, Work ' + leaves(find('work-branch')).length);
@@ -161,5 +161,20 @@ console.log(bad ? bad + ' failure(s)' : 'site map holds: ' + pages.length + ' it
   test(!gone.length, 'each output the bet scores is an item on the tree' + (gone.length ? ': not ' + gone : ''));
   const lost = BET.outputs.flatMap(o => [o.img, o.url]).filter(f => !/^https?:/.test(f) && !fs.existsSync(path.join(here, f)));
   test(!lost.length, 'each output has its picture and its page' + (lost.length ? ': not ' + lost : ''));
+}
+// The Motion Jigsaw privacy page is locked (Divya, 15 Dec 2026): its address is in both stores and the game. Its look may change
+// (Study 234); its words, its noindex and its address may not, and it may load nothing from outside its own folder.
+{
+  const here2 = path.join(__dirname, '..'), page = path.join(here2, 'iterations', '234', 'privacy.html');
+  const live = spawnSync('git', ['show', 'origin/main:motion-jigsaw/privacy/index.html'], { cwd: here2, encoding: 'utf8' });
+  const was = live.status === 0 ? live.stdout : fs.readFileSync(path.join(here2, 'iterations', '234', 'live.html'), 'utf8');
+  const words = h => h.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').split(/\s+/).filter(Boolean);
+  const now = fs.readFileSync(page, 'utf8'), a = words(was), b = words(now); let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  test(a.length === b.length && i === a.length, 'privacy page: every one of its ' + a.length + ' words as on the live page' + (i < a.length || a.length !== b.length ? ' (first difference at word ' + i + ': "' + a.slice(i, i + 5).join(' ') + '" against "' + b.slice(i, i + 5).join(' ') + '")' : ''));
+  test(/<meta name="robots" content="noindex">/.test(now), 'privacy page: noindex kept');
+  const out = [...now.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => !/^(#|mailto:|assets\/[\w.-]+$|https:\/\/joyus\.studio\/$)/.test(u) || (/^assets\//.test(u) && !fs.existsSync(path.join(path.dirname(page), u))));
+  test(!out.length && !/url\((?!'assets\/)/.test(now), 'privacy page: loads only its own assets/' + (out.length ? ': not ' + out : ''));
+  const LK = JSON.parse(fs.readFileSync(path.join(__dirname, 'links.json'), 'utf8')).links;
+  test(LK.filter(l => l.path === '/motion-jigsaw/privacy/').length === 1, 'privacy page: its address is still /motion-jigsaw/privacy/');
 }
 process.exitCode = bad ? 1 : 0;

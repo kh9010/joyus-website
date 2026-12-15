@@ -24,7 +24,7 @@ const types = {
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
   '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4',
-  '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.woff': 'font/woff',
+  '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
 };
 http.createServer((req, res) => {
   let pathname;
@@ -40,6 +40,20 @@ http.createServer((req, res) => {
   // (studies/words-desk/seen-193.json, 14 Dec), through the same file
   if (pathname === '/api/study-193/note' || pathname === '/api/study-193/notes' || pathname === '/api/study-193/tried' || pathname === '/api/study-193/seen') { require('./iterations/193/note.cjs')(req, res); return; }
   // the Site map tab's launch checklist: one tick saved at a time (sitemap/launch-ticks.json)
+  // every page's own address (sitemap/links.json, Divya 15 Dec): the same path as on joyus.studio opens that page's newest study
+  // the address never changes to a study's (Divya, 15 Dec: "When I click on that, it takes me to an iteration"). A case study is a folder of its own,
+  // served from there; a single page (home, all work, privacy, not found) is served with its folder as its base, so its pictures still load.
+  { const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'sitemap', 'links.json'), 'utf8')).links, bare = (x) => x.replace(/\/$/, '') || '/', p = bare(pathname), at = (l) => bare(l.local || l.path);
+    const one = (l, code) => fs.readFile(path.join(root, l.opens), 'utf8', (err, h) => { if (err) { res.writeHead(404).end('Not found'); return; }
+      res.writeHead(code, { 'Content-Type': types['.html'], 'Cache-Control': 'no-store' });
+      res.end(h.replace(/href="#/g, 'href="' + pathname.replace(/"/g, '') + '#').replace(/<head>/i, '<head><base href="' + l.opens.replace(/[^/]*$/, '') + '">')); });
+    const cases = L.filter(l => l.opens.endsWith('/')), dir = cases.find(l => p === at(l) || pathname.startsWith(at(l) + '/'));
+    if (dir) { if (pathname === at(dir)) { res.writeHead(302, { Location: pathname + '/' }).end(); return; } pathname = dir.opens + pathname.slice(at(dir).length + 1); }
+    else if (pathname.startsWith('/shared/') && cases[0]) pathname = path.posix.dirname(bare(cases[0].opens)) + pathname;   // what the case studies share
+    else {
+      const hit = L.find(l => at(l) === p && l.path !== 'any other'); if (hit) { one(hit, 200); return; }
+      // any other address outside the studies, as on joyus.studio, shows the not-found page
+      if (!/^\/(studies|api)(\/|$)/.test(pathname) && !fs.existsSync(path.resolve(root, '.' + pathname))) { one(L.find(l => l.path === 'any other'), 404); return; } } }
   if (pathname === '/api/launch') { require('./sitemap/launch.cjs')(req, res); return; }
   if (pathname === '/') { res.writeHead(302, { Location: '/studies/' }).end(); return; }
   if (pathname.endsWith('/')) pathname += 'index.html';

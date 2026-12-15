@@ -154,12 +154,16 @@ tr.bm-blank td.bq, tr.bm-blank td.bk { color: var(--wait) }
 .ln { display: flex; gap: 11px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; line-height: 1.4 } .ln span { flex: 1 } .ln em { padding-top: 3px }
 .ln:has(:checked) span { color: var(--ink-2) }
 .llive { columns: 2; column-gap: 48px } .llive .ln { break-inside: avoid }
+.lcases .say { width: 30px; height: 30px; margin: 6px auto; display: block; border: 1px solid var(--line); border-radius: 50%; background: #fff; font: 600 15px/1 inherit; cursor: pointer; color: #fff }
+.lcases .say[data-say="yes"] { background: #1f9d6b; border-color: #1f9d6b } .lcases .say[data-say="no"] { background: #d64545; border-color: #d64545 }
+.lcases .say[data-say="gone"] { color: #a35a00; border: 1.5px dashed #a35a00 } .lcases .ap { border-left: 1px solid var(--line) }
+.lhow { margin: 0 0 8px; font-size: 13px; color: var(--ink-2) }
 .lcases { width: 100%; border-collapse: collapse } .lcases th { text-align: left; font-weight: 400; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line) }
 .lcases th { background: none } .lcases tbody a { font-weight: 600 } .lcases tbody span { color: var(--ink-2) } .lcases small { display: block; font-size: 13px; color: var(--wait) }
 .lcases thead th { font-size: 13px; font-weight: 600; border-color: var(--ink); vertical-align: bottom; line-height: 1.3 } .lcases thead em { display: block }
-.lcases thead th + th, .lcases td { width: 13%; text-align: center; padding: 0 } .lcases thead th + th { padding-bottom: 8px } .lcases td { border-bottom: 1px solid var(--line) } .lcases td label { display: flex; justify-content: center; padding: 10px 0; cursor: pointer }
+.lcases thead th + th, .lcases td { width: 11%; text-align: center; padding: 0 } .lcases thead th + th { padding-bottom: 8px } .lcases td { border-bottom: 1px solid var(--line) } .lcases td label { display: flex; justify-content: center; padding: 10px 0; cursor: pointer }
 .lerr { color: var(--wait); margin: 12px 0 0 }
-@media (max-width: 720px) { .lhome { grid-template-columns: minmax(0, 1fr) } .llive { columns: 1 } .lcases small { display: block; margin: 2px 0 0 } .lcases tbody span { display: block; font-size: 13px } .lcases thead th { font-size: 11.5px } .lcases thead em { font-size: 11px } .lcases thead th + th, .lcases td { width: 16.5% } }
+@media (max-width: 720px) { .lhome { grid-template-columns: minmax(0, 1fr) } .llive { columns: 1 } .lcases small { display: block; margin: 2px 0 0 } .lcases tbody span { display: block; font-size: 13px } .lcases thead th { font-size: 11.5px } .lcases thead em { font-size: 11px } .lcases thead th + th, .lcases td { width: 12.5% } }
 </style></head><body><main>
 <h1>Site map</h1>
 <div id="launch"></div>

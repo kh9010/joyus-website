@@ -1,11 +1,29 @@
-// The launch checklist's ticks: POST /api/launch {id, on} changes one line of launch-ticks.json (mounted in ../server.cjs).
+// The launch checklist's ticks: POST /api/launch {id, on} (or, for a case study's part, {id, say: 'yes' | 'no' | null}) changes one line of launch-ticks.json (mounted in ../server.cjs).
 // Read fresh before each write, only that id changed, a temp file then a rename, sorted so two people's ticks merge in git.
+//
+// Approvals (Divya, 15 Dec 2026): each case study is "Approved by Divya" and "Approved by Kahran". "If one of us makes a change, then that approval is
+// gone. Then it has to go through the approval cycle again." So an approval is kept with a fingerprint of the case study as it was when approved
+// ("2026-12-15 @1a2b3c4d5e"): every file in its folder, and its homepage question, answers and picture (home.json, written there by the build).
+// Change any of them and the fingerprint no longer matches: both approvals are gone until each person gives theirs again. Nobody clears them by hand,
+// and nobody writes one into launch-ticks.json for someone else. GET /api/launch returns today's fingerprints.
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const at = f => path.join(__dirname, f);
 const read = f => JSON.parse(fs.readFileSync(at(f), 'utf8'));
 const ids = L => [...L.home.flatMap(s => s.items.map(i => i.id)), ...L.cases.flatMap(c => L.steps.map(s => c.id + '.' + s[0])), ...L.live.map(i => i.id)];
+const APPROVE = ['divya', 'kahran'];
+// the same on every machine: names in order, and Windows line endings read as plain ones
+const TEXT = /\.(html|css|js|json|svg|txt)$/i;
+function print(c) {
+  const dir = at(c.dir); if (!fs.existsSync(dir)) return 'no page'; const h = crypto.createHash('sha256');
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap(e => e.name.startsWith('.') ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  for (const f of walk(dir)) { const b = fs.readFileSync(f); h.update(path.relative(dir, f).replace(/\\/g, '/') + '\0'); h.update(TEXT.test(f) ? b.toString('utf8').replace(/\r\n/g, '\n') : b); h.update('\0'); }
+  return h.digest('hex').slice(0, 10);
+}
+const prints = L => Object.fromEntries(L.cases.map(c => [c.id, print(c)]));
 module.exports = (req, res) => {
+  if (req.method === 'GET') { let out; try { out = JSON.stringify(prints(read('launch.json'))); } catch (e) { res.writeHead(500).end(e.message); return; } res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(out); return; }
   if (req.method !== 'POST') { res.writeHead(405).end(); return; }
   if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) { res.writeHead(403).end(); return; }
   let body = '';
@@ -14,14 +32,17 @@ module.exports = (req, res) => {
     if (res.headersSent) return;
     let m; try { m = JSON.parse(body); } catch { res.writeHead(400).end(); return; }
     try {
-      if (!m || typeof m.on !== 'boolean' || !ids(read('launch.json')).includes(m.id)) { res.writeHead(400).end('send {id, on}'); return; }
-      const t = read('launch-ticks.json');
-      if (m.on) t[m.id] = t[m.id] || new Date().toISOString().slice(0, 10); else delete t[m.id];
+      const L = read('launch.json'), c = m && L.cases.find(x => L.steps.some(s => x.id + '.' + s[0] === m.id));
+      const ok = m && ids(L).includes(m.id) && (c ? [null, 'yes', 'no'].includes(m.say) : typeof m.on === 'boolean');
+      if (!ok) { res.writeHead(400).end(c ? 'send {id, say: yes | no | null}' : 'send {id, on}'); return; }
+      const t = read('launch-ticks.json'), day = new Date().toISOString().slice(0, 10), mark = c && APPROVE.includes(m.id.split('.')[1]) ? ' @' + print(c) : '';
+      if (c) { if (m.say) t[m.id] = (m.say === 'no' ? 'no ' : '') + day + mark; else delete t[m.id]; }
+      else if (m.on) t[m.id] = t[m.id] || day; else delete t[m.id];
       const tmp = at('launch-ticks.json.tmp');
       fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1) + '\n');
       fs.renameSync(tmp, at('launch-ticks.json'));
-      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ id: m.id, on: m.on }));
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ id: m.id, on: m.on, say: m.say, tick: t[m.id] || null }));
     } catch (e) { res.writeHead(500).end(e.message); }
   });
 };
-module.exports.ids = ids;
+Object.assign(module.exports, { ids, print, prints, APPROVE });
