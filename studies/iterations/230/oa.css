@@ -1,0 +1,12 @@
+/* 230 A: the answers handwritten (228 version 1). */
+.work { position: relative }
+svg.ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3 }
+svg.ink path { fill: none; stroke-linecap: round; stroke-linejoin: round }
+.opts { gap: 16px; margin-top: 26px }
+.opts button { font-family: 'Caveat', cursive; font-weight: 500; font-size: clamp(25px, 2.15vw, 34px); line-height: 1.02; color: #4a4a52 }
+.opts button .dot, .opts button .tagline { display: none }
+.opts button .t, .opts button.ours .t { background: none; color: inherit; padding: 0; margin: 0 }
+.opts button.ours { color: var(--mark, #222); font-weight: 700 }
+.opts button.theirs .t { text-decoration: none }
+.opts.decided button:not(.ours):not(.theirs) { color: #4a4a52 }
+.opts button:hover { color: #222 }

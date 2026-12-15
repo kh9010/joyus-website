@@ -9,7 +9,26 @@
 </style></head><body><div class="shell"><aside><div><h1>Joyus homepage</h1></div>
 <nav class="modes" aria-label="Mode"><a href="#" data-mode="studies">Studies</a><a href="sitemap/index.html" target="study" data-mode="sitemap">Site map</a></nav>
 <nav class="history" aria-label="Study history">
-<a href="iterations/212/index.html" target="study" aria-current="page"><strong>212 / The homepage with his questions, and his words on every page</strong><small>14 December 2026</small></a>
+<a href="iterations/231/index.html" target="study" aria-current="page"><strong>231 / Handwritten, finer; the strip as one row</strong><small>15 December 2026</small></a>
+<a href="iterations/230/index.html" target="study"><strong>230 / The answers, three ways</strong><small>15 December 2026</small></a>
+<a href="iterations/229/index.html" target="study"><strong>229 / The picture through a pebble</strong><small>15 December 2026</small></a>
+<a href="iterations/228/index.html" target="study"><strong>228 / The questions, two versions on the homepage</strong><small>15 December 2026</small></a>
+<a href="iterations/227/index.html" target="study"><strong>227 / Pratham, as a case page</strong><small>15 December 2026</small></a>
+<a href="iterations/226/index.html" target="study"><strong>226 / The questions, four ways</strong><small>15 December 2026</small></a>
+<a href="iterations/225/index.html" target="study"><strong>225 / Pratham, smoother</strong><small>15 December 2026</small></a>
+<a href="iterations/224/index.html" target="study"><strong>224 / Pratham, the case study, scrolled</strong><small>15 December 2026</small></a>
+<a href="iterations/223/index.html" target="study"><strong>223 / Pratham, for the case study</strong><small>15 December 2026</small></a>
+<a href="iterations/222/index.html" target="study"><strong>222 / Pratham, their survey, moving</strong><small>15 December 2026</small></a>
+<a href="iterations/221/index.html" target="study"><strong>221 / Pratham, modelled, then rendered pass by pass</strong><small>15 December 2026</small></a>
+<a href="iterations/220/index.html" target="study"><strong>220 / Pratham, one decision at a time</strong><small>15 December 2026</small></a>
+<a href="iterations/219/index.html" target="study"><strong>219 / In pebbles</strong><small>14 December 2026</small></a>
+<a href="iterations/218/index.html" target="study"><strong>218 / Not found</strong><small>14 December 2026</small></a>
+<a href="iterations/217/index.html" target="study"><strong>217 / The homepage, ready to test</strong><small>14 December 2026</small></a>
+<a href="iterations/216/index.html" target="study"><strong>216 / Tatsam, one picture</strong><small>14 December 2026</small></a>
+<a href="iterations/215/index.html" target="study"><strong>215 / Purple and yellow, brighter</strong><small>14 December 2026</small></a>
+<a href="iterations/214/index.html" target="study"><strong>214 / Tatsam in the homepage's fonts and colours</strong><small>14 December 2026</small></a>
+<a href="iterations/213/index.html" target="study"><strong>213 / The homepage's fonts and colours</strong><small>14 December 2026</small></a>
+<a href="iterations/212/index.html" target="study"><strong>212 / The homepage with his questions, and his words on every page</strong><small>14 December 2026</small></a>
 <a href="iterations/211/index.html" target="study"><strong>211 / Pratham: the touchpoints, and what people took from them</strong><small>10 December 2026</small></a>
 <a href="iterations/210/index.html" target="study"><strong>210 / Pratham: why people come, and why they stay</strong><small>10 December 2026</small></a>
 <a href="iterations/209/index.html" target="study"><strong>209 / The homepage, three ways the stones are alive</strong><small>8 December 2026</small></a>
@@ -223,5 +242,5 @@
 <a href="iterations/01/index.html" target="study"><strong>01 / Where we started</strong><small>22 September 2026</small></a>
 </nav>
 </aside>
-<iframe title="Study" name="study" src="iterations/212/index.html"></iframe></div>
+<iframe title="Study" name="study" src="iterations/231/index.html"></iframe></div>
 <script>document.querySelectorAll('.history a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.history a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','page');}));</script><script>/* Site map tab (2 Nov 2026), after Motion Jigsaw's: the map in the same frame; Studies returns to the study last chosen; #sitemap opens on it */(function(){var modes=document.querySelectorAll('.modes a'),hist=document.querySelector('.history'),fr=document.querySelector('iframe[name=study]');function mode(m){modes.forEach(function(x){x.toggleAttribute('aria-current',x.dataset.mode===m)});hist.style.display=m==='studies'?'':'none';}modes[0].addEventListener('click',function(e){e.preventDefault();var cur=document.querySelector('.history a[aria-current]')||document.querySelector('.history a');fr.src=cur.getAttribute('href');mode('studies');history.replaceState(null,'',location.pathname);});modes[1].addEventListener('click',function(){mode('sitemap');history.replaceState(null,'','#sitemap');});function fromHash(){if(location.hash==='#sitemap'){fr.src=modes[1].getAttribute('href');mode('sitemap');}}fromHash();addEventListener('hashchange',fromHash);})();</script></body></html>

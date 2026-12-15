@@ -90,7 +90,8 @@ for (const d of folders) {
     imgs++;
     // PNG (wireframe screenshots) or JPEG (reference captures of other sites, Studies 14–15)
     const sig = buf.subarray(0, 4).toString('hex');
-    if (!(sig === '89504e47' || sig.startsWith('ffd8')) || buf.length < 5000) { badImgs++; fail(d + '/img/' + f + ' is not a real PNG/JPEG (' + buf.length + ' bytes)'); }
+    const webp = sig === '52494646' && buf.subarray(8, 12).toString() === 'WEBP';   // cut-outs with transparency (Study 216)
+    if (!(sig === '89504e47' || sig.startsWith('ffd8') || webp) || buf.length < 5000) { badImgs++; fail(d + '/img/' + f + ' is not a real PNG/JPEG/WebP (' + buf.length + ' bytes)'); }
   }
 }
 if (!badImgs) ok(imgs + ' screenshots are PNGs over 5 KB');

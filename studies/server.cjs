@@ -39,6 +39,8 @@ http.createServer((req, res) => {
   // /tried is his earlier versions of a row (studies/words-desk/tried-193.json), /seen the rows he looked at and kept
   // (studies/words-desk/seen-193.json, 14 Dec), through the same file
   if (pathname === '/api/study-193/note' || pathname === '/api/study-193/notes' || pathname === '/api/study-193/tried' || pathname === '/api/study-193/seen') { require('./iterations/193/note.cjs')(req, res); return; }
+  // the Site map tab's launch checklist: one tick saved at a time (sitemap/launch-ticks.json)
+  if (pathname === '/api/launch') { require('./sitemap/launch.cjs')(req, res); return; }
   if (pathname === '/') { res.writeHead(302, { Location: '/studies/' }).end(); return; }
   if (pathname.endsWith('/')) pathname += 'index.html';
   const file = path.resolve(root, '.' + pathname);

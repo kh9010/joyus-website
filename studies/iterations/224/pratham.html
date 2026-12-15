@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>224 Pratham, the case study, scrolled</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: 'Onest'; font-weight: 100 1000; src: url(../217/fonts/onest.woff2) format('woff2') }
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 100 900; src: url(../217/fonts/bricolagegrotesque.woff2) format('woff2') }
+html, body { margin: 0; background: #fff; font-family: 'Onest', sans-serif }
+/* 224: the story is a scroll. Six pages; the stage stays, and scrolling between two pages plays the change between them, forward or back. */
+.track { height: calc(var(--pages) * 120vh) } .pin { position: sticky; top: 0; height: 100vh; display: grid; place-items: center }
+.home { position: fixed; left: 22px; top: 18px; z-index: 5; display: flex; align-items: center; gap: 10px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 18px; color: #2b2b30; text-decoration: none } .home img { width: 30px }
+.dots { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; z-index: 5 } .dots a { width: 8px; height: 8px; border-radius: 50%; background: #d3d3d8; transition: background-color .3s, transform .3s } .dots a.on { background: #ffc608; transform: scale(1.4) }
+.cap .tags { display: block; margin-top: 1.6cqw; font-size: 1.05cqw; line-height: 1.6; color: #6a6a72; font-weight: 400 }
+.stage { position: relative; width: min(100vw, 160vh); aspect-ratio: 16 / 10; margin: 0 auto; background: #fff; overflow: hidden; container-type: inline-size }
+canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.cap { position: absolute; left: 5cqw; top: 5cqw; width: 40cqw; margin: 0 }
+.cap small { display: block; margin-bottom: .9cqw; font-size: 1.15cqw; font-weight: 600; color: #e0218a }
+.cap b { display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 2.35cqw; line-height: 1.16; letter-spacing: -.02em; color: #2b2b30 }
+.wd { display: inline-block; transform: scale(0); transition: transform .5s cubic-bezier(.2,.8,.2,1) } .wd.up { transform: none }
+.note { position: absolute; clip-path: inset(0 100% 0 0) }
+.src { position: absolute; left: 5cqw; bottom: 3.4cqw; margin: 0; font-size: 1cqw; color: #8a8a92 }
+</style>
+</head>
+<body>
+<a class="home" href="../219/home.html"><img src="../215/j.svg" alt="">joyus</a><nav class="dots" id="dots" aria-label="Pages"></nav>
+<div class="track" id="track"><div class="pin"><div class="stage" id="stage"><canvas id="c"></canvas><div class="cap" id="cap"><small></small><b></b></div>
+<img class="note" id="arrow" src="img/arrow.png" alt="" style="left:29.5cqw;top:44cqw;width:9cqw"><img class="note" id="note" src="img/note-insight.png" alt="insight emerged: higher value, poorly scalable experience were key to forming the highest value relationships with donors" style="left:5cqw;top:40cqw;width:24cqw">
+<p class="src">From Joyus's work with Pratham USA: the deck's words and the donor survey (one dot is one in a hundred answers). The few who opened, first, are drawn, not counted.</p></div></div></div>
+<script type="module" src="pratham.js"></script>
+</body>
+</html>
