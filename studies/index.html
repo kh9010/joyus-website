@@ -9,7 +9,9 @@
 </style></head><body><div class="shell"><aside><div><h1>Joyus homepage</h1></div>
 <nav class="modes" aria-label="Mode"><a href="#" data-mode="studies">Studies</a><a href="sitemap/index.html" target="study" data-mode="sitemap">Site map</a></nav>
 <nav class="history" aria-label="Study history">
-<a href="iterations/249/index.html" target="study" aria-current="page"><strong>249 / About: edited down</strong><small>16 December 2026</small></a>
+<a href="iterations/251/index.html" target="study" aria-current="page"><strong>251 / Metro Museum, the words redrafted</strong><small>16 December 2026</small></a>
+<a href="iterations/250/index.html" target="study"><strong>250 / Metro Museum, one walk</strong><small>16 December 2026</small></a>
+<a href="iterations/249/index.html" target="study"><strong>249 / About: edited down</strong><small>16 December 2026</small></a>
 <a href="iterations/248/index.html" target="study"><strong>248 / The homepage, with Kahran's picks</strong><small>16 December 2026</small></a>
 <a href="iterations/247/index.html" target="study"><strong>247 / Homepage questions that make you stop</strong><small>16 December 2026</small></a>
 <a href="iterations/246/index.html" target="study"><strong>246 / The questions, and the pages again</strong><small>16 December 2026</small></a>
@@ -260,5 +262,5 @@
 <a href="iterations/01/index.html" target="study"><strong>01 / Where we started</strong><small>22 September 2026</small></a>
 </nav>
 </aside>
-<iframe title="Study" name="study" src="iterations/249/index.html"></iframe></div>
+<iframe title="Study" name="study" src="iterations/251/index.html"></iframe></div>
 <script>document.querySelectorAll('.history a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.history a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','page');}));</script><script>/* Site map tab (2 Nov 2026), after Motion Jigsaw's: the map in the same frame; Studies returns to the study last chosen; #sitemap opens on it */(function(){var modes=document.querySelectorAll('.modes a'),hist=document.querySelector('.history'),fr=document.querySelector('iframe[name=study]');function mode(m){modes.forEach(function(x){x.toggleAttribute('aria-current',x.dataset.mode===m)});hist.style.display=m==='studies'?'':'none';}modes[0].addEventListener('click',function(e){e.preventDefault();var cur=document.querySelector('.history a[aria-current]')||document.querySelector('.history a');fr.src=cur.getAttribute('href');mode('studies');history.replaceState(null,'',location.pathname);});modes[1].addEventListener('click',function(){mode('sitemap');history.replaceState(null,'','#sitemap');});function fromHash(){if(location.hash==='#sitemap'){fr.src=modes[1].getAttribute('href');mode('sitemap');}}fromHash();addEventListener('hashchange',fromHash);})();</script></body></html>
