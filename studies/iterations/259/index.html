@@ -4,14 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>259 / The line and the bios, for Divya — Joyus — Studies</title>
+<title>259 / Under We are Joyus, in Kahran's words — Joyus — Studies</title>
 <link rel="stylesheet" href="../../study.css">
+<style>
+.lines { display: grid; gap: 8px; margin: 0 0 20px }
+.lines button { font: inherit; text-align: left; padding: 10px 14px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer }
+.lines button[aria-pressed=true] { border-color: var(--ink); background: var(--surface-2) }
+.lines button:focus-visible { outline: 3px solid #315da8; outline-offset: 2px }
+iframe { display: block; width: 100%; height: 820px; border: 1px solid var(--line) }
+</style>
 </head>
 <body>
 <main>
-<h1>The line and the bios, for Divya</h1>
-<h2><a href="site/index.html" target="_blank">The line under We are Joyus</a></h2>
-<h2><a href="site/index.html#about" target="_blank">The two bios</a></h2>
+<h1>You've just landed. Does this make you look at the next thing?</h1>
+<div class="lines"><button type="button" data-k="a" aria-pressed=true>A design, strategy and storytelling firm. We work with people who care about their business and want to see it do better, whether it's brand new, years in, or has gotten stuck.</button><button type="button" data-k="b" aria-pressed=false>A design, strategy and storytelling firm. We work with people who care about what they're building and want to see it do better, whether it's brand new, years in, or has gotten stuck.</button></div>
+<iframe title="The homepage with the chosen line" src="site/index.html?line=a"></iframe>
+<h2>The three they came from, and two to compare</h2>
+<div class="lines"><button type="button" data-k="c" aria-pressed=false>A design, strategy and storytelling firm. We work with people who are trying to grow their business, whether they're early on, years in, or running one that's gotten stuck.</button><button type="button" data-k="d" aria-pressed=false>We work with people who care about their business and want to see it do better, whether it's brand new, years in, or stuck. We're a design, strategy and storytelling firm.</button><button type="button" data-k="e" aria-pressed=false>You care about your business and you want it to do better. Maybe it's new, maybe it's been running for years and got stuck. That's who we work with, through design, strategy and storytelling.</button><button type="button" data-k="none" aria-pressed=false>No line at all</button><button type="button" data-k="now" aria-pressed=false>What is on the site now</button></div>
 </main>
+<script>
+var bs = document.querySelectorAll('.lines button'), f = document.querySelector('iframe');
+bs.forEach(function (b) { b.addEventListener('click', function () { bs.forEach(function (x) { x.setAttribute('aria-pressed', x === b) }); f.src = 'site/index.html?line=' + b.dataset.k; f.scrollIntoView({ block: 'center' }) }) });
+</script>
 </body>
 </html>
