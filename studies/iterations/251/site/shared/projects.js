@@ -10,7 +10,7 @@ export const KINDS = [
 const LIST = [
   {
     id: "tatsam", folder: "tatsam", client: "Tatsam", title: "Tatsam", label: "Tatsam, branding", kind: "brand", what: "Brand identity",
-    q: "How do you get people to trust you when they've never heard of you?",
+    q: "How do you earn trust when no one has heard of you?",
     opts: [
       "Look official, like a clinic",
       "Look calm and warm, so they feel at ease",
@@ -20,9 +20,9 @@ const LIST = [
   },
   {
     id: "secret-senses", folder: "secret-senses-branding", client: "Secret Senses", title: "Secret Senses branding", label: "Secret Senses branding", kind: "brand", what: "Branding",
-    q: "All you have is a name. Where do you start?",
+    q: "All you have is a name. What do you do first?",
     opts: [
-      "Paint one letter by hand, and grow the rest from it",
+      "Paint its first letter by hand",
       "Photograph the ingredients",
       "Find a typeface you love"
     ],
@@ -30,23 +30,23 @@ const LIST = [
   },
   {
     id: "ss-packaging", folder: "secret-senses-packaging", client: "Secret Senses", title: "Secret Senses packaging", label: "Secret Senses packaging", kind: "brand", what: "Packaging",
-    q: "How do you make every product look different, but still like one brand?",
+    q: "How do you make each product different, but still one brand?",
     opts: [
-      "The same label, in different colors",
-      "The same painted style, with different flowers on each",
-      "The same big logo on all of them"
+      "Change the color, and keep everything else",
+      "Paint different flowers for each, in one style",
+      "Change the bottle, and keep the label"
     ],
     ours: 1, kindTag: "Packaging design", tags: ["India","Hair care","Packaging design","Label design","Illustration","Pattern"]
   },
   {
     id: "agemo-design", folder: "agemo-product-design", client: "Agemo", title: "Agemo product design", label: "Agemo product design", kind: "web", what: "Product design",
-    q: "How do you keep it simple for beginners without boring the experts?",
+    q: "How much do you show someone on the first screen?",
     opts: [
-      "Build a simple mode and an expert mode",
-      "Put it all on one page, with more detail as you read",
-      "Design for beginners, and let the experts figure it out"
+      "Only the basics, so nobody gets lost",
+      "Everything, so the experts can get going",
+      "A little, with more detail as they read"
     ],
-    ours: 1, kindTag: "Product design", tags: ["UK","GenAI","Product design","Onboarding","Wireframes"]
+    ours: 2, kindTag: "Product design", tags: ["UK","GenAI","Product design","Onboarding","Wireframes"]
   },
   {
     id: "ewc", folder: "east-west-club", client: "East West Club", title: "East West Club", label: "East West Club, strategy", kind: "strategy", what: "Strategy",
@@ -92,7 +92,7 @@ const LIST = [
     id: "gliitch", folder: "gliitch", client: "Gliitch", title: "Gliitch", label: "Gliitch, branding", kind: "brand", what: "Brand identity",
     q: "How do you get noticed without getting in the way?",
     opts: [
-      "Put a big logo on everything",
+      "Put your logo next to the client's",
       "Make a small mark that fits on anything",
       "Leave your name off, and let the work speak"
     ],
@@ -110,10 +110,10 @@ const LIST = [
   },
   {
     id: "agemo-story", folder: "agemo-storytelling", client: "Agemo", title: "Agemo storytelling", label: "Agemo storytelling", kind: "story", what: "Storytelling",
-    q: "How do you explain your product when there's nothing else like it?",
+    q: "How do you stop a new idea sounding like one more app?",
     opts: [
-      "Compare it to something people already know",
-      "Come up with a new name for it",
+      "Talk about the job it takes off your hands",
+      "Give it a name of its own",
       "Explain how it works"
     ],
     ours: 0, kindTag: "Storytelling", tags: ["UK","GenAI","Storytelling","Positioning","Messaging","Copywriting"]
