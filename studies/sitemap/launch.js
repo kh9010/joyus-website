@@ -15,12 +15,16 @@
   const n = k => '<b class="lc" data-c="' + k + '"></b>';
   box.innerHTML = '<div class="lt"><h2>Launch checklist, V1</h2>' + n('all') + '</div><div class="lbar"><i></i></div>'
     + '<details open data-g="home"><summary>Homepage ' + n('home') + '</summary><div class="lhome">' + L.home.map(s => '<section data-g="' + s.id + '"><h3>' + esc(s.name) + ' ' + n(s.id) + '</h3>' + s.items.map(row).join('') + '</section>').join('') + '</div></details>'
-    + '<details open data-g="cases"><summary>Case studies, one at a time ' + n('cases') + '</summary><p class="lhow">Tap once for yes, again for no, again to clear. A change to a case study clears both approvals (\u21bb).</p><table class="lcases"><thead><tr><th></th>' + L.steps.map((s, i) => '<th' + (i === 4 ? ' class="ap"' : '') + '>' + s[1] + '</th>').join('') + '</tr></thead><tbody>'
-    + L.cases.map(c => '<tr data-g="' + c.id + '"><th><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.name) + '</a> <span>' + esc(c.what) + '</span>' + (c.note ? '<small>' + esc(c.note) + '</small>' : '') + '</th>' + L.steps.map((s, i) => '<td' + (i === 4 ? ' class="ap"' : '') + '>' + say(c.id + '.' + s[0], c.name + ' ' + c.what + ': ' + s[1]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></details>'
+    + '<details open data-g="cases"><summary>Case studies, one at a time ' + n('cases') + '</summary><p class="lhow">Tap once for yes, again for no, again to clear. The approvals open when everything to their left is done. A change to a case study clears both (\u21bb).</p><table class="lcases"><thead><tr><th></th>' + L.steps.map((s, i) => '<th' + (s[0] === 'divya' ? ' class="ap"' : '') + '>' + s[1] + '</th>').join('') + '</tr></thead><tbody>'
+    + L.cases.map(c => '<tr data-g="' + c.id + '"><th><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.name) + '</a> <span>' + esc(c.what) + '</span>' + (c.note ? '<small>' + esc(c.note) + '</small>' : '') + '</th>' + L.steps.map((s, i) => '<td' + (s[0] === 'divya' ? ' class="ap"' : '') + '>' + say(c.id + '.' + s[0], c.name + ' ' + c.what + ': ' + s[1]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></details>'
     + '<details open data-g="live"><summary>Going live ' + n('live') + '</summary><div class="llive">' + L.live.map(row).join('') + '</div></details>'
     + (L.next ? '<details open><summary>Next version</summary><div class="llive">' + L.next.map(x => '<p class="ln"><span><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a></span></p>').join('') + '</div></details>' : '')
     + '<p class="lerr" role="status"></p>';
+  // the approvals open only when everything to their left is a yes; take one of those back and they go
+  const lock = () => box.querySelectorAll('.lcases tbody tr').forEach(r => { const b = [...r.querySelectorAll('.say')], right = b.filter(x => /\.(divya|kahran)$/.test(x.dataset.id)), open = b.every(x => right.includes(x) || x.dataset.say === 'yes');
+    right.forEach(x => { x.disabled = !open; if (!open) { x.dataset.say = ''; x.textContent = ''; } x.title = open ? (x.dataset.say === 'gone' ? 'Changed since. Needs approving again.' : '') : 'Opens when everything to the left is done.'; }); });
   const count = () => {
+    lock();
     const of = el => { const a = [...el.querySelectorAll('input, .say')]; return [a.filter(x => x.checked || x.dataset.say === 'yes').length, a.length]; };
     box.querySelectorAll('[data-c]').forEach(b => { const g = b.dataset.c === 'all' ? box : box.querySelector('[data-g="' + b.dataset.c + '"]'), [d, t] = of(g); b.textContent = d + ' of ' + t; b.classList.toggle('full', d === t); });
     const [d, t] = of(box); box.querySelector('.lbar i').style.width = d / t * 100 + '%';

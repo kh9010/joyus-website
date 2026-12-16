@@ -18,6 +18,10 @@ const read = (p) => fs.readFileSync(path.join(here, p), 'utf8');
 const exists = (p) => fs.existsSync(path.join(here, p));
 const git = (...args) => spawnSync('git', args, { cwd: repo, encoding: 'buffer' });
 
+// 0. the website: every page's repeated parts up to date, and nothing in it that comes from outside site/
+console.log('website');
+{ const r = spawnSync(process.execPath, [path.join(repo, 'site-parts', 'stamp.mjs'), '--check'], { encoding: 'utf8' }), t = (r.stdout + r.stderr).trim(); r.status === 0 ? ok('site/: ' + t) : fail('site/: ' + t); }
+
 // 1. rail
 console.log('rail');
 const rail = read('index.html');

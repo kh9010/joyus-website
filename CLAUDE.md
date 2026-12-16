@@ -30,6 +30,19 @@ Everything else (case studies, ~80 podcast episode pages, 15 essays, comics, hub
 
 The founders are **Kahran Singh** and **Divya Tak** (spelling matters). Podcast transcripts and Kahran's copy, when they come back, are used whole: never "fix" transcript grammar or split his sentences.
 
+## The new website is `site/`; studies come from it
+
+Divya, 16 Dec 2026: "Decouple the website from the studies so that studies are a derivative of the website, not the other way around." On the branch `divya-dec08-homepage` (not live yet):
+
+- **`site/` is the website**: finished files, no build step, exactly what will go online. It loads nothing from `studies/`. Run `node studies/server.cjs`: http://localhost:8794/ is the website, http://localhost:8794/studies/ the studies.
+  - `index.html` + `home.js`; `work/`; a folder per case study, named as its address; `404.html` (paths start at `/`) with its code in `not-found/`; `shared/` (fonts, colours, code, logos, pictures).
+  - `shared/projects.js` is the one list of projects: names, homepage questions and answers, tags. Edit it by hand.
+- **`site-parts/`**: what every page repeats, once: `bar.html`, `say-hi.html`, `foot.html`. Change it there, then `node site-parts/stamp.mjs`, which writes them, the row of projects and the tags into the pages between `<!-- bar -->` marks. Never edit between the marks. `--check` says what is out of date and fails if a page needs a file from outside `site/`.
+- **A decided change** (a word, a fix) goes straight into `site/`. **Something to explore** is a study: `node studies/from-site.cjs "Title" work` makes the next study with its own copy of the website in `iterations/NN/site/`. When it is chosen: `node studies/to-site.cjs NN` lists what it changed, `--go` takes it into the website.
+- Studies up to 243 are the record of how the site was made. Nothing builds from them any more; do not run their `build.mjs` to change the site.
+- The privacy page is not in `site/`: it stays in `motion-jigsaw/privacy/`, locked. Whatever publishes `site/` must also carry `main`'s version of that folder at the same address.
+- **Hosting:** the plan is to move joyus.studio's DNS from Squarespace and the site from GitHub Pages to Netlify, then make the repo private. Not done; not before the privacy page answers at its address on the new host.
+
 ## The homepage studies (where the page is designed)
 
 The page is designed as numbered **studies** on the branch **`divya-oct06-coming-soon`**, in `studies/` (not on `main`): `node studies/server.cjs` → http://localhost:8794/studies/ (a rail of `studies/iterations/NN`, newest first). **Read `studies/HANDOFF.md` first** on that branch: what each study decided, what is open, the rules.
@@ -41,7 +54,7 @@ The page is designed as numbered **studies** on the branch **`divya-oct06-coming
 
 ### Approvals: a change clears them
 
-Approvals on the launch checklist (Divya, 15 Dec 2026: "If one of us makes a change, then that approval is gone. Then it has to go through the approval cycle again. Karan's thing also needs to know this"). Each case study has two columns, **Approved by Divya** and **Approved by Kahran**. An approval is stored with a fingerprint of the case's folder (`studies/iterations/242/<address>/`, which includes its homepage question, answers and picture in `home.json`). **Any change to the page, by anyone or any Claude session, clears both approvals by itself, and both people approve again.** So: do not edit an approved page for a small tidy-up without saying so; after a change, tell the person that the approvals are gone; never write or restore an approval for either of them. The shared files (`242/shared/`: the bar, the summary, the form, the footer) are outside the fingerprint: a change there has to be told to both.
+Approvals on the launch checklist (Divya, 15 Dec 2026: "If one of us makes a change, then that approval is gone. Then it has to go through the approval cycle again. Karan's thing also needs to know this"). Each case study has two columns, **Approved by Divya** and **Approved by Kahran**. They open only when everything to their left on the checklist is a yes (Divya, 16 Dec); the case page copy is Kahran's to approve. An approval is stored with a fingerprint of the case's folder (`site/<address>/`), its entry in `site/shared/projects.js` (homepage question, answers, name, tags) and its pictures. **Any change to the page, by anyone or any Claude session, clears both approvals by itself, and both people approve again.** So: do not edit an approved page for a small tidy-up without saying so; after a change, tell the person that the approvals are gone; never write or restore an approval for either of them. The shared files (`site/shared/` and `site-parts/`: the bar, the form, the footer, the fonts and colours) are outside the fingerprint: a change there has to be told to both.
 
 ## Updating the live page
 

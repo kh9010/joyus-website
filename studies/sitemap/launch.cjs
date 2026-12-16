@@ -3,7 +3,8 @@
 //
 // Approvals (Divya, 15 Dec 2026): each case study is "Approved by Divya" and "Approved by Kahran". "If one of us makes a change, then that approval is
 // gone. Then it has to go through the approval cycle again." So an approval is kept with a fingerprint of the case study as it was when approved
-// ("2026-12-15 @1a2b3c4d5e"): every file in its folder, and its homepage question, answers and picture (home.json, written there by the build).
+// ("2026-12-15 @1a2b3c4d5e"): every file in its folder in site/, its entry in site/shared/projects.js (homepage question, answers, name, tags) and its two
+// pictures. Not what every page repeats (the bar, Say hi, the footer, the row of projects), which is stamped into the page between marks.
 // Change any of them and the fingerprint no longer matches: both approvals are gone until each person gives theirs again. Nobody clears them by hand,
 // and nobody writes one into launch-ticks.json for someone else. GET /api/launch returns today's fingerprints.
 const fs = require('node:fs');
@@ -18,7 +19,9 @@ const TEXT = /\.(html|css|js|json|svg|txt)$/i;
 function print(c) {
   const dir = at(c.dir); if (!fs.existsSync(dir)) return 'no page'; const h = crypto.createHash('sha256');
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap(e => e.name.startsWith('.') ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-  for (const f of walk(dir)) { const b = fs.readFileSync(f); h.update(path.relative(dir, f).replace(/\\/g, '/') + '\0'); h.update(TEXT.test(f) ? b.toString('utf8').replace(/\r\n/g, '\n') : b); h.update('\0'); }
+  const root = path.dirname(dir), folder = path.basename(dir), entry = fs.readFileSync(path.join(root, 'shared', 'projects.js'), 'utf8').replace(/\r\n/g, '\n').split(/\n  \{\n/).find(x => x.includes('folder: "' + folder + '"')) || ''; h.update(entry.split(/\n  \}/)[0]);
+  const id = (entry.match(/id: "([^"]+)"/) || [])[1]; for (const f of ['shared/work/' + id + '.webp', 'shared/work/small/' + id + '.webp']) if (fs.existsSync(path.join(root, f))) h.update(fs.readFileSync(path.join(root, f)));
+  for (const f of walk(dir)) { const b = fs.readFileSync(f); h.update(path.relative(dir, f).replace(/\\/g, '/') + '\0'); h.update(TEXT.test(f) ? b.toString('utf8').replace(/\r\n/g, '\n').replace(/<!-- (bar|say-hi|foot|more)( [\w -]+)? -->[\s\S]*?<!-- \/\1 -->/g, '') : b); h.update('\0'); }
   return h.digest('hex').slice(0, 10);
 }
 const prints = L => Object.fromEntries(L.cases.map(c => [c.id, print(c)]));
@@ -35,7 +38,11 @@ module.exports = (req, res) => {
       const L = read('launch.json'), c = m && L.cases.find(x => L.steps.some(s => x.id + '.' + s[0] === m.id));
       const ok = m && ids(L).includes(m.id) && (c ? [null, 'yes', 'no'].includes(m.say) : typeof m.on === 'boolean');
       if (!ok) { res.writeHead(400).end(c ? 'send {id, say: yes | no | null}' : 'send {id, on}'); return; }
-      const t = read('launch-ticks.json'), day = new Date().toISOString().slice(0, 10), mark = c && APPROVE.includes(m.id.split('.')[1]) ? ' @' + print(c) : '';
+      const t = read('launch-ticks.json'), step = c && m.id.split('.')[1], left = c && L.steps.map(s => s[0]).filter(s => !APPROVE.includes(s)), yes = s => t[c.id + '.' + s] && !String(t[c.id + '.' + s]).startsWith('no');
+      // an approval comes last: only once everything on the left is a yes (Divya, 16 Dec); take one of those back and the approvals go with it
+      if (c && APPROVE.includes(step) && m.say && !left.every(yes)) { res.writeHead(409).end('first everything on the left'); return; }
+      if (c && !APPROVE.includes(step) && m.say !== 'yes') for (const a of APPROVE) delete t[c.id + '.' + a];
+      const day = new Date().toISOString().slice(0, 10), mark = c && APPROVE.includes(m.id.split('.')[1]) ? ' @' + print(c) : '';
       if (c) { if (m.say) t[m.id] = (m.say === 'no' ? 'no ' : '') + day + mark; else delete t[m.id]; }
       else if (m.on) t[m.id] = t[m.id] || day; else delete t[m.id];
       const tmp = at('launch-ticks.json.tmp');

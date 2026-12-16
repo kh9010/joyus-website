@@ -138,9 +138,9 @@ const noFile = [];
 for (const p of D.tree.flatMap(nodes)) for (const h of [...(p.latest ? [p.latest[1]] : []), ...(p.links || []).map(l => l[1]), ...(p.parts || []).map(q => q.href).filter(Boolean)]) {
   if (/^https?:/.test(h)) continue;
   const f = decodeURIComponent(h.split(/[?#]/)[0]);
-  if (!fs.existsSync(path.join(repo, f.endsWith('/') ? f + 'index.html' : f))) noFile.push(p.id + ' → ' + h);
+  const x = f.endsWith('/') ? f + 'index.html' : f; if (!fs.existsSync(path.join(repo, x)) && !fs.existsSync(path.join(repo, 'site', x))) noFile.push(p.id + ' → ' + h);
 }
-const badLatest = D.tree.flatMap(nodes).filter(p => p.latest && !(p.latest.length === 3 && p.latest.every(Boolean) && p.latest[1].includes('/iterations/' + p.latest[0].replace(/\D/g, '').padStart(2, '0') + '/'))).map(p => p.id);
+const badLatest = D.tree.flatMap(nodes).filter(p => p.latest && !(p.latest.length === 3 && p.latest.every(Boolean) && (p.latest[0] === 'Website' ? !p.latest[1].startsWith('/studies/') : p.latest[1].includes('/iterations/' + p.latest[0].replace(/\D/g, '').padStart(2, '0') + '/')))).map(p => p.id);
 test(!badLatest.length, D.tree.flatMap(nodes).filter(p => p.latest).length + ' latest approved links: each names its study, opens in it, and says who approved' + (badLatest.length ? ': not ' + badLatest.join(', ') : ''));
 test(!noFile.length, 'every local link opens' + (noFile.length ? ': ' + noFile.slice(0, 8).join('; ') : ''));
 
@@ -174,7 +174,6 @@ console.log(bad ? bad + ' failure(s)' : 'site map holds: ' + pages.length + ' it
   test(/<meta name="robots" content="noindex">/.test(now), 'privacy page: noindex kept');
   const out = [...now.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => !/^(#|mailto:|assets\/[\w.-]+$|https:\/\/joyus\.studio\/$)/.test(u) || (/^assets\//.test(u) && !fs.existsSync(path.join(path.dirname(page), u))));
   test(!out.length && !/url\((?!'assets\/)/.test(now), 'privacy page: loads only its own assets/' + (out.length ? ': not ' + out : ''));
-  const LK = JSON.parse(fs.readFileSync(path.join(__dirname, 'links.json'), 'utf8')).links;
-  test(LK.filter(l => l.path === '/motion-jigsaw/privacy/').length === 1, 'privacy page: its address is still /motion-jigsaw/privacy/');
+  test(fs.existsSync(path.join(here2, '..', 'motion-jigsaw', 'privacy', 'index.html')) && !fs.existsSync(path.join(here2, '..', 'site', 'motion-jigsaw')), 'privacy page: still in its own locked folder, motion-jigsaw/privacy/, and nowhere in site/');
 }
 process.exitCode = bad ? 1 : 0;

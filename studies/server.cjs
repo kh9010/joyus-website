@@ -1,8 +1,7 @@
-// Serves the homepage studies on http://localhost:8794/studies/.
-// The root is the whole site, not just studies/, so a study can link to the
-// real pages it is talking about (../../../index.html) and they open as they
-// are today. Port 8794 sits next to ueno (8791), metro-museum-unity (8792)
-// and nid-paper (8793).
+// http://localhost:8794/          the website: site/, the same addresses as on joyus.studio
+// http://localhost:8794/studies/  the studies
+// A study that starts from the website (from-site.cjs) holds its own copy of the pages and code in iterations/NN/site/; a picture or a font
+// it has not changed comes from the website. Old studies also link to pages of the old site at the top of the repo: those still open.
 // HOST=<address> serves on another address as well as being started a second time
 // (e.g. HOST=$(tailscale ip -4) to open a study on a phone over Tailscale); the
 // default stays 127.0.0.1, this machine only.
@@ -40,22 +39,19 @@ http.createServer((req, res) => {
   // (studies/words-desk/seen-193.json, 14 Dec), through the same file
   if (pathname === '/api/study-193/note' || pathname === '/api/study-193/notes' || pathname === '/api/study-193/tried' || pathname === '/api/study-193/seen') { require('./iterations/193/note.cjs')(req, res); return; }
   // the Site map tab's launch checklist: one tick saved at a time (sitemap/launch-ticks.json)
-  // every page's own address (sitemap/links.json, Divya 15 Dec): the same path as on joyus.studio opens that page's newest study
-  // the address never changes to a study's (Divya, 15 Dec: "When I click on that, it takes me to an iteration"). A case study is a folder of its own,
-  // served from there; a single page (home, all work, privacy, not found) is served with its folder as its base, so its pictures still load.
-  { const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'sitemap', 'links.json'), 'utf8')).links, bare = (x) => x.replace(/\/$/, '') || '/', p = bare(pathname), at = (l) => bare(l.local || l.path);
-    const one = (l, code) => fs.readFile(path.join(root, l.opens), 'utf8', (err, h) => { if (err) { res.writeHead(404).end('Not found'); return; }
-      res.writeHead(code, { 'Content-Type': types['.html'], 'Cache-Control': 'no-store' });
-      res.end(h.replace(/href="#/g, 'href="' + pathname.replace(/"/g, '') + '#').replace(/<head>/i, '<head><base href="' + l.opens.replace(/[^/]*$/, '') + '">')); });
-    const cases = L.filter(l => l.opens.endsWith('/')), dir = cases.find(l => p === at(l) || pathname.startsWith(at(l) + '/'));
-    if (dir) { if (pathname === at(dir)) { res.writeHead(302, { Location: pathname + '/' }).end(); return; } pathname = dir.opens + pathname.slice(at(dir).length + 1); }
-    else if (pathname.startsWith('/shared/') && cases[0]) pathname = path.posix.dirname(bare(cases[0].opens)) + pathname;   // what the case studies share
-    else {
-      const hit = L.find(l => at(l) === p && l.path !== 'any other'); if (hit) { one(hit, 200); return; }
-      // any other address outside the studies, as on joyus.studio, shows the not-found page
-      if (!/^\/(studies|api)(\/|$)/.test(pathname) && !fs.existsSync(path.resolve(root, '.' + pathname))) { one(L.find(l => l.path === 'any other'), 404); return; } } }
+  // the website. Only what is in site/ is the website; the privacy page has its own locked folder and is shown here in its new look (Study 234)
+  const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } }, site = path.join(root, 'site');
+  if (pathname === '/home' || pathname === '/home/') { res.writeHead(302, { Location: '/' }).end(); return; }   // its address until 16 Dec
+  if (/^\/motion-jigsaw\/privacy(\/|$)/.test(pathname)) { if (!pathname.startsWith('/motion-jigsaw/privacy/')) { res.writeHead(302, { Location: '/motion-jigsaw/privacy/' }).end(); return; } const rest = pathname.slice(23); pathname = '/studies/iterations/234/' + (rest === '' || rest === 'index.html' ? 'privacy.html' : rest); }
+  else if (!/^\/(studies|api)(\/|$)/.test(pathname)) {
+    const at = path.join(site, pathname); if (path.relative(site, at).startsWith('..')) { res.writeHead(404).end(); return; }
+    if (pathname !== '/' && !pathname.endsWith('/') && isFile(path.join(at, 'index.html'))) { res.writeHead(302, { Location: pathname + '/' + new URL(req.url, 'http://localhost').search }).end(); return; }
+    if (pathname !== '/index.html' && isFile(pathname.endsWith('/') ? path.join(at, 'index.html') : at)) pathname = '/site' + pathname;
+    else if (!isFile(path.join(root, pathname.endsWith('/') ? pathname + 'index.html' : pathname))) { fs.readFile(path.join(site, '404.html'), (err, h) => { res.writeHead(404, { 'Content-Type': types['.html'], 'Cache-Control': 'no-store' }).end(h || 'Not found'); }); return; }
+  } else {   // a study's copy of the website
+    const m = pathname.match(/^\/studies\/iterations\/\d+\/site(\/.*)$/); if (m && !isFile(path.join(root, pathname.endsWith('/') ? pathname + 'index.html' : pathname)) && isFile(path.join(site, m[1]))) pathname = '/site' + m[1];
+  }
   if (pathname === '/api/launch') { require('./sitemap/launch.cjs')(req, res); return; }
-  if (pathname === '/') { res.writeHead(302, { Location: '/studies/' }).end(); return; }
   if (pathname.endsWith('/')) pathname += 'index.html';
   const file = path.resolve(root, '.' + pathname);
   const relative = path.relative(root, file);
@@ -65,4 +61,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': types[path.extname(file).toLowerCase()], 'Cache-Control': 'no-store' });
     res.end(data);
   });
-}).listen(port, host, () => console.log('Joyus homepage studies: http://' + (host === '127.0.0.1' ? 'localhost' : host) + ':' + port + '/studies/'));
+}).listen(port, host, () => { const u = 'http://' + (host === '127.0.0.1' ? 'localhost' : host) + ':' + port; console.log('The website: ' + u + '/   The studies: ' + u + '/studies/'); });
