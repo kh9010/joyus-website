@@ -1,0 +1,2 @@
+// More projects: shuffled on every visit; ten at most, however many there are
+(() => { const row = document.querySelector('.more div'), all = row.querySelector('.all'), L = [...row.querySelectorAll('a:not(.all)')]; for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } L.forEach((a, i) => { a.hidden = i > 9; row.insertBefore(a, all); }); })();
