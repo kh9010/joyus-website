@@ -44,6 +44,9 @@
 .two{display:grid;grid-template-columns:1fr 1fr}.two img{width:100%;height:100%;object-fit:cover;display:block}
 :root{--ink:#222222}body{margin:0}#run{height:1000vh}
 @media(max-width:760px){.line{max-width:none;right:1rem;font-size:1.4rem;bottom:1.125rem}.two{grid-template-columns:1fr}}
+/* a wide, short window leaves no room for two lines under the bottles: one line; on an ultra-wide one it goes above the jar */
+@media(min-width:761px) and (min-aspect-ratio:17/10){#l4{max-width:none;white-space:nowrap}}
+@media(min-width:761px) and (min-aspect-ratio:21/10){#l4{max-width:14ch;font-size:2.2rem;white-space:normal;left:auto;right:clamp(1rem,4vw,3.75rem);bottom:auto;top:7rem}}
 </style>
 </head><body class="under" data-kind="brand">
 <!-- bar -->
