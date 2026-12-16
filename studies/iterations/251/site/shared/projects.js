@@ -30,7 +30,7 @@ const LIST = [
   },
   {
     id: "ss-packaging", folder: "secret-senses-packaging", client: "Secret Senses", title: "Secret Senses packaging", label: "Secret Senses packaging", kind: "brand", what: "Packaging",
-    q: "How do you make each product different, but still one brand?",
+    q: "How do you make four products look like one brand?",
     opts: [
       "Change the color, and keep everything else",
       "Paint different flowers for each, in one style",
@@ -92,7 +92,7 @@ const LIST = [
     id: "gliitch", folder: "gliitch", client: "Gliitch", title: "Gliitch", label: "Gliitch, branding", kind: "brand", what: "Brand identity",
     q: "How do you get noticed without getting in the way?",
     opts: [
-      "Put your logo next to the client's",
+      "Put your logo at the top of everything you make",
       "Make a small mark that fits on anything",
       "Leave your name off, and let the work speak"
     ],
@@ -110,9 +110,9 @@ const LIST = [
   },
   {
     id: "agemo-story", folder: "agemo-storytelling", client: "Agemo", title: "Agemo storytelling", label: "Agemo storytelling", kind: "story", what: "Storytelling",
-    q: "How do you stop a new idea sounding like one more app?",
+    q: "How do you keep a new product from sounding like every other app?",
     opts: [
-      "Talk about the job it takes off your hands",
+      "Say what job it does for people",
       "Give it a name of its own",
       "Explain how it works"
     ],
