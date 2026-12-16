@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>256 / The line under We are Joyus — Joyus — Studies</title>
+<link rel="stylesheet" href="../../study.css">
+<style>
+.lines { display: grid; gap: 8px; margin: 0 0 20px }
+.lines button { font: inherit; text-align: left; padding: 10px 14px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer }
+.lines button[aria-pressed=true] { border-color: var(--ink); background: var(--surface-2) }
+.lines button:focus-visible { outline: 3px solid #315da8; outline-offset: 2px }
+iframe { display: block; width: 100%; height: 820px; border: 1px solid var(--line) }
+</style>
+</head>
+<body>
+<main>
+<h1>You've just landed. Does this make you look at the next thing?</h1>
+<div class="lines"><button type="button" data-k="a" aria-pressed=true>For when people don't get what you're making yet.</button><button type="button" data-k="b" aria-pressed=false>For companies and people whose work has changed, but still looks like it did at the start.</button><button type="button" data-k="c" aria-pressed=false>No line at all</button></div>
+<iframe title="The homepage with the chosen line" src="site/index.html?line=a"></iframe>
+<h2>The other five</h2>
+<div class="lines"><button type="button" data-k="d" aria-pressed=false>Bring whatever you're making, running or stuck on.</button><button type="button" data-k="e" aria-pressed=false>For whatever you are making, running or trying to explain.</button><button type="button" data-k="f" aria-pressed=false>Bring the company, the product, the brand, or yourself.</button><button type="button" data-k="g" aria-pressed=false>You might come for a logo and find the real problem is somewhere else.</button><button type="button" data-k="h" aria-pressed=false>What you ask for and what you need are often a little different.</button></div>
+<h2><a href="site/index.html#about" target="_blank">About: edited down, a bit shorter</a></h2>
+</main>
+<script>
+var bs = document.querySelectorAll('.lines button'), f = document.querySelector('iframe');
+bs.forEach(function (b) { b.addEventListener('click', function () { bs.forEach(function (x) { x.setAttribute('aria-pressed', x === b) }); f.src = 'site/index.html?line=' + b.dataset.k; f.scrollIntoView({ block: 'center' }) }) });
+</script>
+</body>
+</html>
