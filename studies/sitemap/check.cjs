@@ -144,11 +144,11 @@ const badLatest = D.tree.flatMap(nodes).filter(p => p.latest && !(p.latest.lengt
 test(!badLatest.length, D.tree.flatMap(nodes).filter(p => p.latest).length + ' latest approved links: each names its study, opens in it, and says who approved' + (badLatest.length ? ': not ' + badLatest.join(', ') : ''));
 test(!noFile.length, 'every local link opens' + (noFile.length ? ': ' + noFile.slice(0, 8).join('; ') : ''));
 
-// 9. the launch checklist: ten case studies (XTDB off since 15 Dec), no id twice, every tick is a tick on the list, every link opens
+// 9. the launch checklist: eleven case studies (XTDB off since 15 Dec, Secret Senses packaging on since 16 Dec), no id twice, every tick is a tick on the list, every link opens
 {
   const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'launch.json'), 'utf8')), T = JSON.parse(fs.readFileSync(path.join(__dirname, 'launch-ticks.json'), 'utf8'));
   const ids = require('./launch.cjs').ids(L), lost = Object.keys(T).filter(k => !ids.includes(k)), shut = L.cases.filter(c => !fs.existsSync(path.join(__dirname, c.dir, 'index.html'))).map(c => c.id);
-  test(L.cases.length === 10 && Object.entries(T).every(([id, v]) => /^(no )?\d{4}-\d\d-\d\d( @[0-9a-f]{10})?$/.test(v) && / @/.test(v) === /\.(divya|kahran)$/.test(id) && (!v.startsWith('no') || id.includes('.'))) && new Set(ids).size === ids.length && !lost.length && !shut.length, 'launch checklist: 10 case studies, ' + ids.length + ' things to tick, ' + Object.keys(T).length + ' ticked' + (lost.length ? '; ticks for nothing: ' + lost.join(', ') : '') + (shut.length ? '; links that do not open: ' + shut.join(', ') : ''));
+  test(L.cases.length === 11 && Object.entries(T).every(([id, v]) => /^(no )?\d{4}-\d\d-\d\d( @[0-9a-f]{10})?$/.test(v) && / @/.test(v) === /\.(divya|kahran)$/.test(id) && (!v.startsWith('no') || id.includes('.'))) && new Set(ids).size === ids.length && !lost.length && !shut.length, 'launch checklist: 11 case studies, ' + ids.length + ' things to tick, ' + Object.keys(T).length + ' ticked' + (lost.length ? '; ticks for nothing: ' + lost.join(', ') : '') + (shut.length ? '; links that do not open: ' + shut.join(', ') : ''));
 }
 
 console.log(bad ? bad + ' failure(s)' : 'site map holds: ' + pages.length + ' items, Work ' + leaves(find('work-branch')).length);

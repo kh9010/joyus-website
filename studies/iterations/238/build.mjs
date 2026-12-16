@@ -11,6 +11,7 @@ const wr = (f, t) => { const p = path.join(HERE, f); fs.mkdirSync(path.dirname(p
 const cp = (a, b) => { const p = path.join(HERE, b); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.copyFileSync(path.join(IT, a), p); };
 const pw = createRequire('C:/Users/divya/Work/Renpy Game Trial/Field generator/package.json')('playwright');
 const SUM = js('236/summaries.json'), LINES = js('193/lines.json'), SNAP = js('212/saved.json');
+{ const us = (o) => { for (const k in o) if (typeof o[k] === 'string') o[k] = o[k].replace('five colours, with watercolour', 'five colors, with watercolor'); else if (o[k] && typeof o[k] === 'object') us(o[k]); }; us(SUM); }   // American spelling, after Kahran's corrections of 14 Dec
 let LIVE = {}; try { LIVE = JSON.parse(fs.readFileSync(path.join(IT, '../words-desk/notes.json'), 'utf8')); } catch {}
 const word = (id) => { const a = SNAP[id], b = LIVE[id], w = !a ? b : !b ? a : String(b.at || '') > String(a.at || '') ? b : a; return w && typeof w.text === 'string' ? w.text : null; };
 globalThis.location ??= { search: '' };   // the homepage's data file reads the address
@@ -51,7 +52,7 @@ ${ROW.filter(p => p.id !== id).map(p => `<a href="/${C[p.id][0]}/" aria-label="$
 
 // ---- an old story: its own style, markup and script, his words in, its own bar and closing parts out
 let browser, P; const open = async () => { if (!browser) { browser = await pw.chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--disable-gpu'] }); P = await browser.newPage(); } return P; };
-async function old(id, file, { css = '', body = (b) => b, script = (s) => s } = {}) {
+async function old(id, file, { css = '', body = (b) => b, script = (s) => s, data = (s) => s } = {}) {
   const rows = LINES.filter(l => l.at[file] && !l.appended && !l.live && l.kind !== 'q' && word(l.id) !== null).map(l => ({ id: l.id, t: word(l.id), sel: [l.at[file].sel, ...(l.at[file].also || [])] }));
   const r = await (await open()).evaluate(({ h, rows }) => {
     const D = new DOMParser().parseFromString(h, 'text/html'), missed = [], put = rows.map(r => [r, r.sel.map(s => D.querySelector(s)).filter(Boolean)]);
@@ -61,7 +62,7 @@ async function old(id, file, { css = '', body = (b) => b, script = (s) => s } = 
     const sc = [...D.querySelectorAll('body script')].map(s => { const o = [s.type, s.textContent, s.id]; s.remove(); return o; });
     return { css, body: D.body.innerHTML.trim(), sc, missed };
   }, { h: rd(file), rows });
-  const s = r.sc.map(([t, c, sid]) => `<script${t ? ` type="${t}"` : ''}${sid ? ` id="${sid}"` : ''}>${t === 'application/json' ? c : script(c.replace(/document\.querySelector\('\.top'\)/g, "document.getElementById('nav')"))}</script>`).join('\n');
+  const s = r.sc.map(([t, c, sid]) => `<script${t ? ` type="${t}"` : ''}${sid ? ` id="${sid}"` : ''}>${t === 'application/json' ? data(c) : script(c.replace(/document\.querySelector\('\.top'\)/g, "document.getElementById('nav')"))}</script>`).join('\n');
   wr(`${C[id][0]}/index.html`, `<!doctype html>
 <html lang="en"><head>${head(id)}
 <style>
@@ -178,6 +179,7 @@ ${[im('golf-sim', 'The simulator bays and putting green'), im('entry', 'The caf√
 </div>
 <section class="ans">`),
       css: rd('238/story/ewc.css'),
+      data: (c) => must(c, 'a favourite restaurant', 'a favorite restaurant'),   // Kahran, 14 Dec (191-16): it is in the page's data, where his saved word cannot land
       script: (s) => { s = must(s, '(scrollY - run.offsetTop)', '(scrollY - run.offsetTop + 80)'); s = must(s, 'e.dataset.k = k;', 'e.dataset.k = k; e.dataset.c = k % 4;');
         s = must(s, "i.textContent = 'Today: ' + p.instead;", "const m = document.createElement('mark'); m.textContent = 'Today: ' + p.instead; i.append(m); e.dataset.c = k % 4;");
         return must(s, "chips.push(mk('nm', p.name));", "chips.push(mk('nm', p.name)); chips[k].dataset.c = k % 4;"); } });

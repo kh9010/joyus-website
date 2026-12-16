@@ -17,7 +17,9 @@
     + '<details open data-g="home"><summary>Homepage ' + n('home') + '</summary><div class="lhome">' + L.home.map(s => '<section data-g="' + s.id + '"><h3>' + esc(s.name) + ' ' + n(s.id) + '</h3>' + s.items.map(row).join('') + '</section>').join('') + '</div></details>'
     + '<details open data-g="cases"><summary>Case studies, one at a time ' + n('cases') + '</summary><p class="lhow">Tap once for yes, again for no, again to clear. A change to a case study clears both approvals (\u21bb).</p><table class="lcases"><thead><tr><th></th>' + L.steps.map((s, i) => '<th' + (i === 4 ? ' class="ap"' : '') + '>' + s[1] + '</th>').join('') + '</tr></thead><tbody>'
     + L.cases.map(c => '<tr data-g="' + c.id + '"><th><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.name) + '</a> <span>' + esc(c.what) + '</span>' + (c.note ? '<small>' + esc(c.note) + '</small>' : '') + '</th>' + L.steps.map((s, i) => '<td' + (i === 4 ? ' class="ap"' : '') + '>' + say(c.id + '.' + s[0], c.name + ' ' + c.what + ': ' + s[1]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></details>'
-    + '<details open data-g="live"><summary>Going live ' + n('live') + '</summary><div class="llive">' + L.live.map(row).join('') + '</div></details><p class="lerr" role="status"></p>';
+    + '<details open data-g="live"><summary>Going live ' + n('live') + '</summary><div class="llive">' + L.live.map(row).join('') + '</div></details>'
+    + (L.next ? '<details open><summary>Next version</summary><div class="llive">' + L.next.map(x => '<p class="ln"><span><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a></span></p>').join('') + '</div></details>' : '')
+    + '<p class="lerr" role="status"></p>';
   const count = () => {
     const of = el => { const a = [...el.querySelectorAll('input, .say')]; return [a.filter(x => x.checked || x.dataset.say === 'yes').length, a.length]; };
     box.querySelectorAll('[data-c]').forEach(b => { const g = b.dataset.c === 'all' ? box : box.querySelector('[data-g="' + b.dataset.c + '"]'), [d, t] = of(g); b.textContent = d + ' of ' + t; b.classList.toggle('full', d === t); });
