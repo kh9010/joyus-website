@@ -1,8 +1,9 @@
 // Study 227: Pratham in the frame every case page shares (216's Tatsam): the bar, the question held in the middle, the words low on
 // the left in the page's own type, then the work itself, the answer, the project in short, Say hi. The drawing is 225's, unchanged
 // in what it shows, laid out to leave the words room. Time is the scroll through #run, eased a little behind the finger, as in 216.
+import { still, fonts, pace } from '../shared/safe.js';
 const SLOW = +new URLSearchParams(location.search).get('slow') || 1, AT = new URLSearchParams(location.search).get('t');
-const cv = document.getElementById('scene'), DPR = Math.min(2, devicePixelRatio || 1);
+const cv = document.getElementById('scene'), P0 = pace(() => relay()); let DPR = P0.dpr();
 const INK = '#2b2b30', GREY = '#d3d3d8', Y = ['#fff3c4', '#ffe07a', '#ffc608'];
 const PAGES = [   // [the moment on 223's timeline it rests at, label, words, tags]
   [0, 'Pratham USA', 'How do you find the moments that make your people fall in love ... and how do you replicate them when circumstances change?'],
@@ -17,7 +18,7 @@ const G = [{ n: 58, s: 1, t: 'over $5,000' }, { n: 31, s: .72, t: '$1,000 to 5,0
 let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const D = Array.from({ length: 100 }, (_, i) => ({ i, k: rnd() })), OPEN = new Set([7, 23, 41, 66, 88, 95]);
 let gi = 0; G.forEach((g, j) => { for (let i = 0; i < g.n; i++) D[gi++].g = j; });
-const mascot = new Image(); mascot.src = 'img/mascot.png';
+const mascot = new Image(); mascot.src = 'img/mascot.webp';
 let W, H, ring;
 function layout() {
   const b = cv.getBoundingClientRect(); W = b.width; H = b.height; cv.width = W * DPR; cv.height = H * DPR; const tall = W < H * .9;
@@ -63,15 +64,17 @@ function draw(t) {
 
 const run = document.getElementById('run'), q = document.getElementById('q'), says = [...document.querySelectorAll('.say')], hold = new URLSearchParams(location.search).get('u');
 const MOMENTS = [0, 6.4, 13, 19.6, 24], clamp = (a, x, b) => Math.min(b, Math.max(a, x));
-let now = 0, goal = 0;
-function aim() { const max = run.offsetHeight - innerHeight; goal = hold !== null ? +hold : clamp(0, scrollY / Math.max(1, max), 1) * (MOMENTS.length - 1); document.getElementById('nav').classList.toggle('clear', scrollY < run.offsetHeight - 70); }
+let now = 0, goal = 0, dirty = true;
+function aim() { const max = run.offsetHeight - innerHeight; goal = hold !== null ? +hold : clamp(0, scrollY / Math.max(1, max), 1) * (MOMENTS.length - 1); if (still && hold === null) goal = Math.round(goal); document.getElementById('nav').classList.toggle('clear', scrollY < run.offsetHeight - 70); }
 function frame() {
-  now += (goal - now) * .12; if (Math.abs(goal - now) < .0005 || hold !== null) now = goal;
+  now += (goal - now) * .12; if (Math.abs(goal - now) < .0005 || hold !== null || still) now = goal;
   const k = Math.min(MOMENTS.length - 2, Math.floor(now)), f = now - k, u = clamp(0, (f - .1) / .82, 1); draw(MOMENTS[k] + (MOMENTS[k + 1] - MOMENTS[k]) * u);
   q.style.opacity = 1 - clamp(0, now * 2.4, 1); q.style.transform = `translateY(${-now * 60}px)`;
   says.forEach(s => { const d = now - +s.dataset.p, o = clamp(0, 1 - Math.abs(d) * 2.2, 1); s.style.opacity = o; s.style.transform = `translateY(${-d * 28}px)`; });
 }
-await document.fonts.load("700 40px 'Bricolage Grotesque'"); await document.fonts.load('500 16px Onest'); await mascot.decode().catch(() => {});
-layout(); D.forEach(d => { d.v = clamp(0, (d.s.x - W * .04) / (W * .96), 1); }); addEventListener('resize', () => { layout(); D.forEach(d => { d.v = clamp(0, (d.s.x - W * .04) / (W * .96), 1); }); });
+await fonts(["700 40px 'Bricolage Grotesque'", '500 16px Onest']); mascot.decode().then(() => { dirty = true; }, () => {});
+function relay() { DPR = P0.dpr(); layout(); D.forEach(d => { d.v = clamp(0, (d.s.x - W * .04) / (W * .96), 1); }); dirty = true; }
+relay(); addEventListener('resize', relay); document.fonts.ready.then(relay);
 addEventListener('scroll', aim, { passive: true }); aim(); now = goal;
-const loop = () => { frame(); requestAnimationFrame(loop); }; loop(); window.__ready = true;
+// nothing here moves on its own, so it draws only while the scroll is being followed
+const loop = (t) => { if (dirty || now !== goal) { dirty = false; if (now !== goal && hold === null) P0.tick(t || 0); frame(); } requestAnimationFrame(loop); }; loop(); window.__ready = true;

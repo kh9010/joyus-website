@@ -5,19 +5,20 @@
 //   3 tech angels: the slide's round charts, as dots (a % in each, never the client's own figures)                      4 syndicates: the gold of the key-highlights slide, striped
 // The cloth is real geometry (three.js): it hangs from two pegs, folds, swings with the scroll and is lit, so it is never a flat picture.
 // Time is u, in screens scrolled. ?u=4.7 holds one moment.
-import * as THREE from 'three';
+import * as THREE from '../shared/three.js';
+import { still, low, fonts, nearest, pace } from '../shared/safe.js';
 const $ = (id) => document.getElementById(id), stage = $('stage'), run = $('run'), cv = $('scene'), nav = $('nav');
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches, hold = new URLSearchParams(location.search).get('u');
+const hold = new URLSearchParams(location.search).get('u');
 const clamp = (a, x, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const at = (u, a, b, f = ease) => f(clamp(0, (u - a) / (b - a), 1)), END = 9.5;
 const PINK = '#f25aa3', PURPLE = '#7a35f0', BLUE = '#2fc0d8', YEL = '#ffcb1f', INK = '#222222';
 const TURN = [2.1, 3.95, 5.6, 7.2], TL = .62, BACK = [8.45, 8.95];   // when it turns to each print, how long a turn takes, and the pull back
 const GROUND = ['#ffffff', PINK, BLUE, PURPLE, YEL, '#ffffff'].map(c => new THREE.Color().setStyle(c));
-await Promise.all([document.fonts.load("800 100px 'Bricolage Grotesque'"), document.fonts.load("700 60px 'Onest'")]);
+await fonts(["800 100px 'Bricolage Grotesque'", "700 60px 'Onest'"]); const FONT = "800 100px 'Bricolage Grotesque'", early = !document.fonts.check(FONT);
 
 // ---- the cut: a boxer brief, 1000 x 1000, the same path for the shape, its seams and its shadow
-const S = 1024, cutPath = (g) => { g.beginPath(); g.moveTo(150, 110); g.lineTo(874, 110); g.bezierCurveTo(884, 300, 930, 560, 962, 800); g.bezierCurveTo(860, 846, 690, 862, 566, 850); g.bezierCurveTo(560, 770, 545, 706, 512, 672); g.bezierCurveTo(479, 706, 464, 770, 458, 850); g.bezierCurveTo(334, 862, 164, 846, 62, 800); g.bezierCurveTo(94, 560, 140, 300, 150, 110); g.closePath(); };
-const canvas = () => { const c = document.createElement('canvas'); c.width = c.height = S * 2; const g = c.getContext('2d'); g.scale(2, 2); return [c, g]; };
+const S = 1024, K = low ? 1 : 2, cutPath = (g) => { g.beginPath(); g.moveTo(150, 110); g.lineTo(874, 110); g.bezierCurveTo(884, 300, 930, 560, 962, 800); g.bezierCurveTo(860, 846, 690, 862, 566, 850); g.bezierCurveTo(560, 770, 545, 706, 512, 672); g.bezierCurveTo(479, 706, 464, 770, 458, 850); g.bezierCurveTo(334, 862, 164, 846, 62, 800); g.bezierCurveTo(94, 560, 140, 300, 150, 110); g.closePath(); };
+const canvas = () => { const c = document.createElement('canvas'); c.width = c.height = S * K; const g = c.getContext('2d'); g.scale(K, K); return [c, g]; };
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const PRINT = {
   plain(g) { g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S); },
@@ -45,9 +46,10 @@ function garment([print, band, bg, fg]) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 const TEX = LOOK.map(garment);
+if (early) document.fonts.load(FONT).then(() => { TEX.forEach((t, i) => { t.image = garment(LOOK[i]).image; t.needsUpdate = true; }); was = null; }, () => {});   // the font came after the cloth was printed: print it again
 
 // ---- the scene: a line, pegs, cloth
-const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.toneMapping = THREE.NoToneMapping;
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false }); const P = pace(() => size()); R.toneMapping = THREE.NoToneMapping;
 const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .1, 60), ground = new THREE.Color();
 const U = () => ({ map: { value: TEX[0] }, back: { value: TEX[0] }, t: { value: 0 }, wind: { value: .3 }, push: { value: 0 }, seed: { value: 0 }, side: { value: 1 }, face: { value: 1 }, shadow: { value: 0 }, tint: { value: new THREE.Color() } });
 const VS = `uniform float t, wind, push, seed, face; varying vec2 vUv; varying vec3 vN, vP;
@@ -66,7 +68,7 @@ void main(){ bool f = gl_FrontFacing; vec2 u = f ? vUv : vec2(1. - vUv.x, vUv.y)
   gl_FragColor = vec4(c.rgb * l + s, 1.);
   #include <colorspace_fragment>
 }`;
-const geo = new THREE.PlaneGeometry(1, 1, 110, 110), W = 1.9;   // W: the garment's width on the line
+const geo = new THREE.PlaneGeometry(1, 1, low ? 56 : 110, low ? 56 : 110), W = 1.9;   // W: the garment's width on the line
 function piece(i) {
   const g = new THREE.Group(), u = U(); u.map.value = u.back.value = TEX[i]; u.seed.value = i * 2.1;
   const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide })); m.scale.setScalar(W); m.position.y = -W * .392; g.add(m);
@@ -81,8 +83,8 @@ for (const g of [hero, ...row]) for (const s of [-1, 1]) peg(s * .30 * W, g);
 const N = 80, lineGeo = new THREE.BufferGeometry(), rope = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: '#222222', roughness: .8 })); sc.add(rope); const rope2 = new THREE.Mesh(rope.geometry, rope.material); sc.add(rope2);
 sc.add(new THREE.HemisphereLight('#ffffff', '#d8d8e4', 2.1)); const sun = new THREE.DirectionalLight('#ffffff', 2.2); sun.position.set(-3, 4, 6); sc.add(sun);
 
-let VW = 0, VH = 0, tall = false;
-function size() { VW = stage.clientWidth; VH = stage.clientHeight; tall = VW < VH; R.setSize(VW, VH, false); cam.aspect = VW / VH; cam.updateProjectionMatrix(); }
+let VW = 0, VH = 0, tall = false, was = null, calmAt = null;
+function size() { was = null; R.setPixelRatio(P.dpr()); VW = stage.clientWidth; VH = stage.clientHeight; tall = VW < VH; R.setSize(VW, VH, false); cam.aspect = VW / VH; cam.updateProjectionMatrix(); }
 const says = [...document.querySelectorAll('.say')].map(e => ({ e, r: e.dataset.u.split(' ').map(Number) })), names = [...$('names').children];
 const sagAt = (x, k) => -.05 * k * (1 - Math.pow(clamp(-1, x / 7, 1), 2)) ;
 let u = 0, last = 0, vel = 0, t0 = performance.now();
@@ -118,7 +120,8 @@ function draw(now) {
   $('names').style.opacity = at(u, BACK[1] - .1, BACK[1] + .05); names.forEach((n, i) => { const v = new THREE.Vector3(spot(i)[0], spot(i)[1] - W * .93, 0).project(cam); n.style.left = (v.x * .5 + .5) * VW + 'px'; n.style.top = (-v.y * .5 + .5) * VH + 'px'; });
   nav.classList.toggle('clear', scrollY < run.offsetHeight - VH + 60); nav.style.setProperty('--ink', dark ? '#ffffff' : '');
 }
-const want = () => hold !== null ? +hold : still ? Math.round(scrollY / VH * 2) / 2 : clamp(0, scrollY / Math.max(1, run.offsetHeight - VH) * END, END);
-size(); u = want(); let seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(stage);
-function loop(now) { if (seen) { const w = want(), p = u; u = still || hold !== null ? w : u + (w - u) * .14; if (Math.abs(w - u) < .0005) u = w; vel = vel * .9 + (u - p) * 9 * .1; try { draw(now); } catch (e) { console.error(e); return; } } requestAnimationFrame(loop); }
-addEventListener('resize', size); requestAnimationFrame(loop);
+const REST = [0, 1.7, 3.3, 5, 6.7, 8.1, 9.4];   // with motion off: one moment for each thing said
+const want = () => hold !== null ? +hold : clamp(0, scrollY / Math.max(1, run.offsetHeight - VH) * END, END);
+size(); u = still && hold === null ? nearest(want(), REST) : want(); let seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(stage);
+function loop(now) { if (seen) { const w = still && hold === null ? nearest(want(), REST) : want(), p = u; if (hold === null) P.tick(now); if (!P.calm) calmAt = now; u = still || hold !== null ? w : u + (w - u) * .14; if (Math.abs(w - u) < .0005) u = w; vel = vel * .9 + (u - p) * 9 * .1; if (still) vel = 0; if (!(still || P.calm) || u !== was) { was = u; try { draw(calmAt); } catch (e) { console.error(e); document.documentElement.classList.add('plain'); return; } } } requestAnimationFrame(loop); }
+addEventListener('resize', size); requestAnimationFrame(loop); window.__ready = true;

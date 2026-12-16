@@ -19,3 +19,14 @@ canvas.layer { position: absolute; pointer-events: none; display: block }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 
 html { font-size: max(100%, min(1.1111vw, 2vh)) }
+
+/* for the keyboard: a way past the bar, and targets a finger can hit. Neither changes how anything looks */
+.skip, .stop { position: fixed; left: var(--x, 1.25rem); top: -6rem; z-index: 40; padding: 0.75rem 1.125rem; border: 0; border-radius: 0.5rem; background: #222; color: #fff; font: 500 1rem/1.3 'Onest', system-ui, sans-serif; text-decoration: none }
+.skip:focus, .stop:focus { top: 0.875rem } .skip { position: fixed }
+.nav ul a, footer.foot > a:not(.mark) { padding-top: 0.5rem; padding-bottom: 0.5rem; margin-top: -0.5rem; margin-bottom: -0.5rem }
+main:focus { outline: none }
+
+/* plain: the homepage when its script cannot run: every project with its question, in place of the one that changes */
+.works { display: none } .plain .works { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 2.5rem clamp(1.25rem, 2.4vw, 2.25rem); margin: 0; padding: 1rem var(--x) 0; list-style: none }
+.plain .reimagine, .plain .kindrow, .plain #work > .work, .plain .places, .plain .stop, .plain #kinds { display: none }
+.works img { display: block; width: 100%; height: auto; border-radius: 0.625rem } .works b { display: block; margin-top: 0.75rem; font-size: 1.125rem } .works span { display: block; color: #4d5460 }

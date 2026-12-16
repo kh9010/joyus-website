@@ -1,5 +1,5 @@
 // Every project, once: the homepage, All work, the row of projects and the tags all read this.
-// A new project: add it here, its page in a folder of its own, and its two pictures, shared/work/<id>.webp (1600 x 1000) and shared/work/small/<id>.webp (320 x 200). Then node site-parts/stamp.mjs.
+// A new project: add it here, its page in a folder of its own, and its pictures: shared/work/<id>.webp (1600 x 1000), shared/work/mid/<id>.webp (960 x 600), shared/work/small/<id>.webp (320 x 200) and, for links shared in chats, shared/share/<id>.jpg (1200 x 630). Then node site-parts/stamp.mjs.
 // tags: the place, the industry, the kind of work, then what was made. kindTag: the one the homepage leaves out, because the kind is already written over the question (All work too, when the title says it). ours: which answer we chose, counted from 0.
 export const KINDS = [
   {"id":"brand","label":"Brand & Identity","word":"brand & identity","c":["#fbd3e6","#f7a6cb","#f25aa3","#c93a82"]},
@@ -120,4 +120,4 @@ const LIST = [
   }
 ];
 const at = (f) => new URL('../' + f, import.meta.url).href;
-export const PROJECTS = LIST.map(p => ({ ...p, href: at(p.folder + '/'), picture: at('shared/work/' + p.id + '.webp'), small: at('shared/work/small/' + p.id + '.webp') }));
+export const PROJECTS = LIST.map(p => ({ ...p, href: at(p.folder + '/'), picture: at('shared/work/' + p.id + '.webp'), mid: at('shared/work/mid/' + p.id + '.webp'), small: at('shared/work/small/' + p.id + '.webp') }));

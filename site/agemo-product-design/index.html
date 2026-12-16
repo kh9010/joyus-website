@@ -1,9 +1,27 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>Agemo product design · Joyus</title>
+<html lang="en" class="plain"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agemo product design · Joyus</title>
 <meta name="description" content="Product design for Codewords by Agemo, a GenAI tool that builds software from plain words: onboarding, landing pages, interface and wireframes, by Joyus Studio.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Agemo product design","description":"Product design for Codewords by Agemo, a GenAI tool that builds software from plain words: onboarding, landing pages, interface and wireframes, by Joyus Studio.","abstract":"Agemo is a GenAI startup in the UK. Its product, Codewords, lets people build software by describing what they want in plain words. We designed the onboarding, the landing pages and the interface, from wireframes up. Each tool has one page that starts simple and gets more detailed as you read, so beginners and experts can use the same page. Agemo had an interface in which every screen was tied to an idea about its users that the team could test.","creator":{"@type":"Organization","name":"Joyus Studio","url":"https://joyus.studio/"},"url":"https://joyus.studio/agemo-product-design"}</script>
-<link rel="icon" href="data:,">
+<!-- head -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://joyus.studio/agemo-product-design/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Joyus">
+<meta property="og:title" content="Agemo product design · Joyus">
+<meta property="og:description" content="Product design for Codewords by Agemo, a GenAI tool that builds software from plain words: onboarding, landing pages, interface and wireframes, by Joyus Studio.">
+<meta property="og:url" content="https://joyus.studio/agemo-product-design/">
+<meta property="og:image" content="https://joyus.studio/shared/share/agemo-design.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../shared/j.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../shared/fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../shared/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const h=document.documentElement,p=()=>{if(!window.__ready)h.classList.add('plain')};h.classList.remove('plain');addEventListener('error',e=>{if(e.target===window||e.target.type==='module')p()},true);addEventListener('unhandledrejection',p);setTimeout(p,9000)})()</script>
+<script>if(location.hostname==='joyus.studio'){const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-74FZR7YY60';document.head.append(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-74FZR7YY60')}</script>
+<!-- /head -->
 <link rel="stylesheet" href="../shared/joyus.css">
 <style>
 /* One object, one move. The object is the real page for a single tool (Divya's final UI, untouched). The move is a
@@ -24,8 +42,8 @@ a{color:inherit}
 #q{position:absolute;left:0;right:0;top:50%;margin:0 auto;padding:0 clamp(1rem,4vw,3.75rem);max-width:17ch;box-sizing:content-box;text-align:center;transform:translateY(-50%);z-index:5;
   font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em}
 #view{position:absolute;overflow:hidden}
-#page{position:absolute;left:0;top:0;width:180rem;height:101.25rem;transform-origin:0 0;opacity:0;will-change:transform;box-shadow:0 0 0 1px var(--rule),0 1.875rem 5rem -1.875rem rgba(44,53,68,.28)}
-#page img{display:block;width:180rem;height:101.25rem}
+#page{position:absolute;left:0;top:0;width:2880px;height:1620px;transform-origin:0 0;opacity:0;will-change:transform;box-shadow:0 0 0 1px var(--rule),0 1.875rem 5rem -1.875rem rgba(44,53,68,.28)}
+#page img{display:block;width:2880px;height:1620px}
 /* the highlighter: a band in the page's own coordinates, laid over the words it marks */
 .m{position:absolute;background:var(--hi);mix-blend-mode:multiply;transform-origin:0 50%;transform:scaleX(0);transition:transform .7s cubic-bezier(.2,.8,.2,1);border-radius:0.1875rem}
 .m.lit{transform:scaleX(1)}
@@ -66,19 +84,21 @@ a{color:inherit}
 </style>
 </head><body class="under" data-kind="web">
 <!-- bar -->
+<a class="skip" href="#main">Skip to the page</a>
 <header class="nav" id="nav"><a class="mark" href="../" aria-label="Joyus"><img src="../shared/j.svg" alt=""></a><ul><li><a href="../work/">Work</a></li><li><a href="../#about">About</a></li><li><a href="../#say-hi">Say hi</a></li></ul></header>
 <!-- /bar -->
+<main id="main">
 <div id="run"><div id="stage">
 <h1 id="q">How to build an expert experience that invites in the beginner?</h1>
-<div id="view"><div id="page"><img src="img/tool-page.png" alt="The page for one tool in CodeWords: its name, what it does, Use spec, Get API, Get code, an input and Run, the steps of a run, and similar tools" width="2880" height="1620"></div></div>
+<div id="view"><div id="page"><img src="img/tool-page.webp" alt="The page for one tool in CodeWords: its name, what it does, Use spec, Get API, Get code, an input and Run, the steps of a run, and similar tools" width="2880" height="1620"></div></div>
 <ol id="band"></ol>
 <p class="cap" id="c1"><i class="for">For the novice</i><b>A glance.</b><span>A name, one line, and Run. Enough for someone who only wants it done.</span></p>
 <p class="cap" id="c2"><i class="for">For the intermediate</i><b>A read.</b><span>What it does, how a run goes, and what else is like it.</span></p>
 <p class="cap" id="c3"><i class="for">For the expert programmer</i><b>A study.</b><span>The spec. The API. The code.</span></p>
 <p class="cap" id="c4"><b>The same page, all along.</b><span>Nothing taken out for the beginner. Nothing hidden from the expert.</span></p>
 </div></div>
-<img class="full" src="img/devices.jpg" width="1920" height="1200" alt="Codewords on a laptop and two tablets" loading="lazy">
-<div class="pair"><div style="background:#2fc0d8"><img class="sh" src="img/generate.jpg" alt="The first screen: Generate tools with plain English" loading="lazy"></div><div style="background:#7a35f0"><img class="sh" src="img/library.jpg" alt="The library of functions, pipelines, tools and generators" loading="lazy"></div></div>
+<img class="full" src="img/devices.webp" srcset="img/devices-960.webp 960w, img/devices.webp 1920w" sizes="100vw" width="1920" height="1200" alt="Codewords on a laptop and two tablets" loading="lazy">
+<div class="pair"><div style="background:#2fc0d8"><img class="sh" src="img/generate.webp" srcset="img/generate-960.webp 960w, img/generate.webp 1934w" sizes="(max-width: 820px) 100vw, 50vw" alt="The first screen: Generate tools with plain English" loading="lazy" width="1934" height="1212"></div><div style="background:#7a35f0"><img class="sh" src="img/library.webp" srcset="img/library-960.webp 960w, img/library.webp 1920w" sizes="(max-width: 820px) 100vw, 50vw" alt="The library of functions, pipelines, tools and generators" loading="lazy" width="1920" height="1080"></div></div>
 <section class="ans"><h2>The expert and the beginner <u>open the same page.</u></h2></section>
 <section class="psum after" id="sum"><h2>Project summary</h2><dl>
 <div><dt>Who</dt><dd>Agemo is a GenAI startup in the UK. Its product, Codewords, lets people build software by describing what they want in plain words.</dd></div>
@@ -88,6 +108,7 @@ a{color:inherit}
 <!-- tags -->
 <ul class="tags" aria-label="Tags"><li>UK</li><li>GenAI</li><li>Product design</li><li>Onboarding</li><li>Wireframes</li></ul>
 <!-- /tags --></section>
+</main>
 <!-- more -->
 <section class="more after" aria-label="More projects"><h2>More projects</h2><div>
 <a href="../tatsam/" aria-label="Tatsam, branding" title="Tatsam, branding" style="--c:#f25aa3"><img src="../shared/work/small/tatsam.webp" alt="" width="320" height="200" loading="lazy"></a>
@@ -105,7 +126,7 @@ a{color:inherit}
 <!-- /more -->
 <!-- say-hi -->
 <section class="hi-band" id="say-hi"><div class="hi-head"><h2>Say hi</h2><p class="lead t-lead">Let's figure something out together. <a href="mailto:hello@joyus.studio">hello@joyus.studio</a></p></div>
-<form class="hi" action="https://joyus-say-hi.netlify.app/send" novalidate><input name="name" autocomplete="name" placeholder="Name" aria-label="Name"><input name="email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required><textarea name="message" placeholder="What's on your mind" aria-label="Message" required></textarea><input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Send</button></form></section>
+<form class="hi" method="post" action="https://joyus-say-hi.netlify.app/send" novalidate><input name="name" autocomplete="name" placeholder="Name" aria-label="Name"><input name="email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required><textarea name="message" placeholder="What's on your mind" aria-label="Message" required></textarea><input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Send</button></form></section>
 <!-- /say-hi -->
 <!-- foot -->
 <footer class="foot"><a class="mark" href="../"><img src="../shared/j.svg" alt="">joyus</a><a href="mailto:hello@joyus.studio">hello@joyus.studio</a><a href="https://open.spotify.com/show/1tr060dblBf7kUvIQ1Qanz" target="_blank" rel="noopener">Podcast</a><span>© 2026 Joyus Studio</span></footer>
@@ -113,6 +134,7 @@ a{color:inherit}
 <script src="../shared/send.js"></script>
 <script src="../shared/type.js"></script>
 <script type="module">
+import { fonts } from '../shared/safe.js';
 const stage = document.getElementById('stage'), run = document.getElementById('run'), q = document.getElementById('q'), page = document.getElementById('page'), view = document.getElementById('view'), band = document.getElementById('band');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (still) run.style.height = '100dvh';
@@ -154,9 +176,10 @@ const T = { q: [.05, .11], in: [.08, .14], glance: [.12, .26], read: [.38, .50],
   c1: [.25, .39], c2: [.49, .61], c3: [.71, .83], c4: .93 };
 let L, cur = { s: 0 };
 function layout() {
+  const u = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;   // sizes follow the window (frame.css); pixels written here follow with it
   const W = stage.clientWidth, H = stage.clientHeight, phone = W < 760;
-  const top = phone ? 62 : 76, capH = Math.max(...caps.map(c => c.offsetHeight)), side = phone ? 16 : 40;
-  let bottom = capH + (phone ? 40 : 76);
+  const top = phone ? 62 : 76 * u, capH = Math.max(...caps.map(c => c.offsetHeight)), side = phone ? 16 : 40 * u;
+  let bottom = capH + (phone ? 40 : 76 * u);
   // phone: the list sits just above the tallest caption; the camera's area ends above the list as it is with three
   // lit (the most a distance lights). At the end all seven are listed and the list runs up into the white under
   // the picture, so on a phone the picture stands at the top of its area instead of in its middle.
@@ -271,7 +294,7 @@ window.__sweep = () => {
   draw();
   return { points: n, issues: bad };
 };
-await document.fonts.ready;
+await fonts();
 await (page.querySelector('img').decode?.().catch(() => {}));
 layout(); draw();
 addEventListener('scroll', () => requestAnimationFrame(() => draw()), { passive: true });

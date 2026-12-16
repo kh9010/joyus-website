@@ -4,7 +4,7 @@
 // Approvals (Divya, 15 Dec 2026): each case study is "Approved by Divya" and "Approved by Kahran". "If one of us makes a change, then that approval is
 // gone. Then it has to go through the approval cycle again." So an approval is kept with a fingerprint of the case study as it was when approved
 // ("2026-12-15 @1a2b3c4d5e"): every file in its folder in site/, its entry in site/shared/projects.js (homepage question, answers, name, tags) and its two
-// pictures. Not what every page repeats (the bar, Say hi, the footer, the row of projects), which is stamped into the page between marks.
+// pictures. Not what every page repeats (the top of the page, the bar, Say hi, the footer, the row of projects), which is stamped into the page between marks.
 // Change any of them and the fingerprint no longer matches: both approvals are gone until each person gives theirs again. Nobody clears them by hand,
 // and nobody writes one into launch-ticks.json for someone else. GET /api/launch returns today's fingerprints.
 const fs = require('node:fs');
@@ -21,7 +21,7 @@ function print(c) {
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap(e => e.name.startsWith('.') ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
   const root = path.dirname(dir), folder = path.basename(dir), entry = fs.readFileSync(path.join(root, 'shared', 'projects.js'), 'utf8').replace(/\r\n/g, '\n').split(/\n  \{\n/).find(x => x.includes('folder: "' + folder + '"')) || ''; h.update(entry.split(/\n  \}/)[0]);
   const id = (entry.match(/id: "([^"]+)"/) || [])[1]; for (const f of ['shared/work/' + id + '.webp', 'shared/work/small/' + id + '.webp']) if (fs.existsSync(path.join(root, f))) h.update(fs.readFileSync(path.join(root, f)));
-  for (const f of walk(dir)) { const b = fs.readFileSync(f); h.update(path.relative(dir, f).replace(/\\/g, '/') + '\0'); h.update(TEXT.test(f) ? b.toString('utf8').replace(/\r\n/g, '\n').replace(/<!-- (bar|say-hi|foot|more)( [\w -]+)? -->[\s\S]*?<!-- \/\1 -->/g, '') : b); h.update('\0'); }
+  for (const f of walk(dir)) { const b = fs.readFileSync(f); h.update(path.relative(dir, f).replace(/\\/g, '/') + '\0'); h.update(TEXT.test(f) ? b.toString('utf8').replace(/\r\n/g, '\n').replace(/<!-- (head|bar|say-hi|foot|more)( [\w -]+)? -->[\s\S]*?<!-- \/\1 -->/g, '') : b); h.update('\0'); }
   return h.digest('hex').slice(0, 10);
 }
 const prints = L => Object.fromEntries(L.cases.map(c => [c.id, print(c)]));
