@@ -3,17 +3,18 @@
 // cannot be seen. Then they come off, and she says it herself. (237 had bells scatter at her feet: out, Divya, they looked odd on the yellow.)
 // The ribbons are real bands round a real middle (three.js), so they pass behind her and in front. Her photo is img/rachna.webp, cut out by
 // ../render/rachna-cut.py. Time is u, in screens scrolled. ?u=4.2 holds one moment.
-import * as THREE from 'three';
+import * as THREE from '../shared/three.js';
+import { still, low, fonts, nearest, pace } from '../shared/safe.js';
 const $ = (id) => document.getElementById(id), stage = $('stage'), run = $('run'), cv = $('scene'), nav = $('nav');
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches, hold = new URLSearchParams(location.search).get('u');
+const hold = new URLSearchParams(location.search).get('u');
 const clamp = (a, x, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out = (t) => 1 - Math.pow(1 - t, 3);
 const at = (u, a, b, f = ease) => f(clamp(0, (u - a) / (b - a), 1)), END = 9;
 const IN = [.3, 1.0], BIO = 1.1, FIRST = 1.45, STEP = .25, WRAP = .42, OFF = 5.0;   // she comes; the biography; each ribbon; they come off
 const WHITE = new THREE.Color('#ffffff'), BLUE = new THREE.Color('#2fc0d8'), YEL = new THREE.Color('#ffcb1f');
 const words = [...document.querySelectorAll('#bio s')], N = words.length;
-await Promise.all([document.fonts.load("800 100px 'Bricolage Grotesque'"), document.fonts.ready]);
+await fonts(["800 100px 'Bricolage Grotesque'"]); const FONT = "800 100px 'Bricolage Grotesque'", early = !document.fonts.check(FONT);
 
-const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); const P = pace(() => size());
 const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, .1, 80), ground = new THREE.Color(), world = new THREE.Group(); sc.add(world); sc.background = ground;
 
 // ---- her. 780 x 970, 3 units high; she pivots on the foot she stands on. The skirt and the braid go on moving (a small warp of the picture)
@@ -40,11 +41,11 @@ const BH = .285, TOP = 1.16, GAPY = (TOP + 1.26) / (N - 1);
 const ORDER = [6, 3, 8, 5, 10, 2, 7, 4, 9, 1, 0];
 let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 const band = words.map((w, i) => {
-  const c = document.createElement('canvas'); c.width = 4096; c.height = 180; const g = c.getContext('2d'), t = w.textContent; g.fillStyle = '#ffffff'; g.fillRect(0, 0, 4096, 180); g.fillStyle = '#222222'; g.textBaseline = 'middle'; g.font = "800 118px 'Bricolage Grotesque'";
-  const one = g.measureText(t).width + 70, n = Math.max(1, Math.round(4096 / one)), fit = 4096 / (n * one); g.save(); g.scale(fit, 1); for (let k = 0; k < n; k++) g.fillText(t, k * one + 35, 88); g.restore();
-  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = THREE.RepeatWrapping;
+  const c = document.createElement('canvas'); c.width = 4096; c.height = 180; const g = c.getContext('2d'), t = w.textContent, print = () => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 4096, 180); g.fillStyle = '#222222'; g.textBaseline = 'middle'; g.font = "800 118px 'Bricolage Grotesque'";
+  const one = g.measureText(t).width + 70, n = Math.max(1, Math.round(4096 / one)), fit = 4096 / (n * one); g.save(); g.scale(fit, 1); for (let k = 0; k < n; k++) g.fillText(t, k * one + 35, 88); g.restore(); }; print();
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = THREE.RepeatWrapping; if (early) document.fonts.load(FONT).then(() => { print(); tx.needsUpdate = true; was = null; }, () => {});
   const u = { map: { value: tx }, arc: { value: 0 }, from: { value: 0 }, sl: { value: 0 }, curl: { value: 0 } };
-  const r = .93 + rnd() * .2, geo = new THREE.CylinderGeometry(1, 1, BH, 160, 4, true);
+  const r = .93 + rnd() * .2, geo = new THREE.CylinderGeometry(1, 1, BH, low ? 80 : 160, 4, true);
   const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, transparent: false,
     vertexShader: `uniform float arc, curl; varying vec2 vUv; varying float vD; void main(){ vUv = uv; vec3 p = position; float e = max(0., 1. - abs(uv.x - arc) / .08); p.xz *= 1. + curl * (uv.x * .9) + e * .25 * step(.001, 1. - arc); p.y += curl * sin(uv.x * 14.) * .22; vec4 m = modelViewMatrix * vec4(p, 1.); vec3 n = normalize(normalMatrix * vec3(position.x, 0., position.z)); vD = n.z * .5 + .5 + n.x * -.12; gl_Position = projectionMatrix * m; }`,
     fragmentShader: `uniform sampler2D map; uniform float arc, from, sl; varying vec2 vUv; varying float vD; void main(){ if (vUv.x > arc || vUv.x < from) discard; vec4 c = texture2D(map, vec2(vUv.x + sl, vUv.y)); bool f = gl_FrontFacing; float l = f ? mix(.66, 1.03, smoothstep(.35, .95, vD)) : .62; float edge = smoothstep(0., .035, vUv.y) * smoothstep(0., .035, 1. - vUv.y); gl_FragColor = vec4((f ? c.rgb : mix(c.rgb, vec3(1.), .75)) * vec3(l) * mix(.86, 1., edge), 1.);
@@ -53,8 +54,8 @@ const band = words.map((w, i) => {
   const slot = ORDER[i]; m.userData = { u, r, y: TOP - slot * GAPY, tx: (rnd() - .5) * .2, tz: (rnd() - .5) * .26, dir: i % 2 ? -1 : 1, spin: rnd() * 6.28, fall: rnd() * .35 + slot * .035 }; world.add(m); return m;
 });
 
-let VW = 0, VH = 0, tall = false;
-function size() { VW = stage.clientWidth; VH = stage.clientHeight; tall = VW < VH; R.setSize(VW, VH, false); cam.aspect = VW / VH; cam.updateProjectionMatrix(); }
+let VW = 0, VH = 0, tall = false, was = null, calmAt = null;
+function size() { was = null; R.setPixelRatio(P.dpr()); VW = stage.clientWidth; VH = stage.clientHeight; tall = VW < VH; R.setSize(VW, VH, false); cam.aspect = VW / VH; cam.updateProjectionMatrix(); }
 const says = [...document.querySelectorAll('.say[data-u]')].map(e => ({ e, r: e.dataset.u.split(' ').map(Number) }));
 let u = 0, vel = 0; const t0 = performance.now();
 function draw(now) {
@@ -80,7 +81,8 @@ function draw(now) {
   for (const { e, r: [a, z1] } of says) { const o = Math.min(at(u, a, a + .18), 1 - at(u, z1 - .12, z1)); e.style.opacity = o; e.style.transform = `translateY(${(1 - at(u, a, a + .3)) * 18}px)`; }
   nav.classList.toggle('clear', scrollY < run.offsetHeight - VH + 60);
 }
-const want = () => hold !== null ? +hold : still ? Math.round(scrollY / VH * 2) / 2 : clamp(0, scrollY / Math.max(1, run.offsetHeight - VH) * END, END);
-size(); u = want(); let seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(stage);
-function loop(now) { if (seen) { const w = want(), p = u; u = still || hold !== null ? w : u + (w - u) * .14; if (Math.abs(w - u) < .0005) u = w; vel = vel * .9 + (u - p) * .9; try { draw(now); } catch (e) { console.error(e); return; } } requestAnimationFrame(loop); }
-addEventListener('resize', size); requestAnimationFrame(loop);
+const REST = [0, 1.35, 2.7, 4.15, 4.7, 6.45, 7.3, 8.8];   // with motion off: one moment for each thing said
+const want = () => hold !== null ? +hold : clamp(0, scrollY / Math.max(1, run.offsetHeight - VH) * END, END);
+size(); u = still && hold === null ? nearest(want(), REST) : want(); let seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(stage);
+function loop(now) { if (seen) { const w = still && hold === null ? nearest(want(), REST) : want(), p = u; if (hold === null) P.tick(now); if (!P.calm) calmAt = now; u = still || hold !== null ? w : u + (w - u) * .14; if (Math.abs(w - u) < .0005) u = w; vel = vel * .9 + (u - p) * .9; if (still) vel = 0; if (!(still || P.calm) || u !== was) { was = u; try { draw(calmAt); } catch (e) { console.error(e); document.documentElement.classList.add('plain'); return; } } } requestAnimationFrame(loop); }
+addEventListener('resize', size); requestAnimationFrame(loop); window.__ready = true;

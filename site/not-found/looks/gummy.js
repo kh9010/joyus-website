@@ -11,7 +11,7 @@
 // (onBeforeCompile): a back light that comes through where the surface
 // turns away from the viewer (thin sides, edges), and a soft inner glow,
 // both in the stone's own colour. No transmission pass: cheap on a phone.
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoomEnvironment } from '../../shared/three.js';
 // Study 19 copy: the page draws the floor and shadows now, so no contactShadow here.
 // Study 27: `dress` split out of setup, so stones built later (the next font) get the same material.
 export function setup({ THREE, renderer, scene, pieces }) {

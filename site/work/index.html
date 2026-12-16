@@ -1,14 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="plain">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>All work · Joyus</title>
-<link rel="icon" href="data:,">
+<meta name="description" content="Case studies by Joyus Studio: brand and identity, websites and products, strategy, and storytelling.">
+<!-- head -->
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://joyus.studio/work/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Joyus">
+<meta property="og:title" content="All work · Joyus">
+<meta property="og:description" content="Case studies by Joyus Studio: brand and identity, websites and products, strategy, and storytelling.">
+<meta property="og:url" content="https://joyus.studio/work/">
+<meta property="og:image" content="https://joyus.studio/shared/share/joyus.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../shared/j.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../shared/fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../shared/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
+<script>(()=>{const h=document.documentElement,p=()=>{if(!window.__ready)h.classList.add('plain')};h.classList.remove('plain');addEventListener('error',e=>{if(e.target===window||e.target.type==='module')p()},true);addEventListener('unhandledrejection',p);setTimeout(p,9000)})()</script>
+<script>if(location.hostname==='joyus.studio'){const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-74FZR7YY60';document.head.append(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-74FZR7YY60')}</script>
+<!-- /head -->
 <link rel="stylesheet" href="../shared/base.css">
 <style>
-:root { --title: 'Bricolage Grotesque'; --ts: 1; --tt: -.025em; --sans: 'Onest', sans-serif }
+:root { --title: 'Bricolage Grotesque', 'Title Fallback'; --ts: 1; --tt: -.025em; --sans: 'Onest', sans-serif }
 .hero h1, .reimagine h2, .sec h2, .people b, .hi-band h2, .foot .mark { font-family: var(--title), sans-serif; letter-spacing: var(--tt) !important }
 
 /* Art direction, before the CSS:
@@ -40,8 +59,8 @@
 .kinds button::before { content: ''; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--full); transition: transform .35s cubic-bezier(.3,1.6,.5,1) }
 .kinds button span { padding: 2px 0.375rem; margin: 0 -0.375rem; border-radius: 0.25rem; transition: background-color .35s, color .35s }
 .kinds button:hover::before { transform: scale(1.5) }
-.kinds button[aria-selected="true"] { color: var(--on) } .kinds button[aria-selected="true"] span { background: var(--full) }
-.kinds button[aria-selected="true"]::before { transform: scale(1.3) }
+.kinds button[aria-pressed="true"] { color: var(--on) } .kinds button[aria-pressed="true"] span { background: var(--full) }
+.kinds button[aria-pressed="true"]::before { transform: scale(1.3) }
 
 .work { display: grid; grid-template-columns: minmax(0, 66fr) minmax(0, 34fr); gap: clamp(1.5rem, 3.4vw, 3.5rem); align-items: stretch; padding: 0 var(--x) }
 .openings { position: relative; aspect-ratio: 16 / 10; cursor: pointer }
@@ -171,12 +190,27 @@ input:focus, textarea:focus { outline: none; border-color: var(--ink) }
 </head>
 <body>
 <!-- bar has-j -->
+<a class="skip" href="#main">Skip to the page</a>
 <header class="nav has-j" id="nav"><a class="mark" href="../" aria-label="Joyus"><img src="../shared/j.svg" alt=""></a><ul><li><a href="../work/" aria-current="page">Work</a></li><li><a href="../#about">About</a></li><li><a href="../#say-hi">Say hi</a></li></ul></header>
 <!-- /bar -->
-<main>
+<main id="main">
 <div class="top"><h1 id="h">All work</h1></div>
 <div class="kinds" id="kinds" role="group" aria-label="Kind of work"></div>
-<div class="grid" id="grid"></div>
+<!-- grid -->
+<div class="grid" id="grid">
+<a href="../tatsam/" data-id="tatsam" data-kind="brand" style="--full:#f25aa3"><div class="im"><img src="../shared/work/mid/tatsam.webp" srcset="../shared/work/mid/tatsam.webp 960w, ../shared/work/tatsam.webp 1600w" sizes="(max-width: 820px) 92vw, 46vw" alt="" width="1600" height="1000" loading="lazy"></div><b>Tatsam</b><ul class="tags"><li>India</li><li>Mental health</li><li>Brand identity</li><li>Logo design</li><li>App design</li></ul></a>
+<a href="../secret-senses-branding/" data-id="secret-senses" data-kind="brand" style="--full:#f25aa3"><div class="im"><img src="../shared/work/mid/secret-senses.webp" srcset="../shared/work/mid/secret-senses.webp 960w, ../shared/work/secret-senses.webp 1600w" sizes="(max-width: 820px) 92vw, 46vw" alt="" width="1600" height="1000" loading="lazy"></div><b>Secret Senses branding</b><ul class="tags"><li>India</li><li>Hair care</li><li>Logo design</li><li>Illustration</li><li>Pattern</li></ul></a>
+<a href="../secret-senses-packaging/" data-id="ss-packaging" data-kind="brand" style="--full:#f25aa3"><div class="im"><img src="../shared/work/mid/ss-packaging.webp" srcset="../shared/work/mid/ss-packaging.webp 960w, ../shared/work/ss-packaging.webp 1600w" sizes="(max-width: 820px) 92vw, 46vw" alt="" width="1600" height="1000" loading="lazy"></div><b>Secret Senses packaging</b><ul class="tags"><li>India</li><li>Hair care</li><li>Label design</li><li>Illustration</li><li>Pattern</li></ul></a>
+<a href="../agemo-product-design/" data-id="agemo-design" data-kind="web" style="--full:#2fc0d8"><div class="im"><img src="../shared/work/mid/agemo-design.webp" srcset="../shared/work/mid/agemo-design.webp 960w, ../shared/work/agemo-design.webp 1600w" sizes="(max-width: 820px) 92vw, 46vw" alt="" width="1600" height="1000" loading="lazy"></div><b>Agemo product design</b><ul class="tags"><li>UK</li><li>GenAI</li><li>Onboarding</li><li>Wireframes</li></ul></a>
+<a href="../east-west-club/" data-id="ewc" data-kind="strategy" style="--full:#7a35f0"><div class="im"><img src="../shared/work/mid/ewc.webp" srcset="../shared/work/mid/ewc.webp 960w, ../shared/work/ewc.webp 1600w" sizes="(max-width: 820px) 92vw, 46vw" alt="" width="1600" height="1000" loading="lazy"></div><b>East West Club</b><ul class="tags"><li>USA</li><li>Hospitality</li><li>Strategy</li><li>Member personas</li><li>Offer design</li></ul></a>
+<a href="../pratham/" data-id="pratham" data-kind="strategy" style="--full:#7a35f0"><div class="im"><img src="../shared/work/mid/pratham.webp" srcset="../shared/work/mid/pratham.webp 960w, ../shared/work/pratham.webp 1600w" sizes="(max-width: 820px) 92vw, 46vw" alt="" width="1600" height="1000" loading="lazy"></div><b>Pratham USA</b><ul class="tags"><li>USA</li><li>Nonprofit</li><li>Communication strategy</li><li>Donor research</li></ul></a>
+<a href="../tomboyx/" data-id="tomboyx" data-kind="story" style="--full:#ffcb1f"><div class="im"><img src="../shared/work/mid/tomboyx.webp" srcset="../shared/work/mid/tomboyx.webp 960w, ../shared/work/tomboyx.webp 1600w" sizes="(max-width: 820px) 92vw, 46vw" alt="" width="1600" height="1000" loading="lazy"></div><b>TomboyX</b><ul class="tags"><li>USA</li><li>Apparel</li><li>Investor storytelling</li><li>Pitch deck</li></ul></a>
+<a href="../rachna-nivas/" data-id="rachna" data-kind="story" style="--full:#ffcb1f"><div class="im"><img src="../shared/work/mid/rachna.webp" srcset="../shared/work/mid/rachna.webp 960w, ../shared/work/rachna.webp 1600w" sizes="(max-width: 820px) 92vw, 46vw" alt="" width="1600" height="1000" loading="lazy"></div><b>Rachna Nivas</b><ul class="tags"><li>USA</li><li>Kathak</li><li>Voice</li><li>Artist biography</li><li>Personal brand</li></ul></a>
+<a href="../gliitch/" data-id="gliitch" data-kind="brand" style="--full:#f25aa3"><div class="im"><img src="../shared/work/mid/gliitch.webp" srcset="../shared/work/mid/gliitch.webp 960w, ../shared/work/gliitch.webp 1600w" sizes="(max-width: 820px) 92vw, 46vw" alt="" width="1600" height="1000" loading="lazy"></div><b>Gliitch</b><ul class="tags"><li>Hong Kong</li><li>Restaurant marketing</li><li>Brand identity</li><li>Logo design</li></ul></a>
+<a href="../agemo-product-strategy/" data-id="agemo-strategy" data-kind="strategy" style="--full:#7a35f0"><div class="im"><img src="../shared/work/mid/agemo-strategy.webp" srcset="../shared/work/mid/agemo-strategy.webp 960w, ../shared/work/agemo-strategy.webp 1600w" sizes="(max-width: 820px) 92vw, 46vw" alt="" width="1600" height="1000" loading="lazy"></div><b>Agemo product strategy</b><ul class="tags"><li>UK</li><li>GenAI</li><li>User research</li><li>User journey</li><li>Onboarding</li></ul></a>
+<a href="../agemo-storytelling/" data-id="agemo-story" data-kind="story" style="--full:#ffcb1f"><div class="im"><img src="../shared/work/mid/agemo-story.webp" srcset="../shared/work/mid/agemo-story.webp 960w, ../shared/work/agemo-story.webp 1600w" sizes="(max-width: 820px) 92vw, 46vw" alt="" width="1600" height="1000" loading="lazy"></div><b>Agemo storytelling</b><ul class="tags"><li>UK</li><li>GenAI</li><li>Positioning</li><li>Messaging</li><li>Copywriting</li></ul></a>
+</div>
+<!-- /grid -->
 </main>
 <!-- foot -->
 <footer class="foot"><a class="mark" href="../"><img src="../shared/j.svg" alt="">joyus</a><a href="mailto:hello@joyus.studio">hello@joyus.studio</a><a href="https://open.spotify.com/show/1tr060dblBf7kUvIQ1Qanz" target="_blank" rel="noopener">Podcast</a><span>© 2026 Joyus Studio</span></footer>

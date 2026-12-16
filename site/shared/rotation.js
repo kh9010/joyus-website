@@ -7,10 +7,11 @@ export function rotation(list, { leave, show, dwell = 6000, out = 450 }) {
   let at = 0, timer = null, resume = null;
   const now = () => { const piece = list[at], i = KINDS.findIndex(k => k.id === piece.kind); return { kind: KINDS[i], piece, i }; };
   const go = (n) => { at = n; if (reduce) return show(now()); leave(); setTimeout(() => show(now()), out * SLOW); };
-  const play = () => { clearInterval(timer); timer = setInterval(() => go((at + 1) % list.length), dwell * SLOW); };
+  const play = () => { clearInterval(timer); if (reduce) return; timer = setInterval(() => { if (!document.hidden) go((at + 1) % list.length); }, dwell * SLOW); };   // with motion off nothing changes unless it is asked to
+  const stop = () => { clearInterval(timer); clearTimeout(resume); };
   const hold = () => { clearInterval(timer); clearTimeout(resume); resume = setTimeout(play, 15000 * SLOW); };
   const choose = (i) => { for (let s = 1; s <= list.length; s++) { const n = (at + s) % list.length; if (list[n].kind === KINDS[i].id) { go(n); break; } } hold(); };
   const pick = (id) => { go(list.findIndex(p => p.id === id)); hold(); };
   if (q.get('kind')) { const L = list.filter(p => p.kind === q.get('kind')); at = list.indexOf(L[(+q.get('n') || 0) % L.length]); show(now()); } else { show(now()); if (!q.has('still')) play(); }
-  return { choose, pick, hold, now };
+  return { choose, pick, hold, stop, now };
 }

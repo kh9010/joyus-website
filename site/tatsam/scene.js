@@ -4,8 +4,9 @@
 //   mountains: .7364 of the brand book's picture, at (-610.1, 319.8); hand: .418, turned round, at (841.7, 709.7).
 // Time is u, in screens scrolled. ?u=4.7 holds one moment (for pictures).
 import { LOGO } from './logo.js';
+import { still, fonts, pace } from '../shared/safe.js';
 const $ = (id) => document.getElementById(id), stage = $('stage'), run = $('run'), cv = $('scene'), ctx = cv.getContext('2d');
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches, hold = new URLSearchParams(location.search).get('u');
+const hold = new URLSearchParams(location.search).get('u');
 const TEAL = '#83e0dd', BLUE = '#2479a8', NAVY = '#050155', GREEN = '#3e9656', MINT = '#8eee9e', INDIGO = '#5662ae', SKY = '#acc6fa', DEEP = '#272867';
 const PW = 822, PH = 1462, SUN = { x: 515, y: 1073, r: 175 }, PLUS = { x: 214, y: 656 };
 const clamp = (a, x, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
@@ -15,7 +16,7 @@ const END = 9.7;
 const im = {}; const load = (k, src) => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = src; im[k] = i; });
 const P = Object.fromEntries(Object.entries(LOGO).map(([k, d]) => [k, new Path2D(d)]));
 
-let W = 0, H = 0, D = 1, dot = null;
+let W = 0, H = 0, D = 1, dot = null, was = null; const P0 = pace(() => size());
 // the question mark's dot, found in the glyph itself: where it is on the screen and how big
 function findDot() {
   const q = $('q'), t = q.firstChild, n = t.textContent.length, r = document.createRange(); r.setStart(t, n - 1); r.setEnd(t, n);
@@ -28,7 +29,7 @@ function findDot() {
   return { x: box.left - st.left + ((a + b) / 2 - 60) * k + px * .01, y: base - st.top + ((y0 + y1) / 2 + .5 - 300) * k, r: Math.max(b - a, y1 - y0) / 2 * k * 1.12 };
 }
 function size() {
-  D = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * D; cv.height = H * D; dot = findDot();
+  D = P0.dpr(); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * D; cv.height = H * D; dot = findDot();
 }
 // the places the camera stops: the world point at the middle of the screen, and the zoom
 function stops() {
@@ -36,7 +37,7 @@ function stops() {
   const inside = (x) => clamp(-609 + vw / 2, x, 897 - vw / 2);          // never past the ends of the mountains
   const rs = tall ? W * .33 : Math.min(H * .31, W * .2), za = rs / SUN.r, ax = tall ? .5 : .7, ay = tall ? .33 : .47;
   const zp = (tall ? W * .56 : Math.min(H * .44, W * .3)) / 80, px = tall ? .5 : .68, py = tall ? .36 : .46;
-  const ze = (tall ? H * .52 : Math.min(H * .78, 760)) / PH, ex = tall ? .5 : .7, ey = tall ? .37 : .53;
+  const ze = (tall ? H * .52 : Math.min(H * .78, 760 * parseFloat(getComputedStyle(document.documentElement).fontSize) / 16)) / PH, ex = tall ? .5 : .7, ey = tall ? .37 : .53;
   return {
     a: { x: SUN.x - (ax - .5) * W / za, y: SUN.y - (ay - .5) * H / za, z: za },
     b: { x: inside(tall ? 470 : 144), y: 1575 - H / 2 / zl, z: zl },
@@ -125,8 +126,11 @@ function draw(now) {
 // over the scene the bar is only its words; after it, it has its ground back
 addEventListener('scroll', () => $('nav').classList.toggle('clear', scrollY < run.offsetHeight - 70), { passive: true });
 let seen = true; new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(run);
-const loop = (now) => { if (seen && !document.hidden) draw(now); requestAnimationFrame(loop); };
+// calm (motion off, or a machine that cannot keep up): drawn only when the page has moved
+let calmAt = 0;
+const loop = (now) => { if (seen && !document.hidden) { if (hold === null) P0.tick(now); if (!P0.calm) calmAt = now; const s = scrollY + '/' + W + '/' + H; if (!(still || P0.calm) || s !== was) { was = s; draw(calmAt); } } requestAnimationFrame(loop); };
+document.fonts.ready.then(() => { if (W) { size(); was = null; } });   // fonts that came late
 addEventListener('resize', () => { size(); draw(performance.now()); });
 if (hold !== null) run.style.height = '100dvh';
-Promise.all([load('mountains', 'img/mountains.webp'), load('hand', 'img/hand.webp'), load('s1', 'img/screen-1.webp'), load('s2', 'img/screen-2.webp'), document.fonts.load("700 80px 'Bricolage Grotesque'"), document.fonts.load('400 20px Onest')])
+Promise.all([load('mountains', 'img/mountains.webp'), load('hand', 'img/hand.webp'), load('s1', 'img/screen-1.webp'), load('s2', 'img/screen-2.webp'), fonts(["700 80px 'Bricolage Grotesque'", '400 20px Onest'])])
   .then(() => { size(); draw(0); requestAnimationFrame(loop); window.__ready = true; });

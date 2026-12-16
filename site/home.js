@@ -1,10 +1,9 @@
 // The homepage. The projects come from shared/projects.js; their order is new on every visit (shared/order.js).
 import { KINDS, PROJECTS } from './shared/projects.js';
 import { order } from './shared/order.js';
-import { power, clipBox, roundPath } from './shared/cells.js';
 import { rotation, reduce } from './shared/rotation.js';
-import { cut, stones, wait, arrive, onSeen, words, say } from './shared/pebbles.js';
-import { fit, layer, pic } from './shared/kit.js';
+import { wait, arrive, onSeen, words, say, cut, stones } from './shared/pebbles.js';
+import { pic } from './shared/kit.js';
 const PIECES = order(PROJECTS, { key: 'home', show: 11 });   // one row: eleven of them, however many there are
 
 const $ = (id) => document.getElementById(id);
@@ -18,70 +17,22 @@ const DEEP = (k) => k.id === 'exp' ? '#4d5460' : k.c[3];   // an unchosen kind's
 
 // ---- the kinds: rounded rectangles, outlined in their colour, filled when chosen
 const buttons = KINDS.map((k, i) => {
-  const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.innerHTML = '<span></span>'; b.firstChild.textContent = k.label;
+  const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span>'; b.firstChild.textContent = k.label;
   b.style.setProperty('--full', FULL(k)); b.style.setProperty('--on', ON(k)); b.style.setProperty('--deep', DEEP(k));
   b.addEventListener('click', () => rot.choose(i)); $('kinds').append(b); return b;
 });
-
-// ---- the openings. Each piece has its own cut: [x, y, weight] per opening, the first the large one. A weight far below the
-// others leaves an opening empty, so a piece can show one, two or three pictures.
-const CUTS = {
-  one:     [[0.5, 0.5, 0], [0.02, 0.02, -2], [0.98, 0.98, -2]],
-  two:     [[0.32, 0.5, 0.01], [0.8, 0.5, 0], [0.98, 0.98, -2]],
-  left:    [[0.34, 0.5, 0.055], [0.87, 0.24, 0], [0.86, 0.77, 0]],
-  right:   [[0.64, 0.5, 0.055], [0.13, 0.25, 0], [0.15, 0.78, 0]],
-  top:     [[0.5, 0.28, 0.05], [0.24, 0.9, 0], [0.76, 0.88, 0]],
-  bottom:  [[0.5, 0.74, 0.05], [0.22, 0.1, 0], [0.8, 0.12, 0]],
-  columns: [[0.2, 0.5, 0], [0.52, 0.45, 0], [0.84, 0.55, 0]],
-};
-const openLayer = layer(openings);
-let shown = null, ims = [], prev = null, wipe = 1, veil = null;   // veil: the pale colour the openings hold while the question is open   // prev: a snapshot of the last frame, under the wipe
-const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
-function cells(W, H) { return power(CUTS['one'].map(([x, y, w]) => ({ x: x * W, y: y * H, w: w * W * W })), [], 14).map(c => clipBox(c.P, [0, 0, W, H])); }
-function drawOpenings() {
-  if (!shown) return; const W = openings.clientWidth, H = openings.clientHeight, ctx = fit(openLayer, 0, 0, W, H);
-  // the last piece stays under the wipe, and goes only in the last third
-  if (prev && wipe < 1) ctx.drawImage(prev, 0, 0, W, H);
-  if (veil) { cells(W, H).forEach((P) => { if (P.length < 3) return; ctx.fillStyle = veil; roundPath(ctx, P, 14); ctx.fill(); }); return; }
-  cells(W, H).forEach((P, i) => {
-    if (P.length < 3 || !ims[i]) return;
-    const t = wipe;   // the next picture comes in as pebbles over the last one
-    const im = ims[i], xs = P.map(p => p[0]), ys = P.map(p => p[1]), R = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
-    const f = (shown.focus && shown.focus[i]) || [0.5, 0.4], z = 1 + 0.05 * Math.pow(1 - t, 2);   // a slight settle as it lands
-    const sc = Math.max(R[2] / im.naturalWidth, R[3] / im.naturalHeight) * z, w = im.naturalWidth * sc, h = im.naturalHeight * sc;
-    ctx.save(); roundPath(ctx, P, 14); ctx.clip();
-    if (t < 1) ctx.clip(new Path2D(stones(peb ||= cut(W, H, W < 500 ? 12 : 22, (seed += 5), [Math.random(), Math.random()]), t)));
-    ctx.drawImage(im, R[0] + (R[2] - w) * f[0], R[1] + (R[3] - h) * f[1], w, h); ctx.restore();
-  });
-}
-let peb = null, seed = 3;
-function snapshot() {
-  const c = openLayer.canvas || openings.querySelector('canvas'); if (!c || !c.width) return null;
-  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); return o;
-}
-let raf = 0;
-function play(ms) {
-  cancelAnimationFrame(raf); peb = null; const t0 = performance.now();
-  const step = (now) => { wipe = Math.min(1, (now - t0) / ms); try { drawOpenings(); } catch (e) {} if (wipe < 1) raf = requestAnimationFrame(step); else prev = null; };
-  raf = requestAnimationFrame(step);
-}
 
 // ---- a change: the words slide up out of a mask and the next slide up in; the pictures wipe in, one opening after another
 function setWord(text) { word.innerHTML = '<span class="wi"></span>'; word.firstChild.textContent = text; }
 // ---- a piece is a question: three answers come up, then ours fills in its colour and the work wipes in behind it.
 // Clicking an answer holds the rotation and says how yours compares with ours (Divya, 10 Dec).
+// a phone gets the 960 picture, a wide or sharp screen the 1600
+const picture = (p) => openings.clientWidth * Math.min(2, devicePixelRatio || 1) > 1000 ? p.picture : p.mid;
 const SLOW = +new URLSearchParams(location.search).get('slow') || 1;
 let timers = [], current = null;
 const later = (ms, f) => timers.push(setTimeout(f, ms * SLOW));
 function leave() { timers.forEach(clearTimeout); timers = []; re.classList.add('is-out'); body.classList.add('is-out'); }
 const THINK = 7000, READ = 3500;   // the wait before our answer, then the time to read it (Divya: 5 s was a little short; it stayed too long after)
-function hush(kind) {   // the openings take the new piece's shape, in pale colour, and wait
-  shown = current.piece; ims = []; veil = kind.c[0]; prev = null; wipe = 1; drawOpenings();
-}
-function reveal(next) {   // the pictures come in when the answer does
-  const first = !shown; prev = first ? null : snapshot(); veil = null; shown = current.piece; ims = next;
-  if (reduce) { wipe = 1; prev = null; drawOpenings(); } else play(1250 * SLOW);
-}
 function decide(k, theirs) { decide0(k, theirs); mark(k, theirs); }
 function decide0(k, theirs) {
   const { piece, kind } = current, opts = $('opts'), bs = [...opts.children];
@@ -94,11 +45,11 @@ function decide0(k, theirs) {
   v.classList.toggle('in', !!theirs); see.classList.add('in');
 }
 async function show({ kind, piece, i }) { clearMarks();
-  const next = await Promise.all([piece.picture].map(p => pic(p)));
+  const src = picture(piece); await pic(src);   // the work comes in with its question; only our answer waits for the line (Divya: they lagged apart)
   current = { kind, piece };
   setWord(kind.word); word.style.color = WORD_INK(kind); word.classList.toggle('block', kind.id === 'story');
   places.forEach(([id, a]) => a.setAttribute('aria-pressed', id === piece.id));
-  buttons.forEach((b, k) => b.setAttribute('aria-selected', k === i ? 'true' : 'false'));
+  buttons.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   $('question').textContent = piece.q;
   const opts = $('opts'); opts.className = 'opts'; opts.style.setProperty('--k', FULL(kind)); opts.style.setProperty('--on', ON(kind)); opts.style.setProperty('--deep', DEEP(kind));
   opts.innerHTML = ''; (piece.opts || []).forEach((t, k) => {
@@ -115,8 +66,7 @@ async function show({ kind, piece, i }) { clearMarks();
   re.classList.replace('is-out', 'is-in') || re.classList.add('is-in'); body.classList.replace('is-out', 'is-in') || body.classList.add('is-in');
   void re.offsetWidth; requestAnimationFrame(() => { re.classList.remove('is-in'); body.classList.remove('is-in'); });
   const still = reduce || new URLSearchParams(location.search).has('kind');
-  if (still) { clockAt('full'); reveal(next); opts.classList.add('in'); if (still) decide(piece.ours, false); else later(1900, () => decide(piece.ours, false)); return; }
-  reveal(next);   // the work comes in with its question; only our answer waits for the line (Divya: they lagged apart)
+  if (still) { clockAt('full'); opts.classList.add('in'); if (still) decide(piece.ours, false); else later(1900, () => decide(piece.ours, false)); return; }
   clockAt('run', THINK + READ);
   later(250, () => opts.classList.add('in'));
   later(THINK, () => decide(piece.ours, false));
@@ -130,20 +80,7 @@ ALL.style.setProperty('--n', PIECES.length);
 { const a = document.createElement('a'); a.className = 'more'; a.href = 'work/'; a.innerHTML = '<span>All work</span><b aria-hidden="true">&rarr;</b>'; ALL.append(a); }
 const rot = rotation(PIECES, { leave, show, out: reduce ? 0 : 260, dwell: 10800 });
 
-// ---- who we've worked with: their logos (Study 51's set; Rachna's wordmark redrawn in her own deep red, the file was near-white),
-// each on a tile in one of our four pale colours, in turn
-const LOGOS = [['tatsam.svg', 'Tatsam'], ['secret-senses.png', 'Secret Senses', 1.08], ['agemo.svg', 'Agemo', .9], ['pratham.png', 'Pratham USA'], ['ewc.png', 'East West Club', 1.12], ['tomboyx.png', 'TomboyX', .9], ['rachna.png', 'Rachna Nivas', 1.06], ['klydo.png', 'Klydo', .96], ['convegenius.png', 'ConveGenius'], ['xtdb.png', 'XTDB'], ['gliitch.png', 'Gliitch', .86]];
-// each logo gets the same area, not the same height or width, so a long word and a round badge weigh the same; the last number is by eye
-const strip = (id, list) => { $(id).innerHTML = list.map(([f, n, k = 1]) => `<li><img src="shared/logos/${f}" alt="${n}" data-k="${k}"></li>`).join('');
-  return Promise.all([...$(id).querySelectorAll('img')].map(async i => { await i.decode().catch(() => {}); i.style.setProperty('--r', (Math.sqrt(i.naturalWidth / i.naturalHeight) * i.dataset.k).toFixed(3)); })); };
-window.__logos = [strip('clients', LOGOS)];
-
-// ---- where we've spoken: Divya's talks (the logo strip on her site) and Kahran's (his speaking page); StartOut is both of ours
-const SPOKEN = [['google.svg', 'Google India'], ['startout.svg', 'StartOut'], ['goethe-institut.png', 'Goethe Institut'], ['iimb.png', 'IIM Bangalore', 1.05], ['common-ground-kauai.png', 'Common Ground, Kauai'],
-  ['ngma.png', 'NGMA Bangalore', .95], ['layers.png', 'Friends of Figma / Layers Portugal', .85], ['hasgeek.svg', 'HasGeek'], ['uxdx.png', 'UXDX', .95], ['slush.png', "Slush'd", .9], ['gafx.png', 'GAFX Bangalore', .85],
-  ['bangalore-international-centre.png', 'Bangalore International Centre', 1.05], ['agifest.png', 'AGI Fest', .9], ['litschool.png', 'LIT School', .82], ['christ-university.png', 'Christ University', 1.05],
-  ['ai-enthusiasts-circle.png', 'AI Enthusiasts Circle'], ['ajaibghar.png', 'Ajaibghar / Lab59', .85]];
-window.__logos.push(strip('spoken-logos', SPOKEN));
+// ---- the logos are in the page itself. --r on each is its width: every logo gets the same area, so a long word and a round badge weigh the same
 
 // ---- the word is live, as the J was: its stones grow in, lift under the pointer, and a click deals the colours again
 { const host = $('joyus'), P = [...host.querySelectorAll('path')], C = ['#f25aa3', '#7a35f0', '#2fc0d8', '#ffcb1f'];
@@ -178,12 +115,12 @@ if (!reduce) {
 }
 
 
-addEventListener('resize', () => { body.style.minHeight = ''; drawOpenings(); });
-Promise.all([document.fonts.load("800 80px 'Bricolage Grotesque'"), document.fonts.load("400 20px Onest")]).then(() => { window.__ready = true; });   // the J is Divya's own file now (brand/j.svg, from the brand studio, 10 Dec)
+addEventListener('resize', () => { body.style.minHeight = ''; });
+// the J is Divya's own file now (brand/j.svg, from the brand studio, 10 Dec)
 
 // ---- 229: the picture, through a pebble. While the question waits, the work is seen through one large stone, so the question has
 // its context; when ours is chosen (by the clock, or a reader's tap on an answer by the question), the stone grows into the whole
-// frame, every corner sliding to the same angle on the frame (228's second version). 219's picture canvas is kept but hidden.
+// frame, every corner sliding to the same angle on the frame (228's second version).
 var CUTNS = 'http://www.w3.org/2000/svg', NC = 18;
 var cutSvg, cutPath, cutImg, cutRaf = 0, OW = 0, OH = 0, grownTo = 0, stoneP = null, stoneC = null;   // var: the rotation calls in before the module reaches here
 var eio = (u) => (u = Math.max(0, Math.min(1, u)), u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2); var eout = (u) => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
@@ -203,7 +140,7 @@ function sizeCut() { const b = openings.getBoundingClientRect(); OW = b.width; O
 function stoneFor(piece) { stoneC = [OW * .53, OH * .5]; stoneP = pebble(stoneC[0], stoneC[1], OW * .36, OH * .43, PIECES.indexOf(piece) + 3); }
 function clearCut() { setupCut(); cancelAnimationFrame(cutRaf); cutImg.style.opacity = 0; grownTo = 0; }
 function afterShow(piece, kind) {
-  setupCut(); sizeCut(); stoneFor(piece); cutImg.setAttribute('href', piece.picture); cutImg.style.opacity = 1;
+  setupCut(); sizeCut(); stoneFor(piece); cutImg.setAttribute('href', picture(piece)); cutImg.style.opacity = 1;
   if (reduce) { cutPath.setAttribute('d', roundD(stoneP, 1)); return; }
   // the stone grows in from its own middle, round, the way the J's stones do
   const t0 = performance.now(); const grow = (now) => { const e = eout((now - t0) / (800 * SLOW)); cutPath.setAttribute('d', roundD(stoneP.map(([x, y]) => [stoneC[0] + (x - stoneC[0]) * e, stoneC[1] + (y - stoneC[1]) * e]), 1)); if (e < 1) cutRaf = requestAnimationFrame(grow); }; cutRaf = requestAnimationFrame(grow);
@@ -259,3 +196,22 @@ addEventListener('resize', () => { if (lastMark) handMark(lastMark[0], lastMark[
 // the cut and the hand together
 function mark(k, theirs) { growMark(); handMark(k, theirs); }
 function clearMarks() { clearCut(); clearHand(); }
+
+// ---- the clock stops while someone is in the work with the keyboard, so nothing is swapped from under them; and a button, seen only with the keyboard, stops it for good
+{ const W = $('work'), stop = $('stop'); let off = false;
+  if (reduce) stop.remove(); else {
+    W.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { rot.stop(); clockAt('full'); } });
+    W.addEventListener('focusout', (e) => { if (!off && !W.contains(e.relatedTarget)) rot.hold(); });
+    stop.addEventListener('click', () => { off = !off; stop.textContent = off ? 'Play the projects' : 'Pause the projects'; if (off) rot.stop(); }); } }
+window.__ready = true;
+
+// ---- between sections: a row of pebbles in the J's colours, one uneven line of them across the page
+const pebs = [...document.querySelectorAll('.pebs')], PEB = ['#7a35f0', '#f25aa3', '#2fc0d8', '#ffcb1f'];
+function drawPebs() {
+  pebs.forEach((el, k) => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), h = 1.5 * rem, s = getComputedStyle(el), w = el.clientWidth - parseFloat(s.paddingLeft) * 2; if (el.w === w) return; el.w = w;
+    const C = cut(w, h, Math.round(w / h / 1.35), 41 + k * 17).sort((a, b) => a.x - b.x);
+    el.innerHTML = `<svg viewBox="0 0 ${w} ${h}">${C.map((c, n) => `<path style="--n:${n}" fill="${PEB[(n * 3 + k + (n % 5 === 4)) % 4]}" d="${stones([{ ...c, d: 0 }], .74)}"/>`).join('')}</svg>`;
+  });
+}
+drawPebs(); addEventListener('resize', drawPebs); pebs.forEach(el => onSeen(el, () => el.classList.add('up')));
