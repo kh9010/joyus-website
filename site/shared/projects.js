@@ -10,53 +10,53 @@ export const KINDS = [
 const LIST = [
   {
     id: "tatsam", folder: "tatsam", client: "Tatsam", title: "Tatsam", label: "Tatsam, branding", kind: "brand", what: "Brand identity",
-    q: "Before anyone has spoken, how do you earn a stranger's trust?",
+    q: "What shape is calm?",
     opts: [
-      "Use clinical whites and blues, so it looks like proper healthcare",
-      "Calm and natural, with soft round shapes",
-      "Make it playful and fun, so it feels light"
+      "Square, like a clinic",
+      "Round, like the sun over a mountain",
+      "Squiggly, like a toy"
     ],
     ours: 1, kindTag: "Brand identity", tags: ["India","Mental health","Brand identity","Logo design","App design","Brand voice","Brand guide"]
   },
   {
     id: "secret-senses", folder: "secret-senses-branding", client: "Secret Senses", title: "Secret Senses branding", label: "Secret Senses branding", kind: "brand", what: "Branding",
-    q: "All you have is a name. What do you do first?",
+    q: "How do you draw a smell?",
     opts: [
-      "Use a well-known typeface and a simple, modern logo",
-      "Start from one hand-painted letter and grow the look from it",
-      "Photograph the natural ingredients and put them on the label"
+      "Photograph the flowers",
+      "Paint one letter that looks like it's growing",
+      "Find a beautiful typeface"
     ],
     ours: 1, kindTag: "Brand identity", tags: ["India","Hair care","Brand identity","Logo design","Illustration","Pattern","Brand guide"]
   },
   {
     id: "ss-packaging", folder: "secret-senses-packaging", client: "Secret Senses", title: "Secret Senses packaging", label: "Secret Senses packaging", kind: "brand", what: "Packaging",
-    q: "How do you communicate nature and care in a brand?",
+    q: "How do you make an oil, a shampoo and an elixir look like family?",
     opts: [
-      "Green and brown paper, like other natural brands",
-      "Paint the plants, and let them frame every label",
-      "A long list of ingredients on the front"
+      "The same label on everything, in different colors",
+      "Paint the plants, and give each product its own border",
+      "One big logo, the same size on all of them"
     ],
     ours: 1, kindTag: "Packaging design", tags: ["India","Hair care","Packaging design","Label design","Illustration","Pattern"]
   },
   {
     id: "agemo-design", folder: "agemo-product-design", client: "Agemo", title: "Agemo product design", label: "Agemo product design", kind: "web", what: "Product design",
-    q: "How do you build for the expert without shutting out the beginner?",
+    q: "How do you cook for a chef and a five-year-old?",
     opts: [
-      "A simple mode and an expert mode",
-      "Two products, one for each",
-      "One page that goes deeper as you read"
+      "Two different dinners",
+      "One dish, with more to find the longer you eat",
+      "One plain dinner, so nobody complains"
     ],
-    ours: 2, kindTag: "Product design", tags: ["UK","GenAI","Product design","Onboarding","Wireframes"]
+    ours: 1, kindTag: "Product design", tags: ["UK","GenAI","Product design","Onboarding","Wireframes"]
   },
   {
     id: "ewc", folder: "east-west-club", client: "East West Club", title: "East West Club", label: "East West Club, strategy", kind: "strategy", what: "Strategy",
-    q: "How do you find your target market when you are brand new?",
+    q: "How do you fill a room that doesn't exist yet?",
     opts: [
-      "Design the space and perks first, then sell memberships",
-      "Go after members of other clubs in town",
-      "Find out what kinds of people want it, then design for them"
+      "Find out who would come, then build it for them",
+      "Build it beautifully, then open the doors",
+      "Invite the people from the room next door"
     ],
-    ours: 2, kindTag: "Strategy", tags: ["USA","Hospitality","Strategy","Member personas","Offer design","Audience segmentation"]
+    ours: 0, kindTag: "Strategy", tags: ["USA","Hospitality","Strategy","Member personas","Offer design","Audience segmentation"]
   },
   {
     id: "pratham", folder: "pratham", client: "Pratham USA", title: "Pratham USA", label: "Pratham USA, communication strategy", kind: "strategy", what: "Communication strategy",
@@ -70,7 +70,7 @@ const LIST = [
   },
   {
     id: "tomboyx", folder: "tomboyx", client: "TomboyX", title: "TomboyX", label: "TomboyX, investor storytelling", kind: "story", what: "Investor storytelling",
-    q: "Everyone you pitch wants something different. What do you tell them?",
+    q: "What do you tell investors who all want something different?",
     opts: [
       "Everything, so nothing is missed",
       "One story, led by the numbers",
@@ -80,41 +80,41 @@ const LIST = [
   },
   {
     id: "rachna", folder: "rachna-nivas", client: "Rachna Nivas", title: "Rachna Nivas", label: "Rachna Nivas, personal brand", kind: "story", what: "Voice",
-    q: "You are unmistakable in person and flat on paper. What do you do?",
+    q: "Who wrote your bio, and have they met you?",
     opts: [
-      "Pay a professional to rewrite it in sharper copy",
-      "List more about you, so people find a hook",
-      "Start to write the way you speak"
+      "A professional. We spoke once",
+      "My résumé, more or less",
+      "I did, the way I talk"
     ],
     ours: 2, kindTag: "Voice", tags: ["USA","Kathak","Voice","Artist biography","Personal brand","First-person writing","Brand book","Social video"]
   },
   {
     id: "gliitch", folder: "gliitch", client: "Gliitch", title: "Gliitch", label: "Gliitch, branding", kind: "brand", what: "Brand identity",
-    q: "You market other people's brands. Where does your own go?",
+    q: "How do you get noticed without getting in the way?",
     opts: [
-      "Big, so everyone remembers you",
-      "Small, on every piece of work",
-      "Work white-label, with only the client's brand showing"
+      "Go big, so everyone remembers you",
+      "Stay small, and be everywhere",
+      "Say nothing, and let the work talk"
     ],
     ours: 1, kindTag: "Brand identity", tags: ["Hong Kong","Restaurant marketing","Brand identity","Logo design","Motion branding","Sub-brand logos","Brand guidelines"]
   },
   {
     id: "agemo-strategy", folder: "agemo-product-strategy", client: "Agemo", title: "Agemo product strategy", label: "Agemo product strategy", kind: "strategy", what: "Product strategy",
-    q: "You were asked to clean up onboarding. What do you fix first?",
+    q: "How do you turn lurkers into makers?",
     opts: [
-      "Give every new user a guided first build",
-      "Cut features so there is less to learn",
-      "Give new users working examples they can copy and adapt"
+      "Hand them something that works, to play with and change",
+      "Walk them through it, step by step",
+      "Give them less to look at"
     ],
-    ours: 2, kindTag: "Product strategy", tags: ["UK","GenAI","Product strategy","User research","User journey","Onboarding"]
+    ours: 0, kindTag: "Product strategy", tags: ["UK","GenAI","Product strategy","User research","User journey","Onboarding"]
   },
   {
     id: "agemo-story", folder: "agemo-storytelling", client: "Agemo", title: "Agemo storytelling", label: "Agemo storytelling", kind: "story", what: "Storytelling",
-    q: "Your product is an AI-based tool. Which headline goes on the homepage?",
+    q: "How do you describe a color no one has ever seen?",
     opts: [
-      "Outsource to AI",
-      "AI tools. For every job.",
-      "There's a tool for that."
+      "Compare it to one they know",
+      "Invent a word for it",
+      "List everything it's made of"
     ],
     ours: 0, kindTag: "Storytelling", tags: ["UK","GenAI","Storytelling","Positioning","Messaging","Copywriting"]
   }
