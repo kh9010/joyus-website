@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>262 / Six homepage questions, with the About page — Joyus — Studies</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../study.css">
+<style>
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; margin: 0 }
+#bar { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line, #e6e6e6); align-items: center }
+#bar select, #bar button { font: 600 16px/1.2 var(--font, system-ui, sans-serif); color: #222; background: #fff; border: 1px solid #ccc; border-radius: 0; padding: 0 12px; height: 44px; white-space: nowrap }
+#bar select { flex: 0 1 320px; min-width: 0 } #bar button[aria-pressed="true"] { background: #222; color: #fff; border-color: #222 }
+:is(select, button):focus-visible { outline: 3px solid #315da8; outline-offset: 2px }
+iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block } [hidden] { display: none !important }
+#bar { flex-wrap: wrap } #alts { display: flex; gap: 6px } #alts button { padding: 0; width: 44px }
+#list { flex: 1; min-height: 0; overflow: auto; padding: 8px 14px 48px } #list div { max-width: 46rem; padding: 18px 0; border-bottom: 1px solid var(--line, #e6e6e6) }
+#list h2 { font: 600 14px/1.4 var(--font, system-ui, sans-serif); color: #636363; margin: 0 0 6px; padding: 0; border: 0 } #list p { margin: 0; font-size: 18px; line-height: 1.4; color: #222 } #list p.was { color: #636363; font-size: 15px; margin-top: 8px } #list del { text-decoration-color: #aaa } #list ul { margin: 4px 0 0; padding-left: 20px; font-size: 16px; line-height: 1.45; color: #222 } #list p.why { font-size: 15px; margin-top: 8px }
+</style>
+</head>
+<body>
+<div id="bar"><select id="pick" aria-label="Project"></select><button id="flip" type="button" aria-pressed="false">On the homepage</button></div>
+<div id="list" tabindex="0"></div>
+<iframe id="page" title="The homepage" hidden></iframe>
+<script>
+(async () => {
+  const HOME = { tatsam: ['Tatsam branding', 'Tatsam, Brand identity'], 'secret-senses': ['Secret Senses branding', 'Secret Senses, Branding'], 'ss-packaging': ['Secret Senses packaging', 'Secret Senses, Packaging'], gliitch: ['Gliitch branding', 'Gliitch, Brand identity'], 'agemo-design': ['Agemo product design', 'Agemo, Product design'], 'agemo-story': ['Agemo storytelling', 'Agemo, Storytelling'] };
+  const $ = (i) => document.getElementById(i), pick = $('pick'), flip = $('flip'), page = $('page'), list = $('list'), W = await (await fetch('words.json')).json(), el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = s; return e; };
+  const answers = (o, n) => { const u = el('ul', '', ''); o.forEach((x, i) => { const l = el('li', '', x); if (i === n) { l.style.fontWeight = 600; l.append(' (ours)'); } u.append(l); }); return u; };
+  for (const [k, [name]] of Object.entries(HOME)) { const r = W.home[k], d = el('div'); d.id = 'q-' + k; pick.append(new Option(name, k)); d.append(el('h2', '', name), el('p', '', r.now), answers(r.opts, r.ours)); const w = el('details'), s = el('summary', '', 'What it was'); s.style.cssText = 'font-size:15px;color:#636363;margin-top:12px;cursor:pointer'; w.append(s, el('p', 'was', r.was), answers(r.wasOpts, r.wasOurs)); d.append(w); list.append(d); }
+  const until = (f) => new Promise((ok) => { const t = setInterval(() => { const v = f(); if (v) { clearInterval(t); ok(v); } }, 120); setTimeout(() => { clearInterval(t); ok(null); }, 12000); });
+  async function ask(k) { if (!page.getAttribute('src')) page.src = 'site/index.html'; const find = () => { const d = page.contentDocument; return d && [...d.querySelectorAll('#places button')].find(b => b.getAttribute('aria-label') === HOME[k][1]); }, b = await until(find); if (b && pick.value === k) { b.click(); page.contentDocument.getElementById('work').scrollIntoView(); } }
+  const show = () => { const on = flip.getAttribute('aria-pressed') === 'true'; list.hidden = on; page.hidden = !on; if (on) ask(pick.value); else $('q-' + pick.value).scrollIntoView(); };
+  pick.onchange = show; flip.onclick = () => { flip.setAttribute('aria-pressed', flip.getAttribute('aria-pressed') !== 'true'); show(); };
+})();
+</script>
+</body>
+</html>
