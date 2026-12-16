@@ -26,4 +26,5 @@ for (const s of ['w', 'p']) { const f = Array.from({ length: 261 }, (_, i) => at
 for (const f of ['joyus.css', 'page.css', 'frame.css']) test(html.includes('href="../../238/shared/' + f + '"'), "uses the site's " + f);
 test(!/font-family|@font-face|fonts\.googleapis/.test(html), 'no font of its own'); test(/noindex/.test(html), 'noindex');
 for (const f of ['home.html', 'home.js', 'work.html', 'work.js']) test(!/metro/i.test(read('..', '238', f)), '238/' + f + ' does not mention it');
+test(/<iframe src="metro-museum\/index\.html"/.test(read('index.html')), 'the walk itself is on the front page, to scroll where it opens (Kahran, 16 Dec)');
 process.exitCode = bad ? 1 : 0;
