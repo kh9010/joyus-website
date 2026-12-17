@@ -2,7 +2,7 @@
 import { KINDS, PROJECTS } from './shared/projects.js';
 import { order } from './shared/order.js';
 import { rotation, reduce } from './shared/rotation.js';
-import { wait, arrive, onSeen, words, say, cut, stones } from './shared/pebbles.js';
+import { wait, arrive, onSeen, words, say, cut, stones } from './shared/pebbles.js'; import { rng } from './shared/cells.js';
 import { pic } from './shared/kit.js';
 const PIECES = order(PROJECTS, { key: 'home', show: 11 });   // one row: eleven of them, however many there are
 
@@ -59,7 +59,7 @@ async function show({ kind, piece, i }) { clearMarks();
   });
   afterShow(piece, kind); $('verdict').className = 'verdict'; $('verdict').textContent = '';
   const see = $('see'); see.className = 'btn'; see.textContent = 'Read more';
-  $('who').textContent = piece.client; $('what').textContent = piece.what; $('tags').innerHTML = ''; piece.tags.filter(t => t !== piece.kindTag).slice(0, 4).forEach(t => { const li = document.createElement('li'); li.textContent = t; $('tags').append(li); });
+  $('who').textContent = piece.client; $('tags').innerHTML = ''; piece.tags.filter(t => t !== piece.kindTag).slice(0, 4).forEach(t => { const li = document.createElement('li'); li.textContent = t; $('tags').append(li); });
   { const t = Math.max(parseFloat(body.style.minHeight) || 0, body.scrollHeight); body.style.minHeight = t + 'px'; }   // the strip under it stays put when a question is shorter
   see.style.setProperty('--btn', FULL(kind)); see.style.setProperty('--btn-on', ON(kind));   // the button wears its section's colour
   openings.href = see.href = piece.href; openings.setAttribute('aria-label', piece.client + ', ' + piece.what);
@@ -205,13 +205,14 @@ function clearMarks() { clearCut(); clearHand(); }
     stop.addEventListener('click', () => { off = !off; stop.textContent = off ? 'Play the projects' : 'Pause the projects'; if (off) rot.stop(); }); } }
 window.__ready = true;
 
-// ---- between sections: a row of pebbles in the J's colours, one uneven line of them across the page
+// ---- between sections: a short row of pebbles in the J's colours, in the middle 30% of the page; no two neighbours the same colour (Divya, 17 Dec)
 const pebs = [...document.querySelectorAll('.pebs')], PEB = ['#7a35f0', '#f25aa3', '#2fc0d8', '#ffcb1f'];
 function drawPebs() {
   pebs.forEach((el, k) => {
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), h = 1.5 * rem, s = getComputedStyle(el), w = el.clientWidth - parseFloat(s.paddingLeft) * 2; if (el.w === w) return; el.w = w;
-    const C = cut(w, h, Math.round(w / h / 1.35), 41 + k * 17).sort((a, b) => a.x - b.x);
-    el.innerHTML = `<svg viewBox="0 0 ${w} ${h}">${C.map((c, n) => `<path style="--n:${n}" fill="${PEB[(n * 3 + k + (n % 5 === 4)) % 4]}" d="${stones([{ ...c, d: 0 }], .74)}"/>`).join('')}</svg>`;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), h = 1.5 * rem, w = Math.round(Math.max(innerWidth * .3, 10 * rem)); if (el.w === w) return; el.w = w;
+    const C = cut(w, h, Math.round(w / h / 1.35), 41 + k * 17).sort((a, b) => a.x - b.x), r = rng(7 + k), col = [];
+    C.forEach((_, n) => { const free = [0, 1, 2, 3].filter(c => c !== col[n - 1] && c !== col[n - 2]); col.push(free[Math.floor(r() * free.length)]); });
+    el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px">${C.map((c, n) => `<path style="--n:${n}" fill="${PEB[col[n]]}" d="${stones([{ ...c, d: 0 }], .74)}"/>`).join('')}</svg>`;
   });
 }
 drawPebs(); addEventListener('resize', drawPebs); pebs.forEach(el => onSeen(el, () => el.classList.add('up')));
