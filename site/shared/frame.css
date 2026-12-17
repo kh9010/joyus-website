@@ -58,6 +58,7 @@ html { font-size: max(100%, min(1.1111vw, 2vh)) }
 main:focus { outline: none }
 
 /* plain: the page when its story cannot run (no JavaScript, no 3D, a file that never came). The question, the words, then the work */
+.plain.plain .nav { background: #fff } .plain .nav a { color: #222 !important }   /* a story's clear bar is for the story only */
 .plain #run { height: auto !important }
 .plain #run #stage { position: relative !important; top: 0 !important; height: auto !important; overflow: visible !important; display: flex !important; flex-direction: column; align-items: flex-start; gap: clamp(1rem, 2.4vh, 1.5rem); background: #fff !important; padding: clamp(6.5rem, 14vh, 9rem) var(--x) clamp(2.5rem, 7vh, 4.5rem) }
 .plain.plain .under #run #stage { padding-top: clamp(1.5rem, 5vh, 3rem) }
@@ -68,4 +69,5 @@ main:focus { outline: none }
 .plain #run #stage > :is(.say, .line, .cap, .note), .plain #run #stage > :is(.say, .line, .cap, .note) * { font: 400 clamp(1.125rem, 1.45vw, 1.3125rem)/1.5 'Onest', system-ui, sans-serif !important; letter-spacing: 0 !important; color: #222 !important }
 .plain #run #stage > :is(.say, .cap) > * { margin: 0 0 .25em !important; padding: 0 !important; border: 0 !important } .plain #run #stage > :is(.say, .cap) > :first-child:not(:only-child) { font-weight: 600 !important }
 .plain #run #stage .hl { background: none !important; font-weight: 600 !important }
-.told { display: none } .plain #run #stage > .told { display: block; order: 4; margin: 0; padding-left: 1.2em; font: 400 clamp(1.125rem, 1.45vw, 1.3125rem)/1.5 'Onest', system-ui, sans-serif }
+/* the story's words as a list: read out always, seen only on the plain page */
+.told { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap } .plain #run #stage > .told { display: block; position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; order: 4; margin: 0; padding-left: 1.2em; font: 400 clamp(1.125rem, 1.45vw, 1.3125rem)/1.5 'Onest', system-ui, sans-serif }

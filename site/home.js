@@ -44,8 +44,10 @@ function decide0(k, theirs) {
   else { v.textContent = 'We chose differently.'; see.textContent = 'Find out why'; }
   v.classList.toggle('in', !!theirs); see.classList.add('in');
 }
-async function show({ kind, piece, i }) { clearMarks();
-  const src = picture(piece); await pic(src);   // the work comes in with its question; only our answer waits for the line (Divya: they lagged apart)
+let turn = 0;
+async function show({ kind, piece, i }) { clearMarks(); const mine = ++turn;
+  const src = picture(piece); await pic(src); if (mine !== turn) return;   // a slow picture must not replace the project chosen after it
+    // the work comes in with its question; only our answer waits for the line (Divya: they lagged apart)
   current = { kind, piece };
   setWord(kind.word); word.style.color = WORD_INK(kind); word.classList.toggle('block', kind.id === 'story');
   places.forEach(([id, a]) => a.setAttribute('aria-pressed', id === piece.id));
