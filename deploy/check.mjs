@@ -16,5 +16,7 @@ for (const p of ['/no-such-page', '/podcast/', '/HANDOFF.md', '/HANDOFF', '/CLAU
 while (jobs.length) await Promise.all(jobs.splice(0, 12).map(j => same(...j)));
 const r = await fetch(base + '/motion-jigsaw/privacy');   // the app stores' address, with no last slash
 if (!r.ok || !(await r.text()).includes('Perpetuity')) bad.push('/motion-jigsaw/privacy does not open the policy');
+if (new URL(base).hostname === 'joyus.studio') for (const f of files.filter(f => /(^|[\\/])index\.html$/.test(f) && !f.includes('privacy')))   // live, every page must let search engines in
+  if ((await (await fetch(base + address(f.replace(/\\/g, '/')), { cache: 'no-store' })).text()).includes('noindex')) bad.push(f + ' asks search engines to stay out: run node deploy/build.mjs on main and publish again');
 if (bad.length) { console.error('FAIL ' + base + '\n  ' + bad.join('\n  ')); process.exit(1); }
 console.log(`PASS ${base}: ${files.length} files as in the repo, ${files.filter(f => f.endsWith('index.html')).length} pages, the privacy page opens, notes are not served`);

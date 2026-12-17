@@ -124,7 +124,7 @@ function draw(now) {
   window.__u = u;
 }
 // over the scene the bar is only its words; after it, it has its ground back
-addEventListener('scroll', () => $('nav').classList.toggle('clear', scrollY < run.offsetHeight - 70), { passive: true });
+addEventListener('scroll', () => $('nav').classList.toggle('clear', scrollY < run.offsetHeight - innerHeight + 60), { passive: true });
 let seen = true; new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(run);
 // calm (motion off, or a machine that cannot keep up): drawn only when the page has moved
 let calmAt = 0;

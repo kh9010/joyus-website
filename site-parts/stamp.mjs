@@ -7,8 +7,8 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), SITE = path.resolve(HERE, '..', 'site'), check = process.argv.includes('--check');
 const { KINDS, PROJECTS } = await import(pathToFileURL(path.join(SITE, 'shared/projects.js')));
 const part = (n) => fs.readFileSync(path.join(HERE, n + '.html'), 'utf8').replace(/\r\n/g, '\n').trim(), PARTS = { bar: part('bar'), 'say-hi': part('say-hi'), foot: part('foot') };
-// the day we open: true, then stamp. It lets search engines in; until then every page asks to be left out.
-const OPEN = false;
+// every page asks search engines to stay out. Nothing to switch on launch day: deploy/build.mjs takes that line out of the copy it sends to
+// joyus.studio (a merge to main) and leaves it in the one for the test site.
 const AT = 'https://joyus.studio/', GA = 'G-74FZR7YY60';
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), bad = [];
 const pages = { 'index.html': './', 'work/index.html': '../', '404.html': '/', ...Object.fromEntries(PROJECTS.map(p => [p.folder + '/index.html', '../'])) };   // the 404 shows at any address, so its paths start at the top
@@ -22,9 +22,9 @@ for (const [file, root] of Object.entries(pages)) {
   const grid = () => `<div class="grid" id="grid">\n${PROJECTS.map(card).join('\n')}\n</div>`;
   const works = () => `<ul class="works">\n${PROJECTS.map(p => `<li><a href="${root}${p.folder}/"><img src="${root}shared/work/mid/${p.id}.webp" alt="" width="960" height="600" loading="lazy"><b>${esc(p.title)}</b><span>${esc(p.q)}</span></a></li>`).join('\n')}\n</ul>`;
   const head = () => { const lost = file === '404.html', url = AT + (home || lost ? '' : path.dirname(file).replace(/\\/g, '/') + '/'), title = was.match(/<title>([^<]*)/)[1], d = was.match(/<meta name="description" content="([^"]*)"/)?.[1]; if (!d && !lost) bad.push(file + ' has no description');
-    return [OPEN && !lost ? '' : '<meta name="robots" content="noindex, nofollow">',
+    return ['<meta name="robots" content="noindex, nofollow">',
       lost ? '' : `<link rel="canonical" href="${url}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Joyus">\n<meta property="og:title" content="${title}">\n<meta property="og:description" content="${d}">\n<meta property="og:url" content="${url}">\n<meta property="og:image" content="${AT}shared/share/${me ? me.id : 'joyus'}.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">`,
-      `<link rel="icon" href="${root}favicon.ico" sizes="32x32">\n<link rel="icon" href="${root}shared/j.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="${root}apple-touch-icon.png">`,
+      `<link rel="icon" href="${root}favicon.ico?v=2" sizes="32x32">\n<link rel="icon" href="${root}shared/favicon.svg?v=2" type="image/svg+xml">\n<link rel="apple-touch-icon" href="${root}apple-touch-icon.png?v=2">`,
       ['bricolagegrotesque', 'onest'].map(f => `<link rel="preload" href="${root}shared/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n'),
       // the page is written plain; a story that can run takes that off, and puts it back if it has not started in nine seconds or breaks before it does
       `<script>(()=>{const h=document.documentElement,p=()=>{if(!window.__ready)h.classList.add('plain')};h.classList.remove('plain');addEventListener('error',e=>{if(e.target===window||e.target.type==='module')p()},true);addEventListener('unhandledrejection',p);setTimeout(p,9000)})()</script>`,

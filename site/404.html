@@ -6,9 +6,9 @@
 <title>Not found · Joyus</title>
 <!-- head -->
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/shared/j.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/shared/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="preload" href="/shared/fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/shared/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <script>(()=>{const h=document.documentElement,p=()=>{if(!window.__ready)h.classList.add('plain')};h.classList.remove('plain');addEventListener('error',e=>{if(e.target===window||e.target.type==='module')p()},true);addEventListener('unhandledrejection',p);setTimeout(p,9000)})()</script>
@@ -77,7 +77,8 @@ h1 { font: 800 clamp(2.4rem, 4.6vw, 5rem)/1 'Bricolage Grotesque', sans-serif; l
 @media (max-width: 820px) { .nav ul { gap: 16px } }
 .skip { position: fixed; left: 1.25rem; top: -6rem; z-index: 40; padding: 12px 18px; border-radius: 8px; background: #222; color: #fff; font-size: 16px; text-decoration: none } .skip:focus { top: 14px }
 .flat { display: none } .plain .flat { display: block; position: fixed; right: 8vw; top: 50%; width: min(38vw, 60vh); transform: translateY(-50%) } .plain #gl, .plain #stage { display: none }
-@media (max-width: 820px) { .plain .flat { left: 50%; right: auto; top: 12vh; width: 44vw; transform: translateX(-50%) } }
+@media (min-width: 820px) and (min-aspect-ratio: 1/1) { .plain .below { padding-left: clamp(20px, 4.4vw, 64px) } }
+@media not all and (min-width: 820px) and (min-aspect-ratio: 1/1) { .plain .flat { position: static; width: min(44vw, 34vh); margin: 7.5rem auto 2rem; transform: none } }
 </style>
 </head>
 <body>

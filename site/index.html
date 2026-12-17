@@ -17,9 +17,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="./favicon.ico" sizes="32x32">
-<link rel="icon" href="./shared/j.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="./shared/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2">
 <link rel="preload" href="./shared/fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./shared/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <script>(()=>{const h=document.documentElement,p=()=>{if(!window.__ready)h.classList.add('plain')};h.classList.remove('plain');addEventListener('error',e=>{if(e.target===window||e.target.type==='module')p()},true);addEventListener('unhandledrejection',p);setTimeout(p,9000)})()</script>
@@ -72,7 +72,7 @@
 .body.is-in > * { opacity: 0; transform: translateY(1.125rem); transition: none }
 .body h3 { margin: 0; font-weight: 400; font-size: clamp(1.375rem, 2.2vw, 2.125rem); line-height: 1.34; letter-spacing: -.025em }
 .body h3.ph { color: #9aa0ab }
-.body h3 { font-weight: 600 }
+.body h3 { font-family: var(--title); font-weight: 800 }
 .opts { display: flex; flex-direction: column; gap: 0.875rem; margin-top: 1.5rem; width: 100% }
 .opts button { display: flex; align-items: baseline; gap: 0.75rem; padding: 0; text-align: left; font-size: 1.125rem; line-height: 1.35; color: var(--ink);
   opacity: 0; transform: translateY(0.5rem); transition: opacity .45s, transform .55s cubic-bezier(.2,.8,.2,1), color .35s }
@@ -97,18 +97,18 @@
 .verdict.in { opacity: 1 }
 .body .btn { margin-top: 1rem; opacity: 0; transition: opacity .4s, background-color .4s, color .4s, transform .25s } .body .btn:not(.in) { visibility: hidden } .body .btn.in { opacity: 1 }
 .body .tag { margin-top: auto; padding-top: 1.75rem }
-.who { font-weight: 600; font-size: 1.0625rem } .what { color: var(--mute) }
+.who { font-weight: 700; color: #6b7482 }
 .btn { transition: background-color .4s, color .4s, transform .25s; display: inline-block; margin-top: 1.75rem; padding: 0.75rem 1.25rem; font-size: 0.9375rem; line-height: 1.3; border: 0; border-radius: 0.5rem; background: var(--btn, var(--ink)); color: var(--btn-on, #fff); font-weight: 500; transition: transform .25s }
 .btn:hover { transform: translateY(-2px) }
 
 .sec { padding: clamp(7.5rem, 18vh, 11.25rem) var(--x) 0 }
 /* a row of pebbles between one section and the next, with the same rest above and below it (Divya and Kahran, 16 Dec) */
-.pebs { padding: clamp(4.5rem, 12vh, 8rem) var(--x) } .pebs svg { display: block; width: 100%; height: 1.5rem; overflow: visible }
-.pebs path { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .7s cubic-bezier(.3,1.4,.5,1); transition-delay: calc(var(--n) * 14ms) } .pebs.up path { transform: none }
+.pebs { padding: clamp(4.5rem, 12vh, 8rem) var(--x) } .pebs svg { display: block; margin: 0 auto; height: 1.5rem; overflow: visible }
+.pebs path { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .7s cubic-bezier(.3,1.4,.5,1); transition-delay: calc(var(--n) * 45ms) } .pebs.up path { transform: none }
 @media (prefers-reduced-motion: reduce) { .pebs path { transform: none; transition: none } }
 .pebs + .sec { padding-top: 0 }
 /* where the bar's links stop: the bar is 5rem tall, and About keeps some air under it (Kahran, 17 Dec: it scrolled a little too far) */
-#about { scroll-margin-top: 7.5rem } #say-hi { scroll-margin-top: 5rem }
+#work { scroll-margin-top: 5rem } #about { scroll-margin-top: 7.5rem } #say-hi { scroll-margin-top: 5rem }
 .sec h2 { margin: 0 0 2rem; font-weight: 800; font-size: calc(clamp(2rem, 3.8vw, 3.625rem) * var(--ts)); letter-spacing: -.035em; line-height: 1.02 }
 .sec h2 em { font-style: normal }
 .lead { margin: 0; font-size: clamp(1.375rem, 2.3vw, 2.125rem); line-height: 1.25; letter-spacing: -.025em; font-weight: 400 }
@@ -219,7 +219,7 @@ svg.ink path { fill: none; stroke-linecap: round; stroke-linejoin: round }
 /* a question longer than its picture stretched the picture, which then pushed out of its column (East West Club, between 820 and 1200 wide) */
 .openings { align-self: start; width: 100%; min-width: 0; overflow: hidden; border-radius: 0.625rem }
 /* whose work it is and what kind, over the question; the clock is the line under its picture in the strip, one run from question to next piece */
-.body .tag { margin: 0 0 0.875rem; padding: 0; font-size: 1.0625rem; line-height: 1.35 } .who { font-size: inherit; margin-right: .35em } .what { color: #4d5460 }
+.body .tag { margin: 0 0 0.625rem; padding: 0; font-size: 0.875rem; line-height: 1.35 }
 .body .tags { margin-top: auto; padding-top: 0.625rem } .tags { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0; padding: 0; list-style: none } .tags li { font-size: 0.8125rem; line-height: 1.55; color: #98a0ab; white-space: nowrap } .tags li:not(:last-child)::after { content: '·'; margin: 0 .5em }
 .places { grid-template-columns: repeat(var(--n, 11), minmax(0, 1fr)) minmax(0, 1.1fr) } @media (max-width: 820px) { .places { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
 .places button::before { content: ''; position: absolute; left: 0; right: 0; bottom: -0.625rem; height: 0.3125rem; border-radius: 0.1875rem; background: #e3e6ea; opacity: 0; transition: opacity .3s } .places button[aria-pressed="true"]::before { opacity: 1 }
@@ -266,7 +266,7 @@ svg.ink path { fill: none; stroke-linecap: round; stroke-linejoin: round }
   <div class="kindrow"><div class="kinds" role="group" aria-label="Kind of work" id="kinds"></div></div>
   <div class="work">
     <a class="openings" id="openings" href="#"></a>
-    <div class="body" id="body"><div class="tag"><span class="who" id="who"></span> <span class="what" id="what"></span></div><h3 id="question"></h3><div class="opts" id="opts" role="group" aria-label="Answers"></div><p class="verdict" id="verdict" role="status"></p><a class="btn" id="see" href="#">Read more</a><ul class="tags" id="tags" aria-label="Tags"></ul></div>
+    <div class="body" id="body"><div class="tag"><span class="who" id="who"></span></div><h3 id="question"></h3><div class="opts" id="opts" role="group" aria-label="Answers"></div><p class="verdict" id="verdict" role="status"></p><a class="btn" id="see" href="#">Read more</a><ul class="tags" id="tags" aria-label="Tags"></ul></div>
   </div>
   <div class="places" id="places" aria-label="All of them"></div>
 </section>
@@ -287,7 +287,7 @@ svg.ink path { fill: none; stroke-linecap: round; stroke-linejoin: round }
 <li><img src="shared/logos/convegenius.webp" alt="ConveGenius" width="380" height="93" style="--r:2.021" loading="lazy"></li>
 <li><img src="shared/logos/xtdb.webp" alt="XTDB" width="350" height="125" style="--r:1.673" loading="lazy"></li>
 <li><img src="shared/logos/gliitch.webp" alt="Gliitch" width="380" height="358" style="--r:0.886" loading="lazy"></li>
-<li><img src="shared/logos/cranberry.webp" alt="Cranberry" width="760" height="175" style="--r:2.085" loading="lazy"></li>
+<li><img src="shared/logos/cranberry.webp" alt="Cranberry.Fit" width="760" height="120" style="--r:2.085" loading="lazy"></li>
 <li><img src="shared/logos/armoire.webp" alt="Armoire" width="760" height="107" style="--r:2.300" loading="lazy"></li>
 </ul>
 </section>
@@ -300,6 +300,7 @@ svg.ink path { fill: none; stroke-linecap: round; stroke-linejoin: round }
 <li><img src="shared/logos/google.svg" alt="Google India" width="272" height="92" style="--r:1.719" loading="lazy"></li>
 <li><img src="shared/logos/startout.svg" alt="StartOut" width="131" height="32" style="--r:2.023" loading="lazy"></li>
 <li><img src="shared/logos/goethe-institut.webp" alt="Goethe Institut" width="380" height="178" style="--r:1.461" loading="lazy"></li>
+<li><img src="shared/logos/university-of-bergen.svg" alt="University of Bergen" width="310" height="57" style="--r:2.332" loading="lazy"></li>
 <li><img src="shared/logos/iimb.webp" alt="IIM Bangalore" width="254" height="192" style="--r:1.208" loading="lazy"></li>
 <li><img src="shared/logos/common-ground-kauai.webp" alt="Common Ground, Kauai" width="380" height="110" style="--r:1.859" loading="lazy"></li>
 <li><img src="shared/logos/ngma.webp" alt="NGMA Bangalore" width="240" height="85" style="--r:1.596" loading="lazy"></li>
@@ -325,7 +326,7 @@ svg.ink path { fill: none; stroke-linecap: round; stroke-linejoin: round }
     <div><h2>About</h2><p class="lead">Joyus is two people, Kahran and Divya, in Bangalore and New York City. The work is ours, start to finish.</p><p class="lead">Most people come to us asking for one thing. The first job is finding out what they actually need.</p><p class="lead">We do the strategy and the making.</p><p class="lead">We have worked together since 2021. Each of us splits our time between client work and our own art.</p></div>
     <div class="people">
       <div><div class="ph" style="--t:#fbd3e6"><img src="shared/people/kahran.webp" srcset="shared/people/kahran-560.webp 560w, shared/people/kahran-800.webp 800w, shared/people/kahran-1200.webp 1200w, shared/people/kahran.webp 1450w" sizes="(max-width: 820px) 45vw, 24vw" alt="Kahran Singh" loading="lazy"></div><b>Kahran Singh</b><p>Kahran has run a company, closed it, and now invests in other people's. He is also a poet.</p><p>He once spent close to a hundred tries on one headline. He loves fitting an idea into a few words, and does it for clients: a product that is hard to explain, a person who is hard to sum up, a company at a turning point.</p><p>In Bangalore he joined an education company, trained many of its tutors himself, and later ran it. What stayed with him from closing it was the responsibility to the people inside.</p><p>He spent a long time after that on a business that would help people remember someone who had died. He found a way it could work, then decided he didn't want to be in the business of selling to people in their grief.</p><p>Now he backs very young companies led by women, LGBTQ and BIPOC founders.</p></div>
-      <div><div class="ph" style="--t:#d2f1f7"><img src="shared/people/divya.webp" alt="Divya Tak" loading="lazy"></div><b>Divya Tak</b><p>Divya trained as a physicist and taught herself to be an artist.</p><p>She believes you can get better at anything by working at it a little every day. That is how her work went from physics to philosophy, and from games to visual art. For 500 days she kept a log, one thing a day, and used it to see how her thinking changed.</p><p>For more than a decade she has designed brands, products and games. She has published comics and writes essays called <i>The Messy Art of Making</i>.</p><p>Bring her a problem and she gets curious about everything next to it. Is it the writing, or how the writing is shown? The brand, or what it is like to use? She enjoys finding out. And before anything gets made, she will ask you why you are choosing to do this one thing at all.</p></div>
+      <div><div class="ph" style="--t:#d2f1f7"><img src="shared/people/divya.webp" srcset="shared/people/divya-560.webp 560w, shared/people/divya-800.webp 800w, shared/people/divya-1200.webp 1200w, shared/people/divya.webp 1450w" sizes="(max-width: 820px) 45vw, 24vw" alt="Divya Tak" loading="lazy"></div><b>Divya Tak</b><p>Divya trained as a physicist and taught herself to be an artist.</p><p>She believes you can get better at anything by working at it a little every day. That is how her work went from physics to philosophy, and from games to visual art. For 500 days she kept a log, one thing a day, and used it to see how her thinking changed.</p><p>For more than a decade she has designed brands, products and games. She has published comics and writes essays called <i>The Messy Art of Making</i>.</p><p>Bring her a problem and she gets curious about everything next to it. Is it the writing, or how the writing is shown? The brand, or what it is like to use? She enjoys finding out. And before anything gets made, she will ask you why you are choosing to do this one thing at all.</p></div>
     </div>
   </div>
 </section>

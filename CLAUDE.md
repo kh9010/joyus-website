@@ -8,11 +8,11 @@ _Rewritten 13 October 2026, when joyus.studio became the coming-soon page. The o
 
 ## What is live
 
-Pure static site on GitHub Pages from `main` (root) at **https://joyus.studio** (`CNAME`). Whatever lands on `main` is live within a minute or two. No build step, no framework, no package.json. A move to Netlify is under way: see `HANDOFF.md`. A new file only reaches Netlify if it is in the list in `deploy/build.mjs`.
+Pure static site on Netlify from `main` at **https://joyus.studio**. Whatever lands on `main` is live within a minute or two. No build step, no framework, no package.json. How it is published: `HANDOFF.md`. A new file only goes online if it is in the list in `deploy/build.mjs`.
 
 The site is one page, the **coming-soon page**: a J of gummy stones built live in a worker, cycling ten fonts; the words beside it; a road-works sign under them.
 
-- `index.html` — the page. `404.html` — the same page (with `noindex`, no canonical), so every unknown address shows it. GitHub Pages returns a real 404 status for those.
+- `index.html` — the page. `404.html` — the same page (with `noindex`, no canonical), so every unknown address shows it. Netlify returns a real 404 status for those.
 - `cs/` — its assets: `site.js` (the sign), `jbuilder.js` (the worker that meshes the stones), `looks/gummy.js`, `bake/solid-geometry.js` (copied verbatim from joyus/brand-lab; never edit), `bake/dist.js` (distance transforms), `masks1024/` (the ten fonts' J, drawn at 1024px), `og.png`.
 - `motion-jigsaw/privacy/` — **never delete, move, rename, redirect or break this page or its `assets/`.** Its URL is in the Google Play and App Store listings and in the game (`PRIVACY_URL`). Edit its content on a `divya-*` branch; keep the URL and its `noindex`. A store listing with a dead privacy URL is removed from the store.
 - `sitemap.xml` lists `/` only. `robots.txt` allows everything. `favicon.ico`, `apple-touch-icon.png`.
@@ -38,7 +38,7 @@ Divya, 16 Dec 2026: "Decouple the website from the studies so that studies are a
   - `index.html` + `home.js`; `work/`; a folder per case study, named as its address; `404.html` (paths start at `/`) with its code in `not-found/`; `shared/` (fonts, colours, code, logos, pictures).
   - `shared/projects.js` is the one list of projects: names, homepage questions and answers, tags. Edit it by hand.
 - **`site-parts/`**: what every page repeats, once: `bar.html`, `say-hi.html`, `foot.html`. Change it there, then `node site-parts/stamp.mjs`, which writes them, the row of projects and the tags into the pages between `<!-- bar -->` marks. Never edit between the marks. `--check` says what is out of date and fails if a page needs a file from outside `site/`.
-  - It also writes the top of every page (address, chat preview, icons, fonts, visitor counts, `noindex`), the cards of All work and `sitemap.xml`. A page keeps only its own title and description. **On launch day: `OPEN = true` in `stamp.mjs`, then stamp**; that takes `noindex` off every page except the 404.
+  - It also writes the top of every page (address, chat preview, icons, fonts, visitor counts, `noindex`), the cards of All work and `sitemap.xml`. A page keeps only its own title and description. Every page is stamped with `noindex`; `deploy/build.mjs` (on `dev` and `main`) takes it off by itself in the copy that goes to joyus.studio, so there is no switch on launch day.
 - **When something does not load:** a page is written with `class="plain"`: the question, the words, then the work, with no script needed. A story that can run takes the class off, and it comes back if the story breaks or has not started in nine seconds (`.plain` in `shared/frame.css` and `base.css`). A new story must set `window.__ready = true` when it starts, wait for fonts only through `fonts()` in `shared/safe.js`, and use `pace()` there if it draws every frame, so a slow machine gets a coarser drawing. 3D comes from `shared/three.js` (our own small copy), never from another server.
 - **Pictures:** webp. One wider than 1300px in the layout has a `-960.webp` beside it for phones; a project has four (see the note at the top of `shared/projects.js`).
 - **A decided change** (a word, a fix) goes straight into `site/`. **Something to explore** is a study: `node studies/from-site.cjs "Title" work` makes the next study with its own copy of the website in `iterations/NN/site/`. When it is chosen: `node studies/to-site.cjs NN` lists what it changed, `--go` takes it into the website.
