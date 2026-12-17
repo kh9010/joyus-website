@@ -8,11 +8,11 @@ _Rewritten 13 October 2026, when joyus.studio became the coming-soon page. The o
 
 ## What is live
 
-Pure static site on GitHub Pages from `main` (root) at **https://joyus.studio** (`CNAME`). Whatever lands on `main` is live within a minute or two. No build step, no framework, no package.json. A move to Netlify is under way: see `HANDOFF.md`. A new file only reaches Netlify if it is in the list in `deploy/build.mjs`.
+Pure static site on Netlify from `main` at **https://joyus.studio**. Whatever lands on `main` is live within a minute or two. No build step, no framework, no package.json. How it is published: `HANDOFF.md`. A new file only goes online if it is in the list in `deploy/build.mjs`.
 
 The site is one page, the **coming-soon page**: a J of gummy stones built live in a worker, cycling ten fonts; the words beside it; a road-works sign under them.
 
-- `index.html` — the page. `404.html` — the same page (with `noindex`, no canonical), so every unknown address shows it. GitHub Pages returns a real 404 status for those.
+- `index.html` — the page. `404.html` — the same page (with `noindex`, no canonical), so every unknown address shows it. Netlify returns a real 404 status for those.
 - `cs/` — its assets: `site.js` (the sign), `jbuilder.js` (the worker that meshes the stones), `looks/gummy.js`, `bake/solid-geometry.js` (copied verbatim from joyus/brand-lab; never edit), `bake/dist.js` (distance transforms), `masks1024/` (the ten fonts' J, drawn at 1024px), `og.png`.
 - `motion-jigsaw/privacy/` — **never delete, move, rename, redirect or break this page or its `assets/`.** Its URL is in the Google Play and App Store listings and in the game (`PRIVACY_URL`). Edit its content on a `divya-*` branch; keep the URL and its `noindex`. A store listing with a dead privacy URL is removed from the store.
 - `sitemap.xml` lists `/` only. `robots.txt` allows everything. `favicon.ico`, `apple-touch-icon.png`.
