@@ -1,0 +1,60 @@
+/* Joyus, fonts and colours. Taken from the homepage (Study 212's home.html and home.js), Study 213.
+   A page links this file, puts data-kind on <body>, and uses the t- classes. Nothing sets its own font size.
+   Bricolage Grotesque for titles, Onest for everything else (both SIL Open Font License).
+   Bricolage's heaviest weight is 800: the homepage's 900s have always drawn as 800, so 800 is what is written here. */
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; font-display: swap; src: url(fonts/bricolagegrotesque.woff) format('woff') }
+@font-face { font-family: 'Onest'; font-weight: 100 900; font-display: swap; src: url(fonts/onest.woff) format('woff') }
+
+:root {
+  --title: 'Bricolage Grotesque', system-ui, sans-serif;
+  --text: 'Onest', system-ui, sans-serif;
+
+  /* words */
+  --ink: #222222;      /* titles, questions, answers */
+  --body: #4d5460;     /* paragraphs */
+  --quiet: #6a707b;    /* what kind of work, sources, labels */
+  --faint: #9aa0ab;    /* an answer not chosen. Too pale to carry anything that must be read */
+  /* lines */
+  --ring: #b9bec7; --line: #eceef1;
+  /* grounds */
+  --bg: #ffffff; --band: #f5c63c; --foot: #222222; --foot-text: #c9ccd2;
+
+  /* the page's kind; Brand & Identity unless data-kind says otherwise */
+  --pale: #fbd3e6;     /* a ground, while a picture is on its way */
+  --full: #f25aa3;     /* behind words: the highlight, the button, the dot */
+  --on: #222222;       /* the words on --full */
+  --word: #f25aa3;     /* a word set in colour on white, title sizes only */
+
+  --x: clamp(1.25rem, 4.4vw, 4rem);   /* the page's side margin */
+}
+[data-kind="brand"]    { --pale: #fbd3e6; --full: #f25aa3; --on: #222222; --word: #f25aa3 }
+[data-kind="web"]      { --pale: #d2f1f7; --full: #2fc0d8; --on: #222222; --word: #1d8ea3 }
+[data-kind="strategy"] { --pale: #e3daf7; --full: #5a36a8; --on: #ffffff; --word: #5a36a8 }
+[data-kind="story"]    { --pale: #fdf0c4; --full: #f5c63c; --on: #222222; --word: #d9a51c }
+[data-kind="exp"]      { --pale: #ececec; --full: #222222; --on: #ffffff; --word: #222222 }
+
+/* titles */
+.t-display, .t-hero, .t-statement, .t-heading, .t-name { margin: 0; font-family: var(--title); letter-spacing: -.025em; color: var(--ink) }
+.t-display   { font-weight: 800; font-size: clamp(4rem, 11vw, 11rem);  line-height: .85 }
+.t-hero      { font-weight: 800; font-size: clamp(2.75rem, 7.2vw, 7.375rem); line-height: .9 }
+.t-statement { font-weight: 700; font-size: clamp(2.375rem, 5.6vw, 5.5rem);  line-height: 1.02 }
+.t-heading   { font-weight: 800; font-size: clamp(2rem, 3.8vw, 3.625rem);  line-height: 1.02 }
+.t-name      { font-weight: 800; font-size: 1.5rem; line-height: 1.2 }
+/* text */
+.t-question, .t-lead, .t-answer, .t-body, .t-small, .t-tag { margin: 0; font-family: var(--text) }
+.t-question { font-weight: 600; font-size: clamp(1.375rem, 2.2vw, 2.125rem); line-height: 1.34; letter-spacing: -.025em; color: var(--ink) }
+.t-lead     { font-weight: 400; font-size: clamp(1.375rem, 2.3vw, 2.125rem); line-height: 1.25; letter-spacing: -.025em; color: var(--ink) }
+.t-answer   { font-weight: 400; font-size: 1.125rem; line-height: 1.35; color: var(--ink) }
+.t-body     { font-weight: 400; font-size: 1rem; line-height: 1.5; color: var(--body) }
+.t-small    { font-weight: 400; font-size: 0.9375rem; line-height: 1.45; color: var(--quiet) }
+.t-tag      { font-weight: 600; font-size: 0.6875rem; line-height: 1.35; letter-spacing: .08em; text-transform: uppercase; color: var(--quiet) }
+/* words in colour */
+.word { color: var(--word); font-weight: 800 }
+.hl { padding: .04em .14em; margin: 0 -.02em; border-radius: 0.25rem; background: var(--full); color: var(--on); -webkit-box-decoration-break: clone; box-decoration-break: clone }
+
+/* Joyus, fonts and colours, Study 215: 213's file with set A's purple and yellow (full strength), one of each everywhere, and the pale
+   grounds gone (Divya, 14 Dec: "those just don't work"). A kind has one colour. "stories" goes on a block, never as yellow letters. */
+:root, [data-kind] { --pale: #ffffff; --purple: #7a35f0; --yellow: #ffcb1f; --band: #ffcb1f }
+[data-kind="strategy"] { --full: #7a35f0; --word: #7a35f0 }
+[data-kind="story"] { --full: #ffcb1f; --word: #222222 }
+[data-kind="story"] .word { background: var(--full); padding: .02em .12em .06em; border-radius: .12em }

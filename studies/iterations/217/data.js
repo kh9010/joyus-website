@@ -1,0 +1,13 @@
+// Study 217: the eleven questions. Seven are 212's (Kahran's words, untouched); four join them with the words he saved on the desk
+// (212/saved.json) and a first picture each, all pictures Divya's to choose. Metro Museum and the Experiments kind are out for V1 (Divya, 14 Dec).
+// Every Read more opens its case page: Tatsam 216, the rest page.html (212's view, with a way back to this homepage).
+import { KINDS as K, PIECES as P } from '../215/data.js';
+export const KINDS = K.filter(k => k.id !== 'exp');
+const JOIN = [
+  {"kind": "brand", "q": "You market other people's brands. Where does your own go?", "opts": ["Big, so everyone remembers you", "Small, on every piece of work", "Work white-label, with only the client's brand showing"], "pick": 1, "client": "Gliitch", "what": "Brand identity", "s": "We made three small squares that go with every client's brand, marking the work while stepping aside.", "href": "page.html?p=gliitch", "pics": ["work/gliitch-cards.jpg", "work/gliitch-squares.jpg"], "cut": "two", "focus": [[0.3, 0.4], [0.5, 0.5]]},
+  {"kind": "brand", "q": "You have a new name and only a feeling. Where do you start?", "opts": ["Explore several directions on paper before deciding", "Pin the feeling down in words before any design starts", "Borrow the parent company's logo and adapt it"], "pick": 0, "client": "XTDB", "what": "Brand identity", "s": "We drew seven ideas about memory and time, picked an origami fold, and the feeling became the brief.", "href": "page.html?p=xtdb", "pics": ["work/xtdb-stationery.jpg"], "cut": "one"},
+  {"kind": "strategy", "q": "You were asked to clean up onboarding. What do you fix first?", "opts": ["Give every new user a guided first build", "Cut features so there is less to learn", "Give new users working examples they can copy and adapt"], "pick": 2, "client": "Agemo", "what": "Product strategy", "s": "Agemo asked us to clean up onboarding; the answer was letting people start from someone else's work.", "href": "page.html?p=agemo-strategy", "pics": ["work/agemo-library.jpg"], "cut": "one", "focus": [[0, 0]]},
+  {"kind": "story", "q": "Your product is an AI-based tool. Which headline goes on the homepage?", "opts": ["Outsource to AI", "AI tools. For every job.", "There's a tool for that."], "pick": 0, "client": "Agemo", "what": "Storytelling", "s": "We chose Outsource to AI. Everyone already knows how to hand work to someone else.", "href": "page.html?p=agemo-story", "pics": ["work/agemo-outsource.jpg"], "cut": "one", "focus": [[0, 0]]},
+];
+export const PIECES = [...P.filter(p => p.kind !== 'exp').map(p => ({ ...p, href: p.client === 'Tatsam' ? '../216/case.html' : p.href.replace('../212/', '') })), ...JOIN];
+export const kindOf = (id) => KINDS.find(k => k.id === id);

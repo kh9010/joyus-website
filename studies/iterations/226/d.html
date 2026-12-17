@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>226 D: all eleven questions at once</title><link rel="icon" href="data:,"><link rel="stylesheet" href="shell.css">
+<style>
+.work { padding: .6vw 4.4vw 5vw }
+.field { position: relative; height: min(80vh, 56vw) } canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer }
+.card { position: absolute; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; pointer-events: none }
+.card.on { opacity: 1; transform: none; pointer-events: auto }
+.card b { padding: 12px 20px; border-radius: 999px; background: var(--k); color: var(--on, #fff); font-weight: 600; font-size: clamp(14px, 1.3vw, 19px) }
+.card .who { padding: 12px 18px; border-radius: 999px; background: #fff; font-size: 15px } .card a { padding: 12px 20px; border-radius: 999px; background: #222; color: #fff; text-decoration: none; font-size: 15px }
+.x { position: absolute; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; font: 600 20px Onest; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s } .x.on { opacity: 1; pointer-events: auto }
+.card { flex-wrap: nowrap; white-space: nowrap }
+@media (max-width: 600px) { .field { height: 290vw } .card { flex-wrap: wrap; white-space: normal; right: 16px } .qq { right: 66px } }
+.qq { position: absolute; max-width: 16em; margin: 0; padding: 14px 20px; border-radius: 18px; background: #fff; font-family: 'Bricolage Grotesque'; font-weight: 700; font-size: clamp(20px, 2.2vw, 34px); line-height: 1.05; letter-spacing: -.02em; opacity: 0; transition: opacity .4s; pointer-events: none } .qq.on { opacity: 1 }
+</style>
+</head>
+<body>
+<header class="bar"><a class="mark" href="#"><img src="../215/j.svg" alt="">joyus</a><nav><a href="#">Work</a><a href="#">About</a><a href="#">Say hi</a></nav></header>
+<section class="work"><div class="field" id="field"><canvas id="cv" aria-label="Eleven questions; choose one to see the work"></canvas><p class="qq" id="qq"></p><div class="card" id="card"><b id="ans"></b><span class="who" id="who"></span><a id="more" href="#">Read more</a></div><button class="x" id="back" aria-label="Back to all eleven">&times;</button></div></section>
+<script type="module" src="d.js"></script>
+</body>
+</html>

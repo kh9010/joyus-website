@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>128 / Rachna, what we built for her — Joyus homepage</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap">
+<link rel="stylesheet" href="../../study.css">
+<style>
+main { max-width: 1240px }
+.step { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 28px; padding: 26px 0; border-top: 1px solid var(--line) }
+.step h2 { margin: 0; padding: 0; border: 0; font-size: 15px; font-weight: 600 }
+.step p { margin: 0 0 8px; font-size: 19px; line-height: 1.4; max-width: 50ch }
+.step p small { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 2px }
+.v { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; margin: 4px 0 12px }
+.v figure { margin: 0 } .v img { width: 100%; border: 1px solid var(--line); display: block }
+.v figcaption { font-size: 13px; color: var(--ink-2); margin-top: 5px }
+.theses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 36px; border-top: 2px solid var(--ink); padding: 26px 0 10px }
+.thesis h2 { margin: 0 0 14px; padding: 0; border: 0; font-size: 15px; font-weight: 600 }
+.thesis h2 a { text-decoration: none } .thesis h2 a:hover { text-decoration: underline }
+.thesis p { margin: 0 0 8px; font-size: 23px; line-height: 1.27; font-weight: 500; letter-spacing: -.3px; max-width: 24ch }
+.theses.one { grid-template-columns: 1fr }
+.theses.one .thesis { display: none }
+.theses.one .thesis.on { display: block }
+.theses.one .thesis p { font-size: 30px; line-height: 1.25; max-width: 30ch }
+@media (max-width: 800px) { main { padding: 24px 16px 60px } .step { grid-template-columns: 1fr; gap: 8px } .v { grid-template-columns: 1fr }
+  .theses { grid-template-columns: 1fr; gap: 28px 0 } .thesis p { max-width: 30ch } .theses.one .thesis p { font-size: 23px } }
+</style>
+</head>
+<body>
+<main>
+<h1>Rachna, what we built for her</h1>
+
+<section class="step">
+<h2>She had</h2>
+<div>
+<p>A room. Put her in front of people and they go with her.</p>
+<p>“a rare ability to carry an audience with her”<small>the work deck</small></p>
+</div>
+</section>
+
+<section class="step">
+<h2>She asked for</h2>
+<div>
+<p>“a new way of talking about herself, as she applied for new fellowships and residencies.”<small>the work deck</small></p>
+</div>
+</section>
+
+<section class="step">
+<h2>We found</h2>
+<div>
+<p>Not a writing problem. On the page she was arguing for a place she already held in person.</p>
+<p>“her voice was getting obscured, lost in the weight of the tradition she embodied.”<small>the work deck</small></p>
+<p>“She didn’t need help in writing better copy, she needed help in bringing the skills she had honed in person to the written form.”<small>the work deck</small></p>
+</div>
+</section>
+
+<section class="step">
+<h2>We built</h2>
+<div>
+<div class="v">
+<figure><a class="zoom" href="img/deck-43.jpg"><img src="img/deck-43.jpg" alt="Her biography before, and Who is Rachna after" loading="lazy"></a><figcaption>Her own account of herself, from and to</figcaption></figure>
+<figure><a class="zoom" href="img/deck-44.jpg"><img src="img/deck-44.jpg" alt="Pages of the brand book and the visual guide, with notes" loading="lazy"></a><figcaption>The brand book and the visual guide</figcaption></figure>
+<figure><a class="zoom" href="img/deck-45.jpg"><img src="img/deck-45.jpg" alt="Her posts before and after" loading="lazy"></a><figcaption>Her posts, before and after</figcaption></figure>
+</div>
+<p>“simple rules let Rachna hand the work off to assistants or contractors for her social media”<small>the work deck</small></p>
+</div>
+</section>
+
+<div class="theses">
+<section class="thesis" data-v="a">
+<h2><a href="?v=a">a / It travels</a></h2>
+<p>Rachna’s work held a room and fell apart on a page.</p>
+<p>It was not a writing problem.</p>
+<p>We gave what she does a form a fellowship panel, a videographer and an assistant can each pick up without her.</p>
+</section>
+<section class="thesis" data-v="b">
+<h2><a href="?v=b">b / What it needed</a></h2>
+<p>Rachna asked for a new way of talking about herself.</p>
+<p>The work needed more than that: a reader for the applications, a mirror for the values, then rules someone else could follow.</p>
+<p>We became each one in turn. The strategy was knowing which came next.</p>
+</section>
+<section class="thesis" data-v="c">
+<h2><a href="?v=c">c / Already good</a></h2>
+<p>Rachna was already good at this. In person.</p>
+<p>She did not need better copy.</p>
+<p>We moved the skill she had honed in the room onto the page, and left her simple rules so it stays there without her time.</p>
+</section>
+</div>
+</main>
+<script>
+(function () {
+  var v = new URLSearchParams(location.search).get('v');
+  var pick = v && document.querySelector('.thesis[data-v="' + v.replace(/[^a-c]/g, '') + '"]');
+  if (!pick) return;
+  document.querySelector('.theses').classList.add('one');
+  pick.classList.add('on');
+  pick.querySelector('a').setAttribute('href', location.pathname);
+})();
+</script>
+</body>
+</html>

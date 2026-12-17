@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<style>
+#run { height: 1000vh }
+#stage { background: #fff }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block }
+#q { position: absolute; inset: 0; margin: auto; height: fit-content; width: fit-content; max-width: min(12em, 100% - 2 * var(--x)); text-align: center; text-wrap: balance; z-index: 2 }
+.say { position: absolute; left: var(--x); bottom: clamp(24px, 7vh, 68px); max-width: min(38vw, 620px); opacity: 0; z-index: 2; pointer-events: none } .say .t-heading { text-wrap: balance }
+#bio { max-width: min(36vw, 560px) } #bio .t-small { margin: 0 0 12px; color: #222 } #bio p.b { margin: 0; font: 500 clamp(19px, 1.75vw, 27px)/1.42 var(--text); letter-spacing: -.015em; color: #222 }
+#bio s { text-decoration: none; padding: .04em .16em .08em; margin: 0 -.16em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: linear-gradient(#fff, #fff) no-repeat 0 0 / 0% 100%; transition: background-size .35s } #bio s.on { background-size: 100% 100% }
+#hers p { margin: 0; font: 700 clamp(30px, 3.5vw, 56px)/1.1 var(--title); letter-spacing: -.025em; color: #222 } #hers u { text-decoration: none; padding: 0 .12em .05em; margin: 0 -.08em; background: #f25aa3; -webkit-box-decoration-break: clone; box-decoration-break: clone }
+@media (max-width: 820px) { .say, #bio { max-width: none; right: var(--x); bottom: 20px } .say .t-heading { font-size: 28px } #bio p.b { font-size: 16px; line-height: 1.38 } #bio .t-small { margin-bottom: 6px } #hers p { font-size: 28px } }
+</style>
+</head><body>
+<div id="run"><div id="stage">
+<canvas id="scene" role="img" aria-label="Rachna Nivas dancing Kathak. Ribbons printed with the titles from her old biography wrap round her one by one, until she cannot be seen. Then they come off, and she is there again."></canvas>
+<h1 id="q" class="t-statement">How do you sound like yourself on paper?</h1>
+<div class="say" id="bio"><p class="t-small">Old biography</p><p class="b">Rachna Nivas is a <s>performing artist</s>, <s>choreographer</s>, <s>educator</s>, <s>community organizer</s>, and <s>activist</s> of Indian classical art. Her work is rooted in <s>elevating feminine consciousness</s> and <s>Eastern philosophies</s> that <s>challenge dominant Eurocentric cultural paradigms</s>. She is a <s>passionate protector</s> and <s>champion of an important lineage</s> of classical Indian dance while <s>advancing its modernity</s> through thoughtful evolution.</p></div>
+<div class="say" data-u="4.35 5.0"><p class="t-heading">All true at once.</p></div>
+<div class="say" data-u="5.55 6.6"><p class="t-heading">The old biography talked about her. The new one talks as her.</p></div>
+<div class="say" id="hers" data-u="6.7 7.9"><p>Rooted in Kathak, one of India’s classical dance forms, <u>my work begins in joy, play, and rhythmic pleasure.</u></p></div>
+<div class="say" data-u="8 99"><p class="t-heading">Plenty of people want to be called dancers. She shares why she's dancing.</p></div>
+</div></div>
+<img class="full" src="img/guide.jpg" width="1920" height="1200" alt="Rachna's brand voice guide, printed" loading="lazy">
+<section class="ans after"><h2>In person she was unmistakable. On paper she seemed unremarkable. <u>We helped her write the voice she speaks in.</u></h2></section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
+<script type="module" src="scene.js"></script>
+</body></html>

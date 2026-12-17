@@ -1,0 +1,71 @@
+/* Study 237: what every case study page shares, one file: the bar, the answer, the pictures, the project summary, the row of projects,
+   Say hi, the footer. Colours and fonts from joyus.css. */
+:root { --ink: #222222; --soft: #4d5460; --pinkT: #c2156b }   /* the older stories had inks of their own; the site has one */
+.under .nav { opacity: 1 !important; color: var(--ink) !important }   /* the bar never goes (Divya, 15 Dec) */
+.nav { position: fixed; left: 0; right: 0; top: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; padding: 1.125rem var(--x); background: #fff; font-family: var(--text) }
+.nav img { width: 2.75rem; height: 2.75rem; display: block } .nav a { color: var(--ink); text-decoration: none }
+.nav ul { display: flex; gap: 1.875rem; list-style: none; margin: 0; padding: 0; font-size: 0.9375rem } .nav ul a:hover { text-decoration: underline; text-underline-offset: 0.25rem }
+/* a story laid out to fill the window starts under the bar, so nothing it holds on screen can sit beneath it */
+.under { padding-top: 5rem } .under #stage { top: 5rem; height: calc(100vh - 5rem); height: calc(100dvh - 5rem) }
+/* the answer: one sentence, the same on every page */
+body .ans { padding: clamp(5rem, 16vh, 10rem) var(--x) 0 }
+body .ans h2 { margin: 0; max-width: 17em; font: 700 clamp(2.375rem, 5.6vw, 5.5rem)/1.06 var(--title) !important; letter-spacing: -.025em; color: var(--ink); text-align: left; text-wrap: balance }
+body .ans h2 u, body .ans h2 .hl { text-decoration: none; padding: 0 .14em .04em; margin: 0 -.02em; border-radius: .07em; background: var(--full); box-shadow: none; color: var(--on); -webkit-box-decoration-break: clone; box-decoration-break: clone }
+body .ans p { margin: clamp(1.5rem, 4vh, 2.5rem) 0 0; max-width: 26em; font: 400 clamp(1.375rem, 2.3vw, 2.125rem)/1.25 var(--text); letter-spacing: -.025em; color: var(--body) }
+/* the work itself, full width, then in pairs on the client's own colours (Tatsam's layout, 216) */
+.full { display: block; width: 100%; height: auto }
+.pair { display: grid; grid-template-columns: 1fr 1fr } .pair > div { display: grid; place-items: center; padding: clamp(1.75rem, 5.5vw, 5.5rem); aspect-ratio: 1.12; overflow: hidden }
+.pair img { display: block; width: 100%; height: auto } .pair .sh { border-radius: 0.375rem; box-shadow: 0 1.875rem 3.75rem -1.75rem rgba(0,0,0,.5) } .pair > .bleed { padding: 0 } .pair > .bleed img { height: 100%; object-fit: cover }
+.psum { padding: clamp(5.5rem, 15vh, 9.375rem) var(--x) 0; color: var(--ink); text-align: left; font-family: var(--text) }
+.psum h2 { margin: 0 0 clamp(1.75rem, 4.5vh, 2.75rem); font: 800 clamp(2rem, 3.8vw, 3.625rem)/1.02 var(--title) !important; letter-spacing: -.025em }
+.psum dl { margin: 0 } .psum dl > div { display: grid; grid-template-columns: 10.625rem minmax(0, 1fr); column-gap: clamp(1.25rem, 3vw, 3rem); align-items: baseline; padding: 1.375rem 0; border-top: 2px solid var(--line) }
+.psum dt { font-size: 0.9375rem; line-height: 1.45; color: var(--quiet) } .psum dd { margin: 0; max-width: 38em; font-size: clamp(1.125rem, 1.45vw, 1.3125rem); line-height: 1.5 }
+/* the row of projects, the homepage's (232), with All projects at its end */
+.more { padding: clamp(4.5rem, 12vh, 7.5rem) var(--x) 0; font-family: var(--text) }
+.more h2 { margin: 0 0 clamp(1.25rem, 3vh, 1.875rem); font: 800 clamp(2rem, 3.8vw, 3.625rem)/1.02 var(--title) !important; letter-spacing: -.025em; color: var(--ink) }
+.more div { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.625rem } .more a { position: relative; text-decoration: none; transition: transform .35s cubic-bezier(.2,.8,.2,1) } .more a:hover { transform: translateY(-0.1875rem) }
+.more img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 0.375rem }
+.more a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -0.4375rem; height: 0.1875rem; border-radius: 2px; background: var(--c); transform: scaleX(0); transition: transform .4s cubic-bezier(.2,.8,.2,1) } .more a:hover::after, .more a:focus-visible::after { transform: none }
+.more .all { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; aspect-ratio: 16 / 10; border-radius: 0.375rem; background: var(--ink); color: #fff; font-size: 0.8125rem; font-weight: 600; line-height: 1.2; text-align: center } .more .all b { font-size: 1.125rem; line-height: 1 }
+.more a:focus-visible, .nav a:focus-visible { outline: 0.1875rem solid var(--ink); outline-offset: 0.25rem; border-radius: 0.25rem }
+.hi-band { margin: clamp(6rem, 15vh, 9.375rem) 0 0; padding: clamp(4rem, 10vh, 7rem) var(--x); background: var(--band); color: var(--ink); text-align: left; font-family: var(--text) }
+.hi-band *, footer.foot * { box-sizing: border-box } .hi-band h2 { margin: 0; font: 800 clamp(4rem, 11vw, 11rem)/.85 var(--title) !important; letter-spacing: -.025em; color: var(--ink) }
+.hi-band .t-lead { margin: 0; font: 400 clamp(1.375rem, 2.3vw, 2.125rem)/1.25 var(--text); letter-spacing: -.025em; color: var(--ink) }
+.hi-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; margin-bottom: clamp(2rem, 5vh, 3.5rem) } .hi-head .t-lead { text-align: right; max-width: 16em }
+.hi-head a { color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 0.3125rem; text-decoration-thickness: 2px }
+form.hi { margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.625rem; position: relative }
+.hi input, .hi textarea { width: 100%; margin: 0; font: 400 1.125rem/1.35 var(--text); padding: 1rem 1.125rem; border: 1.5px solid transparent; border-radius: 0.5rem; background: #fff; color: var(--ink) } .hi input:focus, .hi textarea:focus { outline: none; border-color: var(--ink) }
+.hi textarea { grid-column: 1 / 3; min-height: 8.75rem; resize: vertical } .hi button { grid-column: 3; grid-row: 1 / 3; padding: 0 2.5rem; border: 0; border-radius: 0.5rem; background: var(--ink); color: #fff; font: 500 1.125rem/1.3 var(--text); cursor: pointer } .hi button[disabled] { opacity: .6 }
+.hi .sent, .hi .sendnote { grid-column: 1 / -1; margin: 0.25rem 0 0 } .hi .sendnote a { text-decoration: underline } .hi .trap { position: absolute; left: -624.9375rem }
+footer.foot { display: flex; align-items: center; gap: 2.5rem; margin: 0; padding: 2.5rem var(--x); background: var(--foot); color: var(--foot-text); font: 400 0.9375rem/1.5 var(--text) } footer.foot a { color: inherit; text-decoration: none } footer.foot a:hover { text-decoration: underline; text-underline-offset: 0.25rem }
+footer.foot .mark { display: flex; align-items: center; gap: 0.75rem; margin-right: auto; color: #fff; font: 800 1.5rem/1.2 var(--title); letter-spacing: -.025em } footer.foot .mark img { width: 2.25rem; height: 2.25rem; display: block }
+@media (max-width: 820px) {
+  .nav ul { gap: 1rem } .pair { grid-template-columns: 1fr } .pair > div { aspect-ratio: auto; padding: 2.75rem 1.75rem }
+  .psum dl > div { grid-template-columns: 1fr; row-gap: 0.375rem } .more div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem 0.625rem } .more .all { grid-column: 1 / -1; aspect-ratio: auto; flex-direction: row; gap: 0.625rem; padding: 1rem; font-size: 1rem }
+  .hi-head { display: block } .hi-head .t-lead { text-align: left; margin-top: 1rem } form.hi { grid-template-columns: 1fr } .hi textarea, .hi button { grid-column: auto; grid-row: auto } .hi button { padding: 0.875rem } footer.foot { flex-wrap: wrap; gap: 1rem 1.75rem }
+}
+
+/* 240: the page grows with a window wider than 1440 */
+html { font-size: max(100%, min(1.1111vw, 2vh)) }
+.tags { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0; padding: 0; list-style: none } .tags li { font-size: 0.8125rem; line-height: 1.55; color: #98a0ab; white-space: nowrap } .tags li:not(:last-child)::after { content: '·'; margin: 0 .5em }
+.more div { grid-template-columns: repeat(11, minmax(0, 1fr)) } @media (max-width: 820px) { .more div { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+.psum .tags { padding: 1.375rem 0 0; border-top: 2px solid var(--line) }
+
+/* for the keyboard: a way past the bar, and targets a finger can hit. Neither changes how anything looks */
+.skip, .stop { position: absolute; left: var(--x, 1.25rem); top: -6rem; z-index: 40; padding: 0.75rem 1.125rem; border: 0; border-radius: 0.5rem; background: #222; color: #fff; font: 500 1rem/1.3 'Onest', system-ui, sans-serif; text-decoration: none }
+.skip:focus, .stop:focus { top: 0.875rem } .skip { position: fixed }
+.nav ul a, footer.foot > a:not(.mark) { padding-top: 0.5rem; padding-bottom: 0.5rem; margin-top: -0.5rem; margin-bottom: -0.5rem }
+main:focus { outline: none }
+
+/* plain: the page when its story cannot run (no JavaScript, no 3D, a file that never came). The question, the words, then the work */
+.plain #run { height: auto !important }
+.plain #run #stage { position: relative !important; top: 0 !important; height: auto !important; overflow: visible !important; display: flex !important; flex-direction: column; align-items: flex-start; gap: clamp(1rem, 2.4vh, 1.5rem); background: #fff !important; padding: clamp(6.5rem, 14vh, 9rem) var(--x) clamp(2.5rem, 7vh, 4.5rem) }
+.plain.plain .under #run #stage { padding-top: clamp(1.5rem, 5vh, 3rem) }
+.plain #run #stage > *:not(#q):not(.q):not(.say):not(.line):not(.cap):not(.note):not(.told) { display: none !important }
+.plain #run #stage > :is(#q, .q, .say, .line, .cap, .note) { display: block !important; position: static !important; inset: auto !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; opacity: 1 !important; visibility: visible !important; transform: none !important; clip-path: none !important; text-align: left !important; max-width: 38em !important; order: 3 }
+.plain #run #stage > :is(#q, .q) { order: 1; max-width: none !important } .plain #run #stage > .cap[hidden] { display: none !important }
+.plain #run #stage > h1, .plain #run #stage > .q h1 { margin: 0 0 clamp(0.5rem, 2vh, 1.5rem) !important; max-width: 14em !important; font: 800 clamp(2.375rem, 5.6vw, 5.5rem)/1.04 'Bricolage Grotesque', system-ui, sans-serif !important; letter-spacing: -.025em !important; color: #222 !important; text-align: left }
+.plain #run #stage > :is(.say, .line, .cap, .note), .plain #run #stage > :is(.say, .line, .cap, .note) * { font: 400 clamp(1.125rem, 1.45vw, 1.3125rem)/1.5 'Onest', system-ui, sans-serif !important; letter-spacing: 0 !important; color: #222 !important }
+.plain #run #stage > :is(.say, .cap) > * { margin: 0 0 .25em !important; padding: 0 !important; border: 0 !important } .plain #run #stage > :is(.say, .cap) > :first-child:not(:only-child) { font-weight: 600 !important }
+.plain #run #stage .hl { background: none !important; font-weight: 600 !important }
+.told { display: none } .plain #run #stage > .told { display: block; order: 4; margin: 0; padding-left: 1.2em; font: 400 clamp(1.125rem, 1.45vw, 1.3125rem)/1.5 'Onest', system-ui, sans-serif }
