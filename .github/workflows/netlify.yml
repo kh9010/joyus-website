@@ -1,0 +1,28 @@
+# Sends the site to Netlify: a merge to main goes live, a pull request into main gets its own test address.
+# Netlify never reads this repo, so the repo can be private on any Netlify plan.
+name: Netlify
+on:
+  push: { branches: [main] }
+  pull_request: { branches: [main] }
+permissions: { contents: read }
+concurrency: { group: 'netlify-${{ github.ref }}', cancel-in-progress: false }
+jobs:
+  publish:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: e3cb8238-286e-4a2d-a4e3-314dc141b644
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: node deploy/build.mjs
+      - name: Send to Netlify
+        run: |
+          if [ "${{ github.event_name }}" = push ]; then how="--prod"; else how="--alias pr-${{ github.event.number }}"; fi
+          npx --yes netlify-cli@26.2.0 deploy --no-build --dir _publish $how --json > out.json
+          node -e 'const o = JSON.parse(require("fs").readFileSync("out.json", "utf8")); console.log("url=" + o.deploy_url)' | tee -a "$GITHUB_OUTPUT"
+        id: send
+      - run: node deploy/check.mjs "${{ steps.send.outputs.url }}"

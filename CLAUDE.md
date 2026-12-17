@@ -8,7 +8,7 @@ _Rewritten 13 October 2026, when joyus.studio became the coming-soon page. The o
 
 ## What is live
 
-Pure static site on GitHub Pages from `main` (root) at **https://joyus.studio** (`CNAME`). Whatever lands on `main` is live within a minute or two. No build step, no framework, no package.json.
+Pure static site on GitHub Pages from `main` (root) at **https://joyus.studio** (`CNAME`). Whatever lands on `main` is live within a minute or two. No build step, no framework, no package.json. A move to Netlify is under way: see `HANDOFF.md`. A new file only reaches Netlify if it is in the list in `deploy/build.mjs`.
 
 The site is one page, the **coming-soon page**: a J of gummy stones built live in a worker, cycling ten fonts; the words beside it; a road-works sign under them.
 
