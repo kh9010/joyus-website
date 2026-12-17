@@ -93,7 +93,7 @@ const rot = rotation(PIECES, { leave, show, out: reduce ? 0 : 260, dwell: 10800 
 // ---- the top bar's links glide to their section instead of jumping (Divya: it took you there instantly)
 document.querySelectorAll('.nav a[href^="#"]').forEach(a => a.addEventListener('click', (e) => {
   const t = document.querySelector(a.getAttribute('href')); if (!t) return; e.preventDefault();
-  const y0 = scrollY, y1 = t.getBoundingClientRect().top + scrollY - 70, T = reduce ? 0 : Math.min(1300, 500 + Math.abs(y1 - y0) * 0.25), t0 = performance.now();
+  const y0 = scrollY, y1 = t.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(t).scrollMarginTop), T = reduce ? 0 : Math.min(1300, 500 + Math.abs(y1 - y0) * 0.25), t0 = performance.now();
   const io = (u) => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
   const step = (now) => { const u = T ? Math.min(1, (now - t0) / T) : 1; scrollTo(0, y0 + (y1 - y0) * io(u)); if (u < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step); history.replaceState(null, '', a.getAttribute('href'));
