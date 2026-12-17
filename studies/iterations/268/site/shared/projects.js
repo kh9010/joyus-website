@@ -10,11 +10,11 @@ export const KINDS = [
 const LIST = [
   {
     id: "tatsam", folder: "tatsam", client: "Tatsam", title: "Tatsam", label: "Tatsam, branding", kind: "brand", what: "Brand identity",
-    q: "How do you earn trust when no one has heard of you?",
+    q: "What's the first thing to ask someone who's nervous?",
     opts: [
-      "Look official, like a clinic",
-      "Look calm and warm, so they feel at ease",
-      "Look fun, so it feels easy to try"
+      "Ask for their history",
+      "Ask what to call them",
+      "Ask what brought them in"
     ],
     ours: 1, kindTag: "Brand identity", tags: ["India","Mental health","Brand identity","Logo design","App design","Brand voice","Brand guide"]
   },
