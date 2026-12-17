@@ -1,5 +1,5 @@
 # Handoff: joyus-website (joyus.studio)
-Last updated: 2026-11-13. Written from the repo as it stands on `main`; `CLAUDE.md` is the detailed manual and wins on any conflict.
+Last updated: 2026-12-17. Written from the repo as it stands on `main`; `CLAUDE.md` is the detailed manual and wins on any conflict.
 
 ## Current goal
 Keep joyus.studio as the coming-soon page while the full site is rebuilt. The page was designed as numbered studies on a separate branch. The rebuild itself has no visible plan in this repo: unknown.
@@ -10,6 +10,15 @@ Keep joyus.studio as the coming-soon page while the full site is rebuilt. The pa
 - `motion-jigsaw/privacy/` is referenced from app store listings. Never move, rename or delete it (rule in `CLAUDE.md`).
 - Studies live on branch `divya-oct06-coming-soon` under `studies/`, not on `main`. That branch has its own `studies/HANDOFF.md`; read it for design decisions.
 - Other `.md` docs at root (`PENDING-WORK.md`, `WEBSITE-DIRECTION.md`, positioning notes) describe the old site or the rebuild. `PENDING-WORK.md` is dated 2026-06-03 and says so in its banner. Treat as history.
+
+## Moving to Netlify (started 2026-12-17)
+Kahran and Divya's launch checklist: "joyus.studio moved from GitHub to Netlify, then the repo made private". Until step 3 is done, GitHub Pages is still what joyus.studio shows.
+1. Done: the project `joyus-studio` on Kahran's "joy us" Netlify team, at https://joyus-studio.netlify.app. (The contact form, `joyus-say-hi`, is on Divya's own team and stays there.)
+2. Open: "joy us" on the Personal plan with auto recharge on (the free plan takes every site on the team offline when credits run out, and puts a Netlify badge on every page); the badge off; the repo secret `NETLIFY_AUTH_TOKEN`; then this pull request merged.
+3. Open: add joyus.studio to the Netlify project, then change the website records in Squarespace DNS. Leave the MX and TXT records alone.
+4. Open: after a few quiet days, make the repo private. On GitHub's free plan that takes GitHub Pages down, so it is also the end of the way back.
+
+How it works: `.github/workflows/netlify.yml` sends the files on every merge to `main`, and gives a pull request into `main` its own test address. `deploy/build.mjs` holds the list of what is published; anything not listed (notes, scripts, PDFs) stays out. `node deploy/check.mjs <address>` compares what is online with the repo, privacy page included. On launch day `site/` takes the place of the first part of that list; the privacy page stays, from `main`.
 
 ## Rules visible in the repo
 - Work on a personal branch (`divya-<mmmDD>-<task>` or `kahran-<mmmDD>-<task>`); never commit to `main` directly.
@@ -25,7 +34,7 @@ Keep joyus.studio as the coming-soon page while the full site is rebuilt. The pa
 - Shipping a newer study: step-by-step in `CLAUDE.md` ("Updating the live page").
 
 ## Verification
-No checker on `main`. The studies branch has `studies/verify.cjs`. Manual check after a deploy: `/`, `/404.html`, `/motion-jigsaw/privacy/` and every `/cs/` asset load without console errors.
+`node deploy/build.mjs && node deploy/check.mjs <address>` checks the files online. Expected: `PASS https://joyus.studio: 27 files as in the repo, the privacy page opens, notes are not served`. Until the Netlify badge is off it fails on every page, naming the badge; GitHub Pages fails it too, because it serves the notes. The studies branch has `studies/verify.cjs`. Manual check after a deploy: `/`, `/404.html`, `/motion-jigsaw/privacy/` and every `/cs/` asset load without console errors.
 
 ## Open questions
 - What replaces the coming-soon page, and when: unknown.
