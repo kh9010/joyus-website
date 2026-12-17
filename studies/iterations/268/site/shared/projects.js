@@ -50,13 +50,13 @@ const LIST = [
   },
   {
     id: "ewc", folder: "east-west-club", client: "East West Club", title: "East West Club", label: "East West Club, strategy", kind: "strategy", what: "Strategy",
-    q: "How do you fill a room that doesn't exist yet?",
+    q: "How do we get people in on a Tuesday?",
     opts: [
-      "Find out who would come, then build it for them",
-      "Build it beautifully, then open the doors",
-      "Invite the people from the room next door"
+      "Run a happy hour",
+      "Start a trivia night",
+      "Ask what they did last Tuesday"
     ],
-    ours: 0, kindTag: "Strategy", tags: ["USA","Hospitality","Strategy","Member personas","Offer design","Audience segmentation"]
+    ours: 2, kindTag: "Strategy", tags: ["USA","Hospitality","Strategy","Member personas","Offer design","Audience segmentation"]
   },
   {
     id: "pratham", folder: "pratham", client: "Pratham USA", title: "Pratham USA", label: "Pratham USA, communication strategy", kind: "strategy", what: "Communication strategy",
