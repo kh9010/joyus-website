@@ -18,7 +18,14 @@ Kahran and Divya's launch checklist: "joyus.studio moved from GitHub to Netlify,
 3. Open: add joyus.studio to the Netlify project, then change the website records in Squarespace DNS. Leave the MX and TXT records alone.
 4. Open: after a few quiet days, make the repo private. On GitHub's free plan that takes GitHub Pages down, so it is also the end of the way back.
 
-How it works: `.github/workflows/netlify.yml` sends the files on every merge to `main`, and gives a pull request into `main` its own test address. `deploy/build.mjs` holds the list of what is published; anything not listed (notes, scripts, PDFs) stays out. `node deploy/check.mjs <address>` compares what is online with the repo, privacy page included. On launch day `site/` takes the place of the first part of that list; the privacy page stays, from `main`.
+How it works: `.github/workflows/netlify.yml` sends the files on every merge to `main`, and gives a pull request into `main` its own test address. `deploy/build.mjs` holds the list of what is published; anything not listed (notes, scripts, PDFs) stays out. `node deploy/check.mjs <address>` compares what is online with the repo, privacy page included. On `dev` that list is `site/` and the privacy page.
+
+## The dev version (2026-12-17, Kahran)
+https://dev--joyus-studio.netlify.app is the new website as it stands on the branch `dev`: `site/` plus the privacy page from `main`. A merge to `dev` updates it; joyus.studio is not touched.
+- To bring Divya's latest over: `gh pr create -B dev -H divya-dec08-homepage`, then `gh pr merge --merge`. **No `--delete-branch` there**: that branch is where the work happens. The pull request has its own test address to look at first.
+- **Merging `dev` into `main` is the launch**: `deploy/build.mjs` on `dev` lists `site/`, on `main` the coming-soon page. Only when both have said go, with `OPEN = true` in `site-parts/stamp.mjs` stamped first.
+- Anyone with the address can open it. Its pages ask search engines to stay out, and visits are counted on joyus.studio only.
+- The Say hi form does not send from there: its service accepts joyus.studio and localhost only.
 
 ## Rules visible in the repo
 - Work on a personal branch (`divya-<mmmDD>-<task>` or `kahran-<mmmDD>-<task>`); never commit to `main` directly.
@@ -34,7 +41,7 @@ How it works: `.github/workflows/netlify.yml` sends the files on every merge to 
 - Shipping a newer study: step-by-step in `CLAUDE.md` ("Updating the live page").
 
 ## Verification
-`node deploy/build.mjs && node deploy/check.mjs <address>` checks the files online. Expected: `PASS https://joyus.studio: 27 files as in the repo, the privacy page opens, notes are not served`. GitHub Pages fails it, because it serves the notes; so joyus.studio passes only once the domain has moved. Until then, check https://joyus-studio.netlify.app. The studies branch has `studies/verify.cjs`. Manual check after a deploy: `/`, `/404.html`, `/motion-jigsaw/privacy/` and every `/cs/` asset load without console errors.
+`node deploy/build.mjs && node deploy/check.mjs <address>` checks the files online. Expected: `PASS <address>: 244 files as in the repo, 14 pages, the privacy page opens, notes are not served` on `dev` (27 files on `main`; the count moves with `site/`). GitHub Pages fails it, because it serves the notes; so joyus.studio passes only once the domain has moved. Until then, check https://joyus-studio.netlify.app. The studies branch has `studies/verify.cjs`. Manual check after a deploy: `/`, `/404.html`, `/motion-jigsaw/privacy/` and every `/cs/` asset load without console errors.
 
 ## Open questions
 - What replaces the coming-soon page, and when: unknown.

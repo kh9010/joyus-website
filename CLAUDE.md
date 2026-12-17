@@ -44,7 +44,7 @@ Divya, 16 Dec 2026: "Decouple the website from the studies so that studies are a
 - **A decided change** (a word, a fix) goes straight into `site/`. **Something to explore** is a study: `node studies/from-site.cjs "Title" work` makes the next study with its own copy of the website in `iterations/NN/site/`. When it is chosen: `node studies/to-site.cjs NN` lists what it changed, `--go` takes it into the website.
 - Studies up to 243 are the record of how the site was made. Nothing builds from them any more; do not run their `build.mjs` to change the site.
 - The privacy page is not in `site/`: it stays in `motion-jigsaw/privacy/`, locked. Whatever publishes `site/` must also carry `main`'s version of that folder at the same address.
-- **Hosting:** the plan is to move joyus.studio's DNS from Squarespace and the site from GitHub Pages to Netlify, then make the repo private. Not done; not before the privacy page answers at its address on the new host.
+- **Hosting:** the move to Netlify, and the dev version of this site at https://dev--joyus-studio.netlify.app: see `HANDOFF.md`.
 
 ## The homepage studies (where the page is designed)
 
