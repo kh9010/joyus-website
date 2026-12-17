@@ -14,9 +14,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../favicon.ico" sizes="32x32">
-<link rel="icon" href="../shared/j.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../shared/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
 <link rel="preload" href="../shared/fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../shared/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <script>(()=>{const h=document.documentElement,p=()=>{if(!window.__ready)h.classList.add('plain')};h.classList.remove('plain');addEventListener('error',e=>{if(e.target===window||e.target.type==='module')p()},true);addEventListener('unhandledrejection',p);setTimeout(p,9000)})()</script>
@@ -90,9 +90,9 @@ a{color:inherit}
 <div id="run"><div id="stage">
 <h1 id="q">How do you describe something nobody has seen before?</h1>
 <div id="copies" aria-hidden="true"></div>
-<p id="count" aria-live="off"></p>
+<p id="count" aria-hidden="true"></p>
 <div id="words" aria-hidden="true"><p class="w" id="ai"><span class="c">AI</span></p></div>
-<div id="whys"></div>
+<div id="whys" aria-hidden="true"></div>
 <ol class="told"><li><b>AI-tools. For every Job.</b> Where everyone starts: say what it is made of.</li><li><b>There’s a tool for that.</b> Friendly, and too small. A new thing sounds like one more app.</li><li><b>Generated Functions.</b> Back to the technology, in more precise words.</li><li><b>Outsource to AI.</b> It puts the reader in charge. They hand the job over.</li></ol>
 <p class="sub" id="s4">The one that shipped.</p>
 <div id="view"><div id="page"><img src="img/front-page.webp" alt="The CodeWords front page, headed Outsource to AI." width="2880" height="1620"></div></div>
@@ -133,7 +133,7 @@ a{color:inherit}
 <script src="../shared/send.js"></script>
 <script src="../shared/type.js"></script>
 <script type="module">
-import { fonts } from '../shared/safe.js';
+import { fonts, nearest } from '../shared/safe.js';
 const $ = id => document.getElementById(id);
 const stage = $('stage'), run = $('run'), q = $('q'), view = $('view'), page = $('page'), count = $('count'), s4 = $('s4');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -224,7 +224,7 @@ let L;
 function layout() {
   const u = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;   // sizes follow the window (frame.css); pixels written here follow with it
   const W = stage.clientWidth, H = stage.clientHeight, phone = W < 760, side = phone ? 16 : 40 * u, room = W - side * 2;
-  run.style.height = still ? '100dvh' : (TOTAL + 1) * H + 'px';
+  run.style.height = (TOTAL + 1) * H + 'px';
   // one size for every headline: the biggest at which each fits (one line wide, up to two on a phone)
   const rows = phone ? 2 : 1;
   for (const g of COPY) { g.style.left = side + 'px'; g.style.width = room + 'px'; }
@@ -340,10 +340,11 @@ function frame(p) {
   count.style.transform = `translateY(${L.countLifts ? -up : 0}px)`;
   s4.style.opacity = ramp(u, E.s4[0], E.s4[1]) * (1 - ramp(u, E.s4[2], E.s4[3])); s4.style.transform = `translateY(${-up}px)`;
   view.style.opacity = ramp(u, ...E.view); lit.classList.toggle('lit', u >= E.lit);
-  document.getElementById('nav').classList.toggle('after', p >= TOTAL - .01 && !still);
+  document.getElementById('nav').classList.toggle('after', p >= TOTAL - .01);
   window.__state = { p, k, t, u };
 }
-const scrollP = () => still ? TOTAL : clamp(0, scrollY / L.H, TOTAL);
+const REST = [0, ...LINES.map((_, k) => Q_END + (k + .85) * SEG), END_AT + .3 * ENDLEN, TOTAL];   // with motion off: the question, each headline with its note, the one that shipped, the page
+const scrollP = () => { const at = clamp(0, scrollY / L.H, TOTAL); return still ? nearest(at, REST) : at; };
 const draw = () => frame(scrollP());
 // what shoot.mjs and the check read
 window.__beats = () => {

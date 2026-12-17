@@ -14,9 +14,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../favicon.ico" sizes="32x32">
-<link rel="icon" href="../shared/j.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../shared/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
 <link rel="preload" href="../shared/fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../shared/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <script>(()=>{const h=document.documentElement,p=()=>{if(!window.__ready)h.classList.add('plain')};h.classList.remove('plain');addEventListener('error',e=>{if(e.target===window||e.target.type==='module')p()},true);addEventListener('unhandledrejection',p);setTimeout(p,9000)})()</script>
@@ -74,7 +74,7 @@ a{color:inherit}
 <p class="line" id="l3">Three squares to fit everywhere.</p>
 </div></div>
 <img class="full" src="img/table.webp" srcset="img/table-960.webp 960w, img/table.webp 1920w" sizes="100vw" width="1920" height="1200" alt="A restaurant table: the loyalty poster Gliitch made for Tava, coasters for gliitch bites, trips and events, and a bowl of hummus" loading="lazy">
-<div class="pair"><div style="background:#fff"><img src="img/sketches.webp" srcset="img/sketches-960.webp 960w, img/sketches.webp 1900w" sizes="(max-width: 820px) 100vw, 50vw" alt="Five early drawings of the name, each with a different glitch" loading="lazy" width="1900" height="1135"></div><div style="background:#222222"><img src="img/pattern.webp" srcset="img/pattern-960.webp 960w, img/pattern.webp 1320w" sizes="(max-width: 820px) 100vw, 50vw" alt="The pattern: squares of three colours and many sizes on one grid" loading="lazy" style="max-width:88%" width="1320" height="1364"></div></div>
+<div class="pair"><div style="background:#fff"><img src="img/sketches.webp" srcset="img/sketches-960.webp 960w, img/sketches.webp 1900w" sizes="(max-width: 820px) 100vw, 50vw" alt="Five early drawings of the name, each with a different glitch" loading="lazy" width="1900" height="1135"></div><div style="background:#222222"><img src="img/pattern.webp" srcset="img/pattern-960.webp 960w, img/pattern.webp 1320w" sizes="(max-width: 820px) 100vw, 50vw" alt="The pattern: squares of three colors and many sizes on one grid" loading="lazy" style="max-width:88%" width="1320" height="1364"></div></div>
 <section class="ans"><h2>Everywhere, <u>never in the way.</u></h2></section>
 <section class="psum after" id="sum"><h2>Project summary</h2><dl>
 <div><dt>Who</dt><dd>Gliitch is a digital marketing company in Hong Kong. Its clients are small restaurants.</dd></div>
@@ -110,11 +110,11 @@ a{color:inherit}
 <script src="../shared/send.js"></script>
 <script src="../shared/type.js"></script>
 <script type="module">
-import { fonts } from '../shared/safe.js';
+import { fonts, nearest } from '../shared/safe.js';
 const [M, F] = await Promise.all(['art/meta.json', 'field.json'].map(u => fetch(u).then(r => r.json())));
 const stage = document.getElementById('stage'), run = document.getElementById('run'), $ = id => document.getElementById(id), top = document.getElementById('nav');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (still) run.style.height = '100dvh';
+const REST = [0, .21, .5, .665, 1];   // with motion off: the question, each line, the end; nothing is caught half way
 const lines = [1, 2, 3].map(i => $('l' + i));
 const sq = F.squares.map(s => { const e = document.createElement('i'); e.style.background = s[3]; $('field').append(e); return { e, s }; });
 const ease = t => t * t * (3 - 2 * t), clamp = (a, x, b) => Math.min(b, Math.max(a, x));
@@ -151,7 +151,7 @@ function layout() {
 // put the logo so its pink disc sits at (x, y) with diameter d: one number scales it
 function mark(x, y, d) { const m = M.logo, w = Math.max(d, .01) / (2 * m.disc[2]); $('logo').style.width = w + 'px'; $('logo').style.transform = `translate(${x - m.disc[0] * w}px,${y - m.disc[1] * w}px)`; S = { x, y, d }; }
 function draw() {
-  const p = still ? 1 : clamp(0, scrollY / Math.max(1, run.offsetHeight - stage.clientHeight), 1);
+  const at = clamp(0, scrollY / Math.max(1, run.offsetHeight - stage.clientHeight), 1), p = still ? nearest(at, REST) : at;
   const open = ramp(p, ...T.open), sweep = ramp(p, ...T.sweep), thin = ramp(p, ...T.thin), fill = clamp(0, (p - T.fill[0]) / (T.fill[1] - T.fill[0]), 1), close = clamp(0, (p - T.close[0]) / (T.close[1] - T.close[0]), 1);
   // one logo: opens from nothing over everything, sweeps to the corner, thins away, comes back for the end
   if (p < T.sweep[0]) mark(...L.centre, open * open * L.cover);
@@ -171,7 +171,7 @@ function draw() {
     q.e.style.transform = `translate(${q.x}px,${q.y}px) scale(${k})`;
   }
   const pinkTop = Math.hypot(0 - S.x, 0 - S.y) < S.d / 2 - 4 && Math.hypot(L.W - S.x, 0 - S.y) < S.d / 2 - 4;
-  top.style.color = pinkTop ? '#fff' : ''; top.style.opacity = p >= T.sweep[0] && !pinkTop ? ease(fill) : 1; top.classList.toggle('after', p >= .995 && !still);
+  top.style.color = pinkTop ? '#fff' : ''; top.style.opacity = p >= T.sweep[0] && !pinkTop ? ease(fill) : 1; top.classList.toggle('after', p >= .995);
   lines[0].style.opacity = win(p, T.open[1], T.sweep[0] + .02);
   lines[1].style.opacity = win(p, T.sweep[1] - .02, T.thin[0] + .01);
   lines[2].style.opacity = win(p, T.thin[1] - .01, T.fill[0] + .02);

@@ -65,7 +65,7 @@ function draw(t) {
 const run = document.getElementById('run'), q = document.getElementById('q'), says = [...document.querySelectorAll('.say')], hold = new URLSearchParams(location.search).get('u');
 const MOMENTS = [0, 6.4, 13, 19.6, 24], clamp = (a, x, b) => Math.min(b, Math.max(a, x));
 let now = 0, goal = 0, dirty = true;
-function aim() { const max = run.offsetHeight - innerHeight; goal = hold !== null ? +hold : clamp(0, scrollY / Math.max(1, max), 1) * (MOMENTS.length - 1); if (still && hold === null) goal = Math.round(goal); document.getElementById('nav').classList.toggle('clear', scrollY < run.offsetHeight - 70); }
+function aim() { const max = run.offsetHeight - innerHeight; goal = hold !== null ? +hold : clamp(0, scrollY / Math.max(1, max), 1) * (MOMENTS.length - 1); if (still && hold === null) goal = Math.round(goal); document.getElementById('nav').classList.toggle('clear', scrollY < run.offsetHeight - innerHeight + 60); }
 function frame() {
   now += (goal - now) * .12; if (Math.abs(goal - now) < .0005 || hold !== null || still) now = goal;
   const k = Math.min(MOMENTS.length - 2, Math.floor(now)), f = now - k, u = clamp(0, (f - .1) / .82, 1); draw(MOMENTS[k] + (MOMENTS[k + 1] - MOMENTS[k]) * u);

@@ -14,9 +14,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../favicon.ico" sizes="32x32">
-<link rel="icon" href="../shared/j.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="../shared/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
 <link rel="preload" href="../shared/fonts/bricolagegrotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../shared/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <script>(()=>{const h=document.documentElement,p=()=>{if(!window.__ready)h.classList.add('plain')};h.classList.remove('plain');addEventListener('error',e=>{if(e.target===window||e.target.type==='module')p()},true);addEventListener('unhandledrejection',p);setTimeout(p,9000)})()</script>
@@ -148,12 +148,12 @@ a{color:inherit}
 <script src="../shared/send.js"></script>
 <script src="../shared/type.js"></script>
 <script type="module">
-import { fonts } from '../shared/safe.js';
+import { fonts, nearest } from '../shared/safe.js';
 const stage = document.getElementById('stage'), run = document.getElementById('run'), q = document.getElementById('q');
 const brief = document.getElementById('brief'), after = document.getElementById('after'), tags = document.getElementById('tags'), view = document.getElementById('view'), page = document.getElementById('page');
 const asks = [...document.querySelectorAll('.ask')], notes = [...document.querySelectorAll('.note')], lis = [...tags.children], dots = [...document.querySelectorAll('.dot')];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (still) run.style.height = '100dvh';
+const REST = [0, .22, .6, 1];   // with motion off: the question, what they asked, what was underneath, the page that answers it
 // The part of the front page that answers each note, as a rectangle on the page itself (its own 2880 x 1620 pixels).
 const TARGETS = [[712, 680, 1576, 256], [176, 392, 1160, 132], [178, 684, 478, 248], [812, 854, 70, 42]];
 const marks = TARGETS.map(r => { const e = document.createElement('div'); e.className = 'm'; e.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`; page.append(e); return e; });
@@ -189,7 +189,7 @@ function layout() {
   L = { W, H, phone, s, from, via, to, view: { x: vx, y: vy, w: vw, h: vh } };
 }
 function draw() {
-  const p = still ? 1 : clamp(0, scrollY / Math.max(1, run.offsetHeight - stage.clientHeight), 1);
+  const at = clamp(0, scrollY / Math.max(1, run.offsetHeight - stage.clientHeight), 1), p = still ? nearest(at, REST) : at;
   q.style.opacity = 1 - ramp(p, ...T.q);
   const swap = ramp(p, ...T.swap);
   brief.style.opacity = 1 - swap;
@@ -206,7 +206,7 @@ function draw() {
     const there = t >= .999; marks[i].classList.toggle('lit', there); lis[i].classList.toggle('landed', there); if (there) landed++;
   });
   document.getElementById('c-end').style.opacity = ramp(p, T.end, T.end + .02);
-  document.getElementById('nav').classList.toggle('after', p >= .995 && !still);
+  document.getElementById('nav').classList.toggle('after', p >= .995);
   window.__state = { p, landed, swap };
 }
 // what the check reads
