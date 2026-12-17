@@ -66,7 +66,7 @@ async function show({ kind, piece, i }) { clearMarks();
   re.classList.replace('is-out', 'is-in') || re.classList.add('is-in'); body.classList.replace('is-out', 'is-in') || body.classList.add('is-in');
   void re.offsetWidth; requestAnimationFrame(() => { re.classList.remove('is-in'); body.classList.remove('is-in'); });
   const still = reduce || new URLSearchParams(location.search).has('kind');
-  if (still) { clockAt('full'); opts.classList.add('in'); if (still) decide(piece.ours, false); else later(1900, () => decide(piece.ours, false)); return; }
+  if (still) { clockAt('full'); opts.classList.add('in'); requestAnimationFrame(() => later(reduce ? 0 : 900, () => decide(piece.ours, false))); return; }   // the marks are drawn where the answers come to rest, not where they come in from
   clockAt('run', THINK + READ);
   later(250, () => opts.classList.add('in'));
   later(THINK, () => decide(piece.ours, false));
