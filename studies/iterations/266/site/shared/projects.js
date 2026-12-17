@@ -20,11 +20,11 @@ const LIST = [
   },
   {
     id: "secret-senses", folder: "secret-senses-branding", client: "Secret Senses", title: "Secret Senses branding", label: "Secret Senses branding", kind: "brand", what: "Branding",
-    q: "All you have is a name. What do you do first?",
+    q: "How do you keep a brand from feeling mass-produced?",
     opts: [
-      "Paint its first letter by hand",
-      "Photograph the ingredients",
-      "Find a typeface you love"
+      "Add a human touch",
+      "Use softer colors",
+      "Write in a friendlier tone"
     ],
     ours: 0, kindTag: "Brand identity", tags: ["India","Hair care","Brand identity","Logo design","Illustration","Pattern","Brand guide"]
   },
