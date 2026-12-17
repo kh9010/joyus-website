@@ -1,0 +1,12 @@
+/* four colours, one person after another (Divya, 15 Dec: "not everything has to be yellow"): the band, the words on it, and where they go today */
+[data-c="0"] { --hi: #f25aa3; --on-hi: #222 } [data-c="1"] { --hi: #ffcb1f; --on-hi: #222 } [data-c="2"] { --hi: #2fc0d8; --on-hi: #222 } [data-c="3"] { --hi: #7a35f0; --on-hi: #fff }
+#grid .t.now { color: var(--on-hi) } /* at the end every part is lit, in its person's colour, and stays so */
+#grid.whole .t span { animation-name: stay, ink; animation-fill-mode: both } @keyframes stay { from { background-size: 0% 100%; background-position: 0 50% } to { background-size: 100% 100%; background-position: 0 50% } } @keyframes ink { to { color: var(--on-hi) } }
+@media (prefers-reduced-motion: reduce) { #grid.whole .t span { background-size: 100% 100%; color: var(--on-hi) } }
+.cap.who span mark { padding: .08em .4em .12em; border-radius: .3em; background: var(--hi); color: var(--on-hi) }
+/* the club, a collage in place of the moving strip */
+.collage { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: clamp(80px, 9.5vw, 190px); gap: clamp(6px, .7vw, 12px); padding: 0 clamp(6px, .7vw, 12px) } .collage img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px }
+.collage img:nth-child(1) { grid-column: 1 / 9; grid-row: 1 / 5 } .collage img:nth-child(2) { grid-column: 9 / 13; grid-row: 1 / 3 } .collage img:nth-child(3) { grid-column: 9 / 13; grid-row: 3 / 6 }
+.collage img:nth-child(4) { grid-column: 1 / 5; grid-row: 5 / 8 } .collage img:nth-child(5) { grid-column: 5 / 9; grid-row: 5 / 8 } .collage img:nth-child(6) { grid-column: 9 / 13; grid-row: 6 / 8 }
+@media (max-width: 760px) { .collage { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 34vw } .collage img:nth-child(n) { grid-column: auto; grid-row: auto } .collage img:nth-child(1) { grid-column: 1 / 3; grid-row: span 2 } .collage img:nth-child(6) { grid-column: 1 / 3 } }
+@media (min-width: 1200px) { #run .nm, #run .pl, #run .club { font-size: clamp(.85rem, 1.03vw, 1.08rem) } #roster { column-gap: clamp(8px, .75vw, 16px) } }   /* the sum on one line */

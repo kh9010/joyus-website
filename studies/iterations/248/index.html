@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>248 / The homepage, with Kahran's picks — Joyus — Studies</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../study.css">
+<style>
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; margin: 0 }
+#bar { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line, #e6e6e6); align-items: center }
+#bar select, #bar button { font: 600 16px/1.2 var(--font, system-ui, sans-serif); color: #222; background: #fff; border: 1px solid #ccc; border-radius: 0; padding: 0 12px; height: 44px; white-space: nowrap }
+#bar select { flex: 0 1 320px; min-width: 0 } #bar button[aria-pressed="true"] { background: #222; color: #fff; border-color: #222 }
+:is(select, button):focus-visible { outline: 3px solid #315da8; outline-offset: 2px }
+iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block } [hidden] { display: none !important }
+#bar { flex-wrap: wrap } #alts { display: flex; gap: 6px } #alts button { padding: 0; width: 44px }
+#list { flex: 1; min-height: 0; overflow: auto; padding: 8px 14px 48px } #list div { max-width: 46rem; padding: 18px 0; border-bottom: 1px solid var(--line, #e6e6e6) }
+#list h2 { font: 600 14px/1.4 var(--font, system-ui, sans-serif); color: #636363; margin: 0 0 6px; padding: 0; border: 0 } #list p { margin: 0; font-size: 18px; line-height: 1.4; color: #222 } #list p.was { color: #636363; font-size: 15px; margin-top: 8px } #list del { text-decoration-color: #aaa } #list ul { margin: 4px 0 0; padding-left: 20px; font-size: 16px; line-height: 1.45; color: #222 } #list p.why { font-size: 15px; margin-top: 8px }
+</style>
+</head>
+<body>
+<div id="bar"><select id="pick" aria-label="Project"></select><span id="alts" role="group" aria-label="Question"></span><button id="flip" type="button" aria-pressed="false">What changed</button></div>
+<iframe id="page" title="The page"></iframe>
+<div id="list" tabindex="0" hidden></div>
+<script>
+(async () => {
+  const NAMES = { home: 'Homepage', tatsam: 'Tatsam', 'secret-senses-branding': 'Secret Senses branding', 'secret-senses-packaging': 'Secret Senses packaging', gliitch: 'Gliitch', 'agemo-product-design': 'Agemo product design', 'agemo-product-strategy': 'Agemo product strategy', 'agemo-storytelling': 'Agemo storytelling', 'east-west-club': 'East West Club', tomboyx: 'TomboyX', 'rachna-nivas': 'Rachna Nivas' };
+  const $ = (i) => document.getElementById(i), pick = $('pick'), flip = $('flip'), page = $('page'), list = $('list'), W = await (await fetch('words.json')).json(), plain = (s) => s.replace(/<\/b>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"');
+  for (const [k, n] of Object.entries(NAMES)) pick.append(new Option(n, k));
+  const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = s; return e; };
+  // the homepage, one project at a time: its options change the running page's own project list, then its button is pressed
+  const HOME = { tatsam: 'Tatsam', 'secret-senses': 'Secret Senses branding', 'ss-packaging': 'Secret Senses packaging', ewc: 'East West Club', tomboyx: 'TomboyX', rachna: 'Rachna Nivas', gliitch: 'Gliitch', 'agemo-design': 'Agemo product design', 'agemo-strategy': 'Agemo product strategy', 'agemo-story': 'Agemo storytelling' };
+  const LABEL = { tatsam: 'Tatsam, Brand identity', 'secret-senses': 'Secret Senses, Branding', 'ss-packaging': 'Secret Senses, Packaging', ewc: 'East West Club, Strategy', tomboyx: 'TomboyX, Investor storytelling', rachna: 'Rachna Nivas, Voice', gliitch: 'Gliitch, Brand identity', 'agemo-design': 'Agemo, Product design', 'agemo-strategy': 'Agemo, Product strategy', 'agemo-story': 'Agemo, Storytelling' };
+  const alts = $('alts'), picked = {};
+  pick.textContent = ''; { const g = document.createElement('optgroup'), c = document.createElement('optgroup'); g.label = 'Homepage question'; c.label = 'Project page'; g.append(new Option('Homepage, running', 'home')); for (const [k, n] of Object.entries(HOME)) g.append(new Option(n, 'q-' + k)); for (const [k, n] of Object.entries(NAMES)) if (k !== 'home') c.append(new Option(n + ' page', k)); pick.append(g, c); }
+  const until = (f) => new Promise((ok) => { const t = setInterval(() => { const v = f(); if (v) { clearInterval(t); ok(v); } }, 120); setTimeout(() => { clearInterval(t); ok(null); }, 12000); });
+  async function ask(id, n) { picked[id] = n; [...alts.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+    const d = await until(() => { const d = page.contentDocument; return d && d.querySelector('#places button') && d; }); if (!d || pick.value !== 'q-' + id) return; const a = W.home[id].alts[n], s = d.createElement('script'); s.type = 'module';
+    s.textContent = `import { PROJECTS } from './shared/projects.js'; const p = PROJECTS.find(p => p.id === ${JSON.stringify(id)}); p.q = ${JSON.stringify(a.q)}; p.opts = ${JSON.stringify(a.opts)}; const b = [...document.querySelectorAll('#places button')].find(b => b.getAttribute('aria-label') === ${JSON.stringify(LABEL[id])}); b.click(); document.getElementById('work').scrollIntoView();`;
+    d.body.append(s); }
+  const rows = (k) => k !== 'home' ? W[k] : Object.entries(W.home).flatMap(([id, r]) => r.alts.map((a, i) => ({ part: HOME[id] + (r.alts.length > 1 ? ', ' + (i + 1) : ''), whose: 'Kahran', now: a.q, was: i || r.was === a.q ? '' : r.was, others: a.opts, label: 'Answers', why: i ? '' : r.why })));
+  function show(k, write) { const id = k.startsWith('q-') && HOME[k.slice(2)] ? k.slice(2) : ''; if (!id && !NAMES[k]) k = 'home'; pick.value = k; const hash = k; if (id) k = 'home'; const src = k === 'home' ? 'site/index.html' : `site/${k}/index.html`; if (page.getAttribute('src') !== src) page.src = src; if (write) history.replaceState(null, '', '#' + hash);
+    alts.replaceChildren(); if (id) { const A = W.home[id].alts; if (A.length > 1) A.forEach((a, i) => { const b = el('button', '', String(i + 1)); b.type = 'button'; b.setAttribute('aria-label', 'Question ' + (i + 1)); b.onclick = () => ask(id, i); alts.append(b); }); ask(id, picked[id] || 0); }
+    list.replaceChildren(...rows(k).map((r) => { const d = el('div'), was = el('p', 'was', ''), old = el('del', '', plain(r.was)); was.append(old, /Kahran/.test(r.whose) ? ' (' + r.whose + ')' : ''); d.append(el('h2', '', r.part), el('p', '', plain(r.now).trim() || 'No words')); if (r.was) d.append(was); if (r.why) d.append(el('p', 'why', r.why)); if (r.others) { const u = el('ul', '', ''); d.append(el('p', 'why', r.label || 'Other options')); r.others.forEach(o => u.append(el('li', '', o))); d.append(u); } return d; })); list.scrollTop = 0; }
+  pick.onchange = () => show(pick.value, true); addEventListener('hashchange', () => show(location.hash.slice(1)));
+  flip.onclick = () => { const on = flip.getAttribute('aria-pressed') !== 'true'; flip.setAttribute('aria-pressed', on); list.hidden = !on; page.hidden = on; };
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

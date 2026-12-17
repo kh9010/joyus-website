@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bright, fitted, flat — Joyus homepage</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<!--
+  ART DIRECTION, written before the CSS.
+  Idea       Every thing on the page gets room of its own, and they all fit. Content sits IN stones.
+  Feeling    A bright table of cut pieces that belong together. Confident, not cute.
+  Bold thing The blank after "We reimagine" is a slab of colour as big as the headline.
+  Type       Space Grotesk 700 only, set tight and large; small sizes 500. Two sizes far apart, little between.
+  Colour     One hue per view, in four strengths, large. Ink for every word. No grey anywhere.
+  Surface    Flat fills. No borders, no shadows, no gradients. The white between stones is the only line.
+  Shape      Everything that holds something is a stone. Nothing else has a container.
+  Pictures   The work fills the biggest stone of its slab, edge to edge.
+  Motion     The chosen stone takes room; its neighbours give way.
+-->
+<style>
+:root { --ink: #222; --h1: #f25aa3; --h2: #f78fc1; --h3: #fbc4de; --h4: #fde3ef; }
+* { box-sizing: border-box; margin: 0 }
+body { background: #fff; color: var(--ink); font-family: 'Space Grotesk', sans-serif; font-weight: 500; -webkit-font-smoothing: antialiased }
+.board { width: 1440px; margin: 0 auto; padding: 64px 72px 110px }
+.cyan { --h1: #2fc0d8; --h2: #76d6e6; --h3: #b6e9f1; --h4: #dff5f9 }
+.yellow { --h1: #f5c63c; --h2: #f8d873; --h3: #fbe8a9; --h4: #fdf4d6 }
+.piece { position: relative }
+.slab > :not(svg) { position: absolute; z-index: 1 }
+
+.top { display: flex; align-items: center; justify-content: space-between; height: 72px }
+.mark { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 30px; letter-spacing: -.045em }
+.mark .j { width: 46px; height: 60px }
+.top nav { display: flex; gap: 40px; font-size: 18px; letter-spacing: -.01em }
+
+.hero { margin-top: 104px }
+.hero h1 { font-weight: 700; font-size: 148px; line-height: .9; letter-spacing: -.055em }
+.hero .said { display: block; padding-left: 4px }
+.word { display: inline-block; margin: 18px 0 0 -30px; padding: 14px 46px 30px 34px }
+.word span { position: relative; z-index: 1 }
+.hero p { margin-top: 44px; font-size: 22px; line-height: 1.35; letter-spacing: -.015em; max-width: 30em }
+.second { margin-top: 70px; display: flex; gap: 40px; align-items: flex-end }
+.second h1 { font-weight: 700; font-size: 60px; line-height: .9; letter-spacing: -.05em }
+.second .word { margin: 8px 0 0 -14px; padding: 8px 22px 14px 16px }
+
+.pills { margin-top: 120px; height: 104px }
+.pills button { font: inherit; font-weight: 700; font-size: 22px; letter-spacing: -.035em; color: var(--ink); background: none; border: 0; padding: 0; display: grid; place-items: center; white-space: nowrap; cursor: pointer }
+
+.work { margin-top: 22px; height: 610px }
+.work .say { font-weight: 700; font-size: 31px; line-height: 1.04; letter-spacing: -.04em; display: flex; align-items: center }
+.work .meta { font-size: 17px; line-height: 1.35; letter-spacing: -.01em; display: flex; flex-direction: column; justify-content: center }
+.work .go { font-weight: 700; font-size: 21px; letter-spacing: -.03em; line-height: 1; color: var(--ink); text-decoration: none; display: grid; place-items: center; text-align: center }
+.work .meta b { font-weight: 700; font-size: 25px; letter-spacing: -.035em; display: block; margin-bottom: 4px }
+
+.label { margin: 128px 0 24px; font-weight: 700; font-size: 60px; letter-spacing: -.05em; line-height: .95 }
+.logos { height: 330px }
+.logos span { font-weight: 700; font-size: 23px; letter-spacing: -.035em; display: grid; place-items: center; text-align: center; line-height: 1 }
+
+.two { display: grid; grid-template-columns: 590px 1fr; gap: 86px; align-items: start }
+.who { height: 470px }
+.who i { font-style: normal; font-size: 16px; display: grid; place-items: center }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; font-size: 17px; line-height: 1.3 }
+.names b { display: block; font-weight: 700; font-size: 25px; letter-spacing: -.035em }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
+.form label { display: block; height: 96px; padding: 0 34px } .form .f2 { margin-left: -22px; padding-left: 52px } .form .f3 { grid-column: 1 / -1; height: 236px; padding: 30px 36px }
+.form label > :not(svg) { position: relative; z-index: 1; width: 100%; height: 100% }
+.form input, .form textarea { font: inherit; font-size: 20px; letter-spacing: -.015em; color: var(--ink); background: none; border: 0; outline: 0; resize: none; padding: 0 }
+.form ::placeholder { color: var(--ink); opacity: 1 }
+.send { margin-top: 16px; display: inline-block; padding: 22px 46px 26px 38px; font: inherit; font-weight: 700; font-size: 27px; letter-spacing: -.035em; color: var(--ink); background: none; border: 0; cursor: pointer }
+.send span { position: relative; z-index: 1 }
+path { transition: fill .25s }
+</style>
+</head>
+<body>
+<div class="board">
+
+<div class="top">
+  <div class="mark"><svg class="j" id="j" viewBox="0 0 46 60"></svg>joyus</div>
+  <nav><span>Work</span><span>About</span><span>Say hi</span></nav>
+</div>
+
+<div class="hero piece" data-shot="hero" data-shot-pad="60">
+  <h1><span class="said">We reimagine</span><span class="word stone" data-cut="1.5,7 99,0 100,91 0,100" data-fill="var(--h1)" data-r="34"><span>brand &amp; identity</span></span></h1>
+  <p>[the two-line description: still to write]</p>
+  <div class="second">
+    <h1 class="cyan"><span class="said">We reimagine</span><span class="word stone" data-cut="0,0 98,8 100,100 2,92" data-fill="var(--h1)" data-r="16"><span>websites &amp; products</span></span></h1>
+    <h1 class="yellow"><span class="said">We reimagine</span><span class="word stone" data-cut="2,6 100,0 97,100 0,95" data-fill="var(--h1)" data-r="16"><span>strategy</span></span></h1>
+  </div>
+</div>
+
+<div class="pills piece slab" data-kind="row" data-gap="16" data-r="34" data-round="40" data-shot="pills">
+  <button data-pad="3" data-fill="var(--h1)" data-on>Brand &amp; Identity</button>
+  <button data-pad="3" data-fill="var(--h4)">Website &amp; Product</button>
+  <button data-pad="3" data-fill="var(--h4)">Strategy</button>
+  <button data-pad="3" data-fill="var(--h4)">Storytelling</button>
+  <button data-pad="3" data-fill="var(--h4)">Experiments</button>
+</div>
+
+<div class="work piece slab" data-shot="work" data-gap="20" data-r="52" data-round="46">
+  <div data-seed="30,52" data-w="1.7" data-img="../70/img/family.jpg" data-pos="xMidYMid"></div>
+  <div class="say" data-seed="81,28" data-w=".3" data-fill="var(--h1)" data-pad="22">For Secret Senses, we drew the identity, illustrations and packaging for an Indian hair-care brand.</div>
+  <div class="meta" data-seed="70,84" data-w=".05" data-fill="var(--h3)" data-pad="18"><b>Secret Senses</b>Identity, packaging, illustration</div>
+  <a class="go" data-seed="93,86" data-w="-.25" data-fill="var(--h2)" data-pad="14" href="../70/branding.html">See the work</a>
+</div>
+
+<div class="label">Who we’ve worked with</div>
+<div class="logos piece slab" data-shot="logos" data-kind="grid" data-cols="6" data-gap="17" data-r="38" data-tone="var(--h4)" data-round="40">
+  <span>Klydo</span><span data-pad="6">TomboyX</span><span>Agemo</span><span>Pratham USA</span><span data-pad="6">ConveGenius</span><span>Rachna Nivas</span>
+  <span>Tatsam</span><span>XTDB</span><span>Gliitch</span><span>Secret Senses</span><span>EWC</span><span>[logo]</span>
+</div>
+
+<div class="label">About</div>
+<div class="two" data-shot="people">
+  <div>
+    <div class="who piece slab" data-gap="20" data-r="56" data-round="50">
+      <i data-seed="24,46" data-fill="var(--h3)">[photo]</i>
+      <i data-seed="76,56" data-fill="var(--h2)">[photo]</i>
+    </div>
+    <div class="names"><div><b>Kahran Singh</b>[one line]</div><div><b>Divya Tak</b>[one line]</div></div>
+  </div>
+  <div>
+    <div class="form">
+      <label class="stone f1" data-cut="0,4 100,0 93,100 1,96" data-fill="var(--h4)" data-r="26"><input placeholder="Name" aria-label="Name"></label>
+      <label class="stone f2" data-cut="7,0 99,3 100,100 0,100" data-fill="var(--h4)" data-r="26"><input placeholder="Email" aria-label="Email"></label>
+      <label class="stone f3" data-cut="0,2 100,0 99,97 1.5,100" data-fill="var(--h4)" data-r="34"><textarea placeholder="What’s on your mind" aria-label="What’s on your mind"></textarea></label>
+    </div>
+    <button class="send stone" data-cut="2,4 100,0 96,100 0,92" data-fill="var(--h1)" data-r="24"><span>Send</span></button>
+  </div>
+</div>
+
+</div>
+<script type="module">
+import { S, el, roundPath, pct, roomIn, under, pictureIn, bbox } from './kit.js';
+await document.fonts.ready;
+const rand = S.rng(7);
+
+// one stone around one thing
+document.querySelectorAll('.stone').forEach(b => {
+  b.style.position = 'relative'; const svg = under(b), w = b.offsetWidth, h = b.offsetHeight;
+  el('path', { d: roundPath(pct(b.dataset.cut, w, h), +b.dataset.r), fill: b.dataset.fill }, svg);
+});
+
+// a slab cut into stones: one cell for each child, built from where the children are
+const report = [];
+document.querySelectorAll('.slab').forEach(slab => {
+  const kids = [...slab.children], w = slab.offsetWidth, h = slab.offsetHeight, gap = +slab.dataset.gap, r = +slab.dataset.r;
+  let seeds, weights = null, shape = S.rrect(0, 0, w, h, +(slab.dataset.round || r));
+  if (slab.dataset.kind === 'row') {                       // widths follow the words
+    const ws = kids.map(k => { const c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(k).font; return c.measureText(k.textContent).width + 190; }), sum = ws.reduce((a, b) => a + b, 0);
+    let x = 0; seeds = ws.map((v, i) => { const s = [(x + v / 2) / sum * w, h * (i % 2 ? .66 : .34)]; x += v; return s; });
+    weights = seeds.map((_, i) => kids[i].hasAttribute('data-on') ? 5200 : 0);
+  } else if (slab.dataset.kind === 'grid') {
+    const cols = +slab.dataset.cols, rows = Math.ceil(kids.length / cols);
+    seeds = kids.map((_, i) => [(i % cols + .5 + (rand() - .5) * .62) / cols * w, (Math.floor(i / cols) + .5 + (rand() - .5) * .5) / rows * h]);
+  } else {
+    seeds = kids.map(k => { const [x, y] = k.dataset.seed.split(',').map(Number); return [x / 100 * w, y / 100 * h]; });
+    const unit = w * h / kids.length; weights = kids.map(k => (+k.dataset.w || 0) * unit * .5);
+  }
+  const svg = under(slab), tones = ['var(--h3)', 'var(--h4)', 'var(--h2)', 'var(--h4)', 'var(--h3)', 'var(--h1)'];
+  const paint = () => {
+    [...svg.children].forEach(c => c.remove());
+    const cells = S.cells(seeds, shape, gap, weights);
+    kids.forEach((k, i) => {
+      const cell = cells[i]; if (!cell || cell.length < 3) return;
+      const d = roundPath(cell, r);
+      if (k.dataset.img) pictureIn(svg, d, k.dataset.img, bbox(cell), k.dataset.pos); else el('path', { d, fill: k.dataset.fill || slab.dataset.tone || tones[(i * 5 + Math.floor(i / 6) * 2) % 6] }, svg);
+      const room = roomIn(cell, +(k.dataset.pad || 12));
+      Object.assign(k.style, { left: room.x + 'px', top: room.y + 'px', width: room.w + 'px', height: room.h + 'px' });
+      report.push({ slab: slab.className.split(' ')[0], i, fits: k.scrollHeight <= k.clientHeight + 1 && k.scrollWidth <= k.clientWidth + 1, text: k.textContent.trim().slice(0, 24) });
+    });
+  };
+  paint();
+  if (slab.dataset.kind === 'row') kids.forEach((k, i) => k.addEventListener('click', () => { kids.forEach(o => o.removeAttribute('data-on')); k.setAttribute('data-on', ''); weights = seeds.map((_, j) => j === i ? 5200 : 0); kids.forEach((o, j) => o.dataset.fill = j === i ? 'var(--h1)' : 'var(--h4)'); report.length = 0; paint(); }));
+});
+
+// the J, flat: three shapes, each cut into stones
+const j = document.getElementById('j'), parts = [[S.rect(6, 0, 40, 15), 3, 1], [S.rect(27, 12, 19, 30), 3, 2], [S.wedge(24, 38, 22, 0, 180), 4, 3]];
+const fills = ['#f25aa3', '#f78fc1', '#d93a86', '#fbc4de']; let n = 0;
+parts.forEach(([shape, count, seed]) => { const seeds = S.settle(S.scatter(shape, count, S.rng(seed)), shape, 6); S.cells(seeds, shape, 1.6).forEach(c => el('path', { d: roundPath(c, 3.4), fill: fills[n++ % 4] }, j)); });
+
+window.__report = () => report;
+window.__ready = true;
+</script>
+</body>
+</html>

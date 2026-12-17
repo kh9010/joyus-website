@@ -1,0 +1,58 @@
+/* The design, laid over Study 13's wireframe. The wireframe's own CSS is above this in every page, unchanged.
+   This file changes what things are made of: the typeface, the colours, the corners, what a box is filled with.
+   It moves and resizes nothing; check.cjs measures every box against the wireframe. One width is set, to keep a
+   line breaking where the wireframe breaks it (.big, whose width the wireframe gives in characters). */
+:root {
+  --paper: #fff; --box: #f4f4f7; --box2: #e8e9ee; --line: #dfe1e7; --ink: #222; --mute: #646b77;
+  --sans: 'Space Grotesk', system-ui, sans-serif; --mono: 'Space Grotesk', system-ui, sans-serif;
+  --hue: #f25aa3; --hue-deep: #c93f85; --hue-pale: #fde8f2;
+}
+body { -webkit-font-smoothing: antialiased }
+::selection { background: var(--hue-pale) }
+
+/* the wireframe's notation for "not made yet" (dashes, crossed lines) goes; the box stays */
+.gbox { border-style: solid; border-color: transparent; color: var(--mute) }
+.gbox--img::before, .gbox--img::after { border-color: transparent }
+.gbox--img span { background: none }
+
+/* nav */
+.nav { border-bottom-color: transparent }
+.nav .gbox, .foot .gbox { background: none; color: var(--ink); font-weight: 700; font-size: 22px; letter-spacing: -.03em; justify-content: flex-start; padding-left: 0; overflow: visible }
+.nav ul a { border-bottom: 2px solid transparent; transition: border-color .12s }
+.nav ul a:hover, .nav ul a:focus-visible { border-bottom-color: var(--ink); text-decoration: none }
+
+/* hero: the blank is the kind of work, in its colour */
+.hero h1 { font-weight: 500 }
+.hero h1 .blank { color: var(--hue-deep); font-weight: 700; border-bottom-color: var(--ink); transition: opacity .35s ease, transform .35s ease, color .5s }
+.news h2 { font-weight: 700 }
+.form input, .hi input, .hi textarea { border-color: #c5c9d2; border-radius: 10px; color: var(--ink); transition: border-color .12s, box-shadow .12s }
+.form input:focus, .hi input:focus, .hi textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--hue-pale) }
+.form button, .hi button { font-weight: 600; letter-spacing: -.01em; border-radius: 10px; transition: background .12s, transform .12s }
+.hi button { border-radius: 999px }
+.form button:hover, .hi button:hover { background: #000 } .form button:active, .hi button:active { transform: translateY(1px) }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--hue); outline-offset: 3px }
+.fine { color: #8a909b }
+.st { border-color: transparent; background: var(--hue-pale); border-radius: 10px }
+
+/* the work */
+.pill { border-color: var(--ink); font-weight: 500; transition: background .12s, color .12s }
+.pills .pill:not([aria-selected="true"]):hover { background: var(--box) }
+.panel .gbox--img { background: var(--hue-pale); border-radius: 18px; transition: opacity .35s ease, background .5s }
+.panel .gbox--img .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block }
+.panel .gbox--img.has-pic span { visibility: hidden }
+.tags li { border-color: var(--line); color: var(--mute) }
+.client { color: var(--ink); font-weight: 700 }
+.client .gbox { background: var(--hue-pale); border-radius: 8px; color: var(--hue-deep); font-weight: 700; transition: background .5s, color .5s }
+
+/* who we've worked with: a name set in type until the logo is in */
+.logos-sec, .sec { border-top-color: var(--line) }
+.logos .gbox { background: var(--box); border-radius: 12px; color: var(--ink); font-weight: 600; font-size: 15px; letter-spacing: -.01em }
+.sec-h, .logos-sec h2 { font-weight: 700 }
+.big { color: var(--ink); max-width: 12.9em } .big.lorem, .lorem { color: #9aa0ab }
+.who .gbox { background: var(--box); border-radius: 18px }
+.who b { font-weight: 700 }
+.foot { border-top-color: var(--line) }
+.foot a:hover { text-decoration: underline; text-underline-offset: 3px }
+
+canvas.stones { position: absolute; pointer-events: none; display: block }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

@@ -1,0 +1,13 @@
+/* 232: the answers in the homepage's own body text (Onest), marked as in 231: struck through, ours ringed, a curl into the picture.
+   No handwriting font: Caveat was Claude's choice in 226, after the old deck's notes, and is not part of Joyus's type. */
+.work { position: relative }
+svg.ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3 }
+svg.ink path { fill: none; stroke-linecap: round; stroke-linejoin: round }
+.opts { gap: 16px; margin-top: 26px }
+.opts button { font-size: 18px; line-height: 1.35; font-weight: 400; color: #4d5460 }
+.opts button .dot, .opts button .tagline { display: none }
+.opts button .t, .opts button.ours .t { background: none; color: inherit; padding: 0; margin: 0 }
+.opts button.ours { color: var(--mark, #222); font-weight: 600 }
+.opts button.theirs .t { text-decoration: none }
+.opts.decided button:not(.ours):not(.theirs) { color: #4d5460 }
+.opts:not(.decided) button:hover { color: #222 }

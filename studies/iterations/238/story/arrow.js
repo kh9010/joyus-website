@@ -1,0 +1,4 @@
+function arrowD([x, y], op) { const w = (v) => v + (pen() - .5) * 5, gx = op.x + op.w + Math.min(26, (x - op.x - op.w) / 2 + 8), by = op.y + op.h, lx = op.x + op.w - 120, ly = by + 62, z = [lx - 120, by + 8], c3 = [z[0] + 6, z[1] + 52];
+  const d = `M${f1(x)} ${f1(y)}C${f1(x - 18)} ${f1(y + 4)} ${f1(gx)} ${f1(w(y + 30))} ${f1(gx)} ${f1(y + 70)}L${f1(gx)} ${f1(by - 40)}C${f1(gx)} ${f1(ly + 6)} ${f1(w(gx - 60))} ${f1(ly + 12)} ${f1(lx)} ${f1(ly)}C${f1(lx - 46)} ${f1(ly - 10)} ${f1(lx - 34)} ${f1(ly - 46)} ${f1(lx + 4)} ${f1(ly - 40)}C${f1(lx + 46)} ${f1(ly - 32)} ${f1(lx + 22)} ${f1(ly + 26)} ${f1(lx - 34)} ${f1(ly + 22)}C${f1(lx - 84)} ${f1(ly + 18)} ${f1(c3[0])} ${f1(c3[1])} ${f1(z[0])} ${f1(z[1])}`;
+  const ang = Math.atan2(z[1] - c3[1], z[0] - c3[0]), h = (s) => [z[0] - Math.cos(ang + s) * 18, z[1] - Math.sin(ang + s) * 18], h1 = h(-.5), h2 = h(.5);
+  return [d, `M${f1(h1[0])} ${f1(h1[1])}L${f1(z[0])} ${f1(z[1])}L${f1(h2[0])} ${f1(h2[1])}`]; }

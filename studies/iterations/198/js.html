@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The ten Js of the live page, filled with cells — Study 198</title>
+<link rel="icon" href="data:,">
+<style>
+body { margin: 0; padding: 40px; font: 14px 'Space Grotesk', sans-serif; color: #222; background: #fff }
+.row { display: flex; flex-wrap: wrap; gap: 36px 44px; align-items: flex-end }
+figure { margin: 0; text-align: center } figcaption { margin-top: 10px; color: #6a6f78 }
+.nav { display: flex; gap: 40px; margin-top: 56px; flex-wrap: wrap }
+.nav div { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 22px; letter-spacing: -.03em }
+</style>
+</head>
+<body>
+<div class="row" id="big"></div>
+<div class="nav" id="small"></div>
+<script type="module">
+import { jmark, FONTS } from './jmark.js';
+for (const f of FONTS) {
+  const fig = document.createElement('figure'), c = document.createElement('canvas'); fig.append(c); fig.insertAdjacentHTML('beforeend', `<figcaption>${f}</figcaption>`); big.append(fig);
+  await jmark(c, f, 150, { n: 22 });
+  const s = document.createElement('div'), sc = document.createElement('canvas'); s.append(sc, 'joyus'); small.append(s); await jmark(sc, f, 34, { n: 11 });
+}
+window.__ready = true;
+</script>
+</body>
+</html>

@@ -1,9 +1,10 @@
-# Sends the site to Netlify: a merge to main goes live, a pull request into main gets its own test address.
+# Sends the site to Netlify: a merge to main goes live, a merge to dev goes to https://dev--joyus-studio.netlify.app,
+# and a pull request into either gets its own test address.
 # Netlify never reads this repo, so the repo can be private on any Netlify plan.
 name: Netlify
 on:
-  push: { branches: [main] }
-  pull_request: { branches: [main] }
+  push: { branches: [main, dev] }
+  pull_request: { branches: [main, dev] }
 permissions: { contents: read }
 concurrency: { group: 'netlify-${{ github.ref }}', cancel-in-progress: false }
 jobs:
@@ -16,12 +17,19 @@ jobs:
       NETLIFY_SITE_ID: e3cb8238-286e-4a2d-a4e3-314dc141b644
     steps:
       - uses: actions/checkout@v5
+        with: { sparse-checkout: "site\nsite-parts\nmotion-jigsaw\ndeploy" }   # not the studies: they are most of the repo
+      - name: The privacy page as it is on main, whatever this branch has
+        run: git fetch --depth 1 origin main && git checkout FETCH_HEAD -- motion-jigsaw/privacy
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
       - run: node deploy/build.mjs
       - name: Send to Netlify
         run: |
-          if [ "${{ github.event_name }}" = push ]; then how="--prod"; else how="--alias pr-${{ github.event.number }}"; fi
+          case "${{ github.event_name }} ${{ github.ref_name }}" in
+            "push main") how="--prod" ;;
+            "push dev") how="--alias dev" ;;
+            *) how="--alias pr-${{ github.event.number }}" ;;
+          esac
           npx --yes netlify-cli@26.2.0 deploy --no-build --dir _publish $how --json > out.json
           node -e 'const o = JSON.parse(require("fs").readFileSync("out.json", "utf8")); console.log("url=" + o.deploy_url)' | tee -a "$GITHUB_OUTPUT"
         id: send

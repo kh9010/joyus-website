@@ -1,12 +1,12 @@
-// Gathers what goes online into _publish/. Only what is listed here is published: notes, scripts and PDFs stay out.
-// On launch day the new site replaces the first part of this list; the privacy page stays, always from main.
+// Gathers what goes online into _publish/: the website (site/) and the privacy page. Notes, studies and scripts stay out.
+// On main before launch this file lists the coming-soon page instead. Merging dev into main is what puts site/ on joyus.studio.
 import { cpSync, existsSync, rmSync } from 'node:fs';
-const PUBLISH = [
-  'index.html', '404.html', 'cs', 'favicon.ico', 'apple-touch-icon.png', 'robots.txt', 'sitemap.xml',
-  'motion-jigsaw/privacy',   // the app stores link to this address. Never drop it.
-];
-const missing = PUBLISH.filter(p => !existsSync(p));
+const PUBLISH = {
+  'site': '',
+  'motion-jigsaw/privacy': 'motion-jigsaw/privacy',   // the app stores link to this address. Never drop it.
+};
+const missing = Object.keys(PUBLISH).filter(p => !existsSync(p + '/index.html'));
 if (missing.length) { console.error('Not in the repo: ' + missing.join(', ')); process.exit(1); }
 rmSync('_publish', { recursive: true, force: true });
-for (const p of PUBLISH) cpSync(p, '_publish/' + p, { recursive: true, filter: f => !f.endsWith('.DS_Store') });
-console.log(`_publish/ is ready: ${PUBLISH.length} entries`);
+for (const [from, to] of Object.entries(PUBLISH)) cpSync(from, '_publish/' + to, { recursive: true, filter: f => !f.endsWith('.DS_Store') });
+console.log('_publish/ is ready: ' + Object.keys(PUBLISH).join(' and '));
