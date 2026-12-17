@@ -5,17 +5,17 @@ Last updated: 2026-12-17. Written from the repo as it stands on `main`; `CLAUDE.
 Keep joyus.studio as the coming-soon page while the full site is rebuilt. The page was designed as numbered studies on a separate branch. The rebuild itself has no visible plan in this repo: unknown.
 
 ## Where things stand
-- Live: one static page (`index.html`, mirrored by `404.html`) on GitHub Pages from `main`, custom domain via `CNAME`. Merge to `main` = live in a minute or two.
+- Live: one static page (`index.html`, mirrored by `404.html`) on Netlify from `main`. Merge to `main` = live in a minute or two.
 - The old site (case studies, podcast pages, essays, comics) was removed 2026-10-13 (PR #15). Last full-site commit: `5247822`.
 - `motion-jigsaw/privacy/` is referenced from app store listings. Never move, rename or delete it (rule in `CLAUDE.md`).
 - Studies live on branch `divya-oct06-coming-soon` under `studies/`, not on `main`. That branch has its own `studies/HANDOFF.md`; read it for design decisions.
 - Other `.md` docs at root (`PENDING-WORK.md`, `WEBSITE-DIRECTION.md`, positioning notes) describe the old site or the rebuild. `PENDING-WORK.md` is dated 2026-06-03 and says so in its banner. Treat as history.
 
 ## Moving to Netlify (started 2026-12-17)
-Kahran and Divya's launch checklist: "joyus.studio moved from GitHub to Netlify, then the repo made private". Until step 3 is done, GitHub Pages is still what joyus.studio shows.
+Kahran and Divya's launch checklist: "joyus.studio moved from GitHub to Netlify, then the repo made private". joyus.studio is on Netlify since step 3. GitHub Pages stays on, unchanged, as the way back until step 4.
 1. Done: the project `joyus-studio` on Kahran's "joy us" Netlify team, at https://joyus-studio.netlify.app. (The contact form, `joyus-say-hi`, is on Divya's own team and stays there.)
 2. Done: "joy us" is on the Personal plan (the free plan takes every site on the team offline when credits run out, and puts a Netlify badge on every page), the badge is off, and the repo secret `NETLIFY_AUTH_TOKEN` is set. The token is Kahran's and runs out about 2027-12-17: publishing then stops, the site stays online. Make a new one in Netlify and run `gh secret set NETLIFY_AUTH_TOKEN -R kh9010/joyus-website`.
-3. Open: add joyus.studio to the Netlify project, then change the website records in Squarespace DNS. Leave the MX and TXT records alone.
+3. Done 2026-12-17: joyus.studio is on Netlify. In Squarespace DNS: `A` for `@` is `75.2.60.5`, `CNAME` for `www` is `joyus-studio.netlify.app`; MX and TXT unchanged. Netlify renews the certificate itself. To go back: the four GitHub `A` records (185.199.108.153 to 185.199.111.153) and `www` to `kh9010.github.io`.
 4. Open: after a few quiet days, make the repo private. On GitHub's free plan that takes GitHub Pages down, so it is also the end of the way back.
 
 How it works: `.github/workflows/netlify.yml` sends the files on every merge to `main`, and gives a pull request into `main` its own test address. `deploy/build.mjs` holds the list of what is published; anything not listed (notes, scripts, PDFs) stays out. `node deploy/check.mjs <address>` compares what is online with the repo, privacy page included. On launch day `site/` takes the place of the first part of that list; the privacy page stays, from `main`.
@@ -34,7 +34,7 @@ How it works: `.github/workflows/netlify.yml` sends the files on every merge to 
 - Shipping a newer study: step-by-step in `CLAUDE.md` ("Updating the live page").
 
 ## Verification
-`node deploy/build.mjs && node deploy/check.mjs <address>` checks the files online. Expected: `PASS https://joyus.studio: 27 files as in the repo, the privacy page opens, notes are not served`. GitHub Pages fails it, because it serves the notes; so joyus.studio passes only once the domain has moved. Until then, check https://joyus-studio.netlify.app. The studies branch has `studies/verify.cjs`. Manual check after a deploy: `/`, `/404.html`, `/motion-jigsaw/privacy/` and every `/cs/` asset load without console errors.
+`node deploy/build.mjs && node deploy/check.mjs <address>` checks the files online. Expected: `PASS https://joyus.studio: 27 files as in the repo, the privacy page opens, notes are not served`. The studies branch has `studies/verify.cjs`. Manual check after a deploy: `/`, `/404.html`, `/motion-jigsaw/privacy/` and every `/cs/` asset load without console errors.
 
 ## Open questions
 - What replaces the coming-soon page, and when: unknown.
