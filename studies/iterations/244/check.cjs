@@ -1,0 +1,13 @@
+// Study 244: the pass changes only what words.json says it changes. Kahran's saved lines stand, Pratham and the website are untouched.
+const fs = require('node:fs'), path = require('node:path'), W = require('./words.json'), from = require('./from.json').files, saved = require('../212/saved.json'), { hash, walk, CODE } = require('../../from-site.cjs');
+const here = path.join(__dirname, 'site'), site = path.join(__dirname, '../../../site'), read = (d, p) => fs.readFileSync(path.join(d, p, 'index.html'), 'utf8'); let bad = 0; const test = (ok, m) => { if (!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL ') + m); };
+const text = (h) => h.slice(h.indexOf('<body')).replace(/<script.*?<\/script>/gs, ' ').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,?])/g, '$1'), pages = Object.keys(W).filter(p => p !== '_');
+const changed = walk(here).filter(f => CODE.test(f) && hash(path.join(here, f)) !== from[f]).sort();
+test(JSON.stringify(changed) === JSON.stringify(pages.map(p => p + '/index.html').sort()), 'only the ten pages differ from the website the study began from; Pratham and the code do not');
+for (const p of pages) { const now = read(here, p), body = now.slice(now.indexOf('<body')); test(W[p].every(r => body.includes((r.in || '') + r.now) && !body.includes((r.in || '') + r.was + (r.in === '<dd>' ? '</dd>' : ''))), `${p}: its ${W[p].length} new wordings are on it and the old ones are not`);
+  const abs = JSON.parse(now.match(/ld\+json">(.*?)<\/script>/s)[1]).abstract; if (abs) test([...now.slice(now.indexOf('id="sum"')).matchAll(/<dd>(.*?)<\/dd>/g)].slice(0, 3).every(m => abs.includes(m[1].replace(/&quot;/g, '"'))), `${p}: what search reads is what the summary says`); }
+// his saved lines that were on a page (the homepage's answers are not) are still on it, but for the ones words.json names as his
+const n = (s) => s.toLowerCase().replace(/\W+/g, ' ').trim(), his = Object.entries(saved).filter(([k]) => !/-home-(ours|alt\d)$/.test(k)).map(([, v]) => v.text).filter(t => t && t.length > 14), gone = [];
+if (pages.every(p => hash(path.join(site, p, 'index.html')) === from[p + '/index.html'])) for (const p of pages) { const a = n(text(read(site, p))), b = n(text(read(here, p))), owned = W[p].filter(r => /Kahran/.test(r.whose)).map(r => n(r.was.replace(/<[^>]+>/g, ''))); for (const t of his) if (a.includes(n(t)) && !b.includes(n(t)) && !owned.some(o => o.includes(n(t)))) gone.push(p + ': ' + t); }
+test(!gone.length, "Kahran's saved lines all stand" + (gone.length ? ': ' + gone.join(' | ') : ''));
+process.exitCode = bad ? 1 : 0;

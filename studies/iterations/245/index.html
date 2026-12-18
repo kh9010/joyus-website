@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>245 / Ten case studies, after the call — Joyus — Studies</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../study.css">
+<style>
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; margin: 0 }
+#bar { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line, #e6e6e6); align-items: center }
+#bar select, #bar button { font: 600 16px/1.2 var(--font, system-ui, sans-serif); color: #222; background: #fff; border: 1px solid #ccc; border-radius: 0; padding: 0 12px; height: 44px; white-space: nowrap }
+#bar select { flex: 0 1 320px; min-width: 0 } #bar button[aria-pressed="true"] { background: #222; color: #fff; border-color: #222 }
+:is(select, button):focus-visible { outline: 3px solid #315da8; outline-offset: 2px }
+iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block } [hidden] { display: none !important }
+#list { flex: 1; min-height: 0; overflow: auto; padding: 8px 14px 48px } #list div { max-width: 46rem; padding: 18px 0; border-bottom: 1px solid var(--line, #e6e6e6) }
+#list h2 { font: 600 14px/1.4 var(--font, system-ui, sans-serif); color: #636363; margin: 0 0 6px; padding: 0; border: 0 } #list p { margin: 0; font-size: 18px; line-height: 1.4; color: #222 } #list p.was { color: #636363; font-size: 15px; margin-top: 8px } #list del { text-decoration-color: #aaa } #list p.why { font-size: 15px; margin-top: 8px }
+</style>
+</head>
+<body>
+<div id="bar"><select id="pick" aria-label="Project"></select><button id="flip" type="button" aria-pressed="false">What changed</button></div>
+<iframe id="page" title="The page"></iframe>
+<div id="list" tabindex="0" hidden></div>
+<script>
+(async () => {
+  const NAMES = { tatsam: 'Tatsam', 'secret-senses-branding': 'Secret Senses branding', 'secret-senses-packaging': 'Secret Senses packaging', gliitch: 'Gliitch', 'agemo-product-design': 'Agemo product design', 'agemo-product-strategy': 'Agemo product strategy', 'agemo-storytelling': 'Agemo storytelling', 'east-west-club': 'East West Club', tomboyx: 'TomboyX', 'rachna-nivas': 'Rachna Nivas' };
+  const $ = (i) => document.getElementById(i), pick = $('pick'), flip = $('flip'), page = $('page'), list = $('list'), W = await (await fetch('words.json')).json(), plain = (s) => s.replace(/<\/b>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"');
+  for (const [k, n] of Object.entries(NAMES)) pick.append(new Option(n, k));
+  const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = s; return e; };
+  function show(k, write) { if (!NAMES[k]) k = 'tatsam'; pick.value = k; const src = `site/${k}/index.html`; if (page.getAttribute('src') !== src) page.src = src; if (write) history.replaceState(null, '', '#' + k);
+    list.replaceChildren(...W[k].map((r) => { const d = el('div'), was = el('p', 'was', ''), old = el('del', '', plain(r.was)); was.append(old, /Kahran/.test(r.whose) ? ' (' + r.whose + ')' : ''); d.append(el('h2', '', r.part), el('p', '', plain(r.now).trim() || 'No words'), was); if (r.why) d.append(el('p', 'why', r.why)); return d; })); list.scrollTop = 0; }
+  pick.onchange = () => show(pick.value, true); addEventListener('hashchange', () => show(location.hash.slice(1)));
+  flip.onclick = () => { const on = flip.getAttribute('aria-pressed') !== 'true'; flip.setAttribute('aria-pressed', on); list.hidden = !on; page.hidden = on; };
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

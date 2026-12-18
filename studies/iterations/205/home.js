@@ -1,0 +1,97 @@
+// 199, the whole page (Divya, 10 Dec). Who we are on top (one big J, "We are Joyus"); "We reimagine ____" gathers the kinds of work;
+// the work in openings, a cut of its own for each piece; then who we've worked with, about, the newsletter, say hi.
+// A change is a fade: the work goes, the next comes. (The refitting openings and two-beat reveals were turned down.)
+import { KINDS, PIECES } from './data.js';
+import { power, clipBox, roundPath } from './cells.js';
+import { rotation, reduce } from './rotation.js';
+import { fit, layer, pic, fontsIn } from './kit.js';
+import { pebbles } from './pebbles.js';
+
+const $ = (id) => document.getElementById(id);
+const word = $('word'), re = $('reimagine'), openings = $('openings'), body = $('body');
+
+// the word's colour: the kind's colour, the deeper shade where the bright one is too light to read on white
+const WORD_INK = (k) => k.id === 'brand' ? k.c[2] : k.id === 'exp' ? '#222222' : k.c[3];
+const FULL = (k) => k.id === 'strategy' ? k.c[3] : k.c[2];
+const ON = (k) => k.id === 'strategy' || k.id === 'exp' ? '#fff' : '#222';
+const DEEP = (k) => k.id === 'exp' ? '#4d5460' : k.c[3];   // an unchosen kind's words: its own deep colour, not black (Divya)
+
+// ---- the kinds: rounded rectangles, outlined in their colour, filled when chosen
+const buttons = KINDS.map((k, i) => {
+  const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.textContent = k.label;
+  b.style.setProperty('--full', FULL(k)); b.style.setProperty('--on', ON(k)); b.style.setProperty('--deep', DEEP(k));
+  b.addEventListener('click', () => rot.choose(i)); $('kinds').append(b); return b;
+});
+
+// ---- the openings. Each piece has its own cut: [x, y, weight] per opening, the first the large one. A weight far below the
+// others leaves an opening empty, so a piece can show one, two or three pictures.
+const CUTS = {
+  one:     [[0.5, 0.5, 0], [0.02, 0.02, -2], [0.98, 0.98, -2]],
+  two:     [[0.32, 0.5, 0.01], [0.8, 0.5, 0], [0.98, 0.98, -2]],
+  left:    [[0.34, 0.5, 0.055], [0.87, 0.24, 0], [0.86, 0.77, 0]],
+  right:   [[0.64, 0.5, 0.055], [0.13, 0.25, 0], [0.15, 0.78, 0]],
+  top:     [[0.5, 0.28, 0.05], [0.24, 0.9, 0], [0.76, 0.88, 0]],
+  bottom:  [[0.5, 0.74, 0.05], [0.22, 0.1, 0], [0.8, 0.12, 0]],
+  columns: [[0.2, 0.5, 0], [0.52, 0.45, 0], [0.84, 0.55, 0]],
+};
+const openLayer = layer(openings);
+let shown = null, ims = [], prev = null, wipe = 1;   // prev: a snapshot of the last frame, under the wipe
+const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+function cells(W, H) { return power(CUTS[shown.cut || 'left'].map(([x, y, w]) => ({ x: x * W, y: y * H, w: w * W * W })), [], 14).map(c => clipBox(c.P, [0, 0, W, H])); }
+function drawOpenings() {
+  if (!shown) return; const W = openings.clientWidth, H = openings.clientHeight, ctx = fit(openLayer, 0, 0, W, H);
+  // the last piece stays under the wipe, and goes only in the last third
+  if (prev && wipe < 1) { ctx.save(); ctx.globalAlpha = 1 - ease((wipe - 0.66) / 0.34); ctx.drawImage(prev, 0, 0, W, H); ctx.restore(); }
+  cells(W, H).forEach((P, i) => {
+    if (P.length < 3 || !ims[i]) return;
+    const t = ease((wipe - i * 0.12) / 0.7);          // each opening a beat after the last
+    if (t <= 0) return;
+    const im = ims[i], xs = P.map(p => p[0]), ys = P.map(p => p[1]), R = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+    const f = (shown.focus && shown.focus[i]) || [0.5, 0.4], z = 1 + 0.06 * (1 - t);   // a slight settle as it lands
+    const sc = Math.max(R[2] / im.naturalWidth, R[3] / im.naturalHeight) * z, w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+    ctx.save(); roundPath(ctx, P, 14); ctx.clip();
+    if (t < 1) { ctx.beginPath(); ctx.rect(R[0], R[1] + R[3] * (1 - t), R[2], R[3] * t + 1); ctx.clip(); }   // the edge rises up the opening
+    ctx.drawImage(im, R[0] + (R[2] - w) * f[0], R[1] + (R[3] - h) * f[1], w, h); ctx.restore();
+  });
+}
+function snapshot() {
+  const c = openLayer.canvas || openings.querySelector('canvas'); if (!c || !c.width) return null;
+  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); return o;
+}
+let raf = 0;
+function play(ms) {
+  cancelAnimationFrame(raf); const t0 = performance.now();
+  const step = (now) => { wipe = Math.min(1, (now - t0) / ms); try { drawOpenings(); } catch (e) {} if (wipe < 1) raf = requestAnimationFrame(step); else prev = null; };
+  raf = requestAnimationFrame(step);
+}
+
+// ---- a change: the words slide up out of a mask and the next slide up in; the pictures wipe in, one opening after another
+function setWord(text) { word.innerHTML = '<span class="wi"></span>'; word.firstChild.textContent = text; }
+function leave() { re.classList.add('is-out'); body.classList.add('is-out'); }
+async function show({ kind, piece, i }, before) {
+  const next = await Promise.all(piece.pics.map(p => pic(p)));
+  setWord(kind.word); word.style.color = WORD_INK(kind);
+  buttons.forEach((b, k) => b.setAttribute('aria-selected', k === i ? 'true' : 'false'));
+  $('sentence').textContent = piece.s; $('sentence').classList.toggle('ph', !!piece.ph);
+  $('who').textContent = piece.client; $('what').textContent = piece.what;
+  $('see').style.setProperty('--btn', FULL(kind)); $('see').style.setProperty('--btn-on', ON(kind));   // the button wears its section's colour (Divya)
+  openings.href = $('see').href = piece.href; openings.setAttribute('aria-label', piece.client + ', ' + piece.what);
+  const first = !shown; prev = first ? null : snapshot(); shown = piece; ims = next;
+  if (first || reduce) { wipe = 1; prev = null; drawOpenings(); } else play(1150 * (+new URLSearchParams(location.search).get('slow') || 1));
+  re.classList.replace('is-out', 'is-in') || re.classList.add('is-in'); body.classList.replace('is-out', 'is-in') || body.classList.add('is-in');
+  void re.offsetWidth; requestAnimationFrame(() => { re.classList.remove('is-in'); body.classList.remove('is-in'); });
+}
+const rot = rotation({ leave, show, out: reduce ? 0 : 260 });
+
+// ---- who we've worked with: their logos (Study 51's set; Rachna's wordmark redrawn in her own deep red, the file was near-white),
+// each on a tile in one of our four pale colours, in turn
+const TILES = ['#fbd3e6', '#d2f1f7', '#e3daf7', '#fdf0c4'];
+const LOGOS = [['tatsam', 'Tatsam'], ['secret-senses', 'Secret Senses'], ['agemo', 'Agemo', 'svg'], ['pratham', 'Pratham USA'], ['ewc', 'East West Club'], ['tomboyx', 'TomboyX'], ['rachna', 'Rachna Nivas'], ['klydo', 'Klydo'], ['convegenius', 'ConveGenius'], ['xtdb', 'XTDB'], ['gliitch', 'Gliitch']];
+$('clients').innerHTML = LOGOS.map(([f, n, ext]) => `<li><img src="logos/${f}.${ext || 'png'}" alt="${n}"></li>`).join('');   // just the logos, in one line (Divya)
+
+// ---- the top bar stays; its J comes in only once the big J has scrolled away (no J twice on landing; Divya)
+new IntersectionObserver(([e]) => $('nav').classList.toggle('has-j', !e.isIntersecting), { rootMargin: '-80px 0px 0px 0px' }).observe($('field'));
+
+addEventListener('resize', drawOpenings);
+const field = pebbles($('field').querySelector('canvas'), { reduce });
+Promise.all([fontsIn(), document.fonts.load("800 80px 'Bricolage Grotesque'"), document.fonts.load("400 20px Onest")]).then(() => { field.redraw(); window.__ready = true; });   // the J is Divya's own file now (brand/j.svg, from the brand studio, 10 Dec)

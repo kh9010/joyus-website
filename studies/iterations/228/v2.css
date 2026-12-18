@@ -1,0 +1,10 @@
+/* 228, version 2: the answer, cut out. Everything else is 219. */
+.openings canvas { opacity: 0 }
+svg.cut { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+svg.cut image { transition: opacity .3s }
+.stones { position: absolute; inset: 0 }
+.stone { position: absolute; display: grid; place-items: center; padding: 0 4%; text-align: center; font-size: clamp(13px, 1.3vw, 20px); line-height: 1.22; font-weight: 500; color: var(--on-k, #fff); cursor: pointer; transition: opacity .35s }
+.stone span { max-width: 12em }
+.opts { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.body .ask { margin: 22px 0 0; font-size: 15px; color: #6a707b; transition: opacity .3s }
+.body .oursline { margin: 22px 0 0; padding: 10px 18px; border-radius: 999px; background: var(--k-full); color: var(--k-on); font-size: 18px; font-weight: 600; line-height: 1.3; opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .45s } .body .oursline.in { opacity: 1; transform: none }

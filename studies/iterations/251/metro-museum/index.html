@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Metro Museum of the Forgotten · Joyus</title>
+<meta name="description" content="A game set on the Delhi Metro, made from its real lost and found, by Joyus Studio.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Metro Museum of the Forgotten", "description": "A game set on the Delhi Metro, made from its real lost and found, by Joyus Studio.", "abstract": "This one is ours. There was no client. The umbrella, the shoes, the phone and the handbag are real. They are four of the 24,646 things handed in to the Delhi Metro's lost and found between 2021 and 2026. We are building a train you can walk through, with more of them inside. The game is still being made. Five of its coaches are built so far.", "creator": {"@type": "Organization", "name": "Joyus Studio", "url": "https://joyus.studio/"}}</script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../238/shared/joyus.css">
+<link rel="stylesheet" href="../../238/shared/page.css">
+<link rel="stylesheet" href="../../238/shared/frame.css">
+<style>
+/* one walk down one train, held on screen; everything after it is 238's */
+#run { height: 1150vh }
+#film { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+#q, .say { position: absolute; z-index: 2; pointer-events: none }
+#q { inset: 0; margin: auto; width: fit-content; height: fit-content; max-width: calc(100% - 2 * var(--x)); text-align: center }
+#q h1 { max-width: 10em; margin: 0 auto 18px; text-wrap: balance } #q .t-lead { max-width: 24em; margin: 0 auto; text-wrap: balance }
+.say { left: var(--x); bottom: clamp(24px, 7vh, 68px); max-width: min(66vw, 1100px) }
+.say .t-statement { font-size: clamp(30px, 4.4vw, 68px); line-height: 1.16; text-wrap: balance; opacity: 0 } .say .t-small { margin-bottom: 10px; color: var(--ink); opacity: 0 }
+/* words sit on paper, so they read over any coach */
+#q span, .say span { background: #fff; padding: .06em .2em .1em; margin-left: -.2em; border-radius: .07em; -webkit-box-decoration-break: clone; box-decoration-break: clone } .say .t-small span { padding: .25em .55em .3em; margin-left: -.4em; border-radius: 4px }
+#q span { margin: 0 } #q h1 { line-height: 1.14 } #q .t-lead { line-height: 1.5 }
+.say .t-small br { display: none }
+.say u { text-decoration: none; background: var(--full); color: var(--on); padding: .06em .16em .1em; border-radius: .07em; -webkit-box-decoration-break: clone; box-decoration-break: clone }
+.more div { grid-template-columns: repeat(11, minmax(0, 1fr)) }
+@media (max-width: 820px) { .say { max-width: none; right: var(--x); bottom: 28px } .say br { display: none } .say .t-small br { display: inline } .more div { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+</style>
+</head><body class="under" data-kind="exp">
+<header class="nav" id="nav"><a href="/home" aria-label="Joyus"><img src="../../238/shared/j.svg" alt=""></a><ul><li><a href="/home#work">Work</a></li><li><a href="/home#about">About</a></li><li><a href="#say-hi">Say hi</a></li></ul></header>
+<div id="run"><div id="stage">
+<canvas id="film" role="img" aria-label="A walk down one Delhi Metro train. An umbrella left on a bench; a coach hung with lost identity cards; wooden passengers; a coach papered with lost notices; the inside of a handbag; then an empty coach."></canvas>
+<div id="q"><h1 class="t-statement"><span>Metro Museum of the Forgotten</span></h1><p class="t-lead"><span>A game set on the Delhi Metro, made from its real lost and found.</span></p></div>
+<div class="say" id="umbrella" data-u="11 18 31"><p class="t-small"><span>Handed in at Rithala, 22 July 2022. <br>One umbrella.</span></p><p class="t-statement"><span>It'd been gone for a week. <br>You found out when it rained.</span></p></div>
+<div class="say" id="man" data-u="116 126 141"><p class="t-small"><span>Handed in at Kashmere Gate, 12 February 2026. <br>One pair of shoes.</span></p><p class="t-statement"><span>You've stood next to the same man for two years. <br>You'd know his shoes anywhere.</span></p></div>
+<div class="say" id="phone" data-u="157 167 182"><p class="t-small"><span>Handed in at Rajiv Chowk, 10 October 2025. <br>One mobile phone.</span></p><p class="t-statement"><span>You've never been so happy <br>to hear a stranger say hello.</span></p></div>
+<div class="say" id="bag" data-u="206 214 230"><p class="t-small"><span>Handed in at Kashmere Gate, 27 January 2023. <br>One handbag, with a bottle, an umbrella and a lunch box.</span></p><p class="t-statement"><span>You've carried that bag so long <br><u>you lean without it.</u></span></p></div>
+</div></div>
+<section class="ans after"><h2>Everyone got off.<br>Their things did not.</h2></section>
+<section class="psum after" id="sum"><h2>Project summary</h2><dl>
+<div><dt>Who</dt><dd>This one is ours. There was no client.</dd></div>
+<div><dt>What we did</dt><dd>The umbrella, the shoes, the phone and the handbag are real. They are four of the 24,646 things handed in to the Delhi Metro's lost and found between 2021 and 2026. We are building a train you can walk through, with more of them inside.</dd></div>
+<div><dt>What came of it</dt><dd>The game is still being made. Five of its coaches are built so far.</dd></div>
+</dl></section>
+<section class="more after" aria-label="More projects"><h2>More projects</h2><div>
+<a href="/tatsam/" aria-label="Tatsam, branding" title="Tatsam, branding" style="--c:#f25aa3"><img src="../../238/shared/s/tatsam.webp" alt="" width="320" height="200" loading="lazy"></a>
+<a href="/secret-senses/" aria-label="Secret Senses, branding" title="Secret Senses, branding" style="--c:#f25aa3"><img src="../../238/shared/s/secret-senses.webp" alt="" width="320" height="200" loading="lazy"></a>
+<a href="/gliitch/" aria-label="Gliitch, branding" title="Gliitch, branding" style="--c:#f25aa3"><img src="../../238/shared/s/gliitch.webp" alt="" width="320" height="200" loading="lazy"></a>
+<a href="/agemo-product-design/" aria-label="Agemo, product design" title="Agemo, product design" style="--c:#2fc0d8"><img src="../../238/shared/s/agemo-design.webp" alt="" width="320" height="200" loading="lazy"></a>
+<a href="/east-west-club/" aria-label="East West Club, strategy" title="East West Club, strategy" style="--c:#7a35f0"><img src="../../238/shared/s/ewc.webp" alt="" width="320" height="200" loading="lazy"></a>
+<a href="/pratham/" aria-label="Pratham USA, communication strategy" title="Pratham USA, communication strategy" style="--c:#7a35f0"><img src="../../238/shared/s/pratham.webp" alt="" width="320" height="200" loading="lazy"></a>
+<a href="/agemo-product-strategy/" aria-label="Agemo, product strategy" title="Agemo, product strategy" style="--c:#7a35f0"><img src="../../238/shared/s/agemo-strategy.webp" alt="" width="320" height="200" loading="lazy"></a>
+<a href="/tomboyx/" aria-label="TomboyX, investor storytelling" title="TomboyX, investor storytelling" style="--c:#ffcb1f"><img src="../../238/shared/s/tomboyx.webp" alt="" width="320" height="200" loading="lazy"></a>
+<a href="/rachna-nivas/" aria-label="Rachna Nivas, personal brand" title="Rachna Nivas, personal brand" style="--c:#ffcb1f"><img src="../../238/shared/s/rachna.webp" alt="" width="320" height="200" loading="lazy"></a>
+<a href="/agemo-storytelling/" aria-label="Agemo, storytelling" title="Agemo, storytelling" style="--c:#ffcb1f"><img src="../../238/shared/s/agemo-story.webp" alt="" width="320" height="200" loading="lazy"></a>
+<a class="all" href="/work"><span>All projects</span><b aria-hidden="true">&rarr;</b></a>
+</div></section>
+<section class="hi-band" id="say-hi"><div class="hi-head"><h2>Say hi</h2><p class="t-lead">Let's figure something out together. <a href="mailto:hello@joyus.studio">hello@joyus.studio</a></p></div>
+<form class="hi" action="https://joyus-say-hi.netlify.app/send" novalidate><input name="name" autocomplete="name" placeholder="Name" aria-label="Name"><input name="email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required><textarea name="message" placeholder="What's on your mind" aria-label="Message" required></textarea><input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Send</button></form></section>
+<footer class="foot"><a class="mark" href="/home"><img src="../../238/shared/j.svg" alt="">joyus</a><a href="mailto:hello@joyus.studio">hello@joyus.studio</a><a href="https://open.spotify.com/show/1tr060dblBf7kUvIQ1Qanz" target="_blank" rel="noopener">Podcast</a><span>© 2026 Joyus Studio</span></footer>
+<script src="../../238/shared/send.js"></script>
+<script src="walk.js"></script>
+</body></html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Rachna Nivas, strategy consulting · Joyus</title><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* One word, then what it takes to hand it to someone. "Fire" stands alone, the way a value is usually left. What it
+   does is written beside it, a line at a time, then what it refuses. Then the two real pages someone else works
+   from, and last three of her five values set the same way. */
+:root{--hi:#F2C94A;--bg:#fff;--ink:#2C3544;--soft:#54606F;--fade:#8892A0;--pink:#E91E7B;--pinkT:#B8155F;--rule:rgba(44,53,68,.14);--sans:'Space Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:18px/1.45 var(--sans);color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,40px);font-size:15px}
+.top .wm{font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.top nav{display:flex;gap:18px}.top nav a{text-decoration:none}
+#run{position:relative;height:760vh}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:var(--bg)}
+.layer{position:absolute;left:clamp(16px,5vw,80px);right:clamp(16px,5vw,80px);top:50%;transform:translateY(-50%);opacity:0;max-width:1240px;margin:0 auto}
+#q{max-width:17ch;text-align:center;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em;margin:0 auto}
+#val{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr);column-gap:clamp(20px,4vw,64px);align-items:start}
+#val .word{margin:0;font:700 clamp(3.6rem,11vw,10rem)/.9 var(--sans);letter-spacing:-.05em;transform-origin:0 50%;will-change:transform}
+#val .alone{grid-column:1;margin:clamp(10px,2vh,20px) 0 0;font-size:14px;color:var(--soft)}
+.col h3{margin:0 0 clamp(10px,2vh,18px);font:500 14px/1 var(--sans);color:var(--soft);opacity:0}
+.col p{margin:0 0 clamp(8px,1.6vh,14px);font:700 clamp(1.2rem,2.3vw,2.05rem)/1.12 var(--sans);letter-spacing:-.028em;opacity:0}
+.col p span{padding:.02em .1em;margin-left:-.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;background-image:linear-gradient(var(--hi),var(--hi));background-repeat:no-repeat;background-position:0 50%;background-size:0% 100%;transition:background-size .6s cubic-bezier(.2,.8,.2,1)}
+.col p.lit span{background-size:100% 100%}
+.col.never p{color:var(--pinkT)}.col.never p span{background-image:none;box-shadow:inset 0 -.1em 0 rgba(233,30,123,.0);transition:box-shadow .6s}
+.col.never p.lit span{box-shadow:inset 0 -.1em 0 rgba(233,30,123,.5)}
+#pages{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,3vw,40px);align-items:start}
+#pages figure{margin:0}#pages img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px var(--rule)}
+#pages figcaption{margin-top:8px;font-size:14px;color:var(--soft)}
+#pages .cap,#all .cap{grid-column:1/-1;margin:clamp(10px,2.4vh,26px) 0 0;font:700 clamp(1.4rem,2.5vw,2.2rem)/1.1 var(--sans);letter-spacing:-.03em;max-width:28ch}
+#all table{border-collapse:collapse;width:100%}
+#all th{text-align:left;font:500 14px/1 var(--sans);color:var(--soft);padding:0 20px 10px 0;border-bottom:2px solid var(--ink)}
+#all td{vertical-align:top;padding:clamp(10px,2vh,18px) 20px clamp(10px,2vh,18px) 0;border-bottom:1px solid var(--rule);font-size:clamp(.98rem,1.45vw,1.3rem);line-height:1.3;font-weight:500}
+#all td:first-child{font-weight:700;font-size:clamp(1.15rem,2vw,1.8rem);letter-spacing:-.025em;width:26%}
+#all td:last-child{color:var(--pinkT)}
+.ans{padding:clamp(60px,14vh,150px) clamp(16px,4vw,60px) 0}
+.ans h2{margin:0;max-width:17ch;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em}
+.ans h2 u{text-decoration:none;box-shadow:inset 0 -.14em 0 var(--hi)}
+.ans p{margin:clamp(22px,4vh,40px) 0 0;max-width:30ch;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.3;font-weight:500;color:var(--soft)}
+.on{padding:clamp(36px,7vh,80px) clamp(16px,4vw,60px) clamp(40px,8vh,90px)}
+.on a{font:700 clamp(1.5rem,3.3vw,2.9rem)/1.05 var(--sans);letter-spacing:-.03em;text-decoration:none;border-bottom:4px solid var(--pink)}
+.foot{padding:0 clamp(16px,4vw,60px) 34px;color:var(--soft);font-size:14px}
+@media(max-width:760px){.top nav{display:none}
+  #val{grid-template-columns:1fr;row-gap:16px}#val .word{font-size:4.2rem}.col p{font-size:1.25rem}
+  #pages{grid-template-columns:1fr}#pages img{max-height:26vh;object-fit:cover;object-position:top left}
+  #all table,#all tbody,#all tr,#all td{display:block;width:auto!important}#all thead{display:none}#all td{border:0;padding:1px 0}#all tr{border-bottom:1px solid var(--rule);padding:9px 0}#all td:first-child{font-size:1.2rem}}
+@media(prefers-reduced-motion:reduce){.col p span{transition:none}}
+</style></head><body>
+<header class="top"><a class="wm" href="#">joyus</a><nav><a href="#">work</a><a href="#">about</a><a href="#">say hi</a></nav></header>
+<div id="run"><div id="stage">
+<h1 id="q" class="layer">How do you write a value down so that someone else can act on it?</h1>
+<div id="val" class="layer">
+<div><p class="word">Fire</p><p class="alone" id="alone">One of her values, the way a value is usually left.</p></div>
+<div class="col does"><h3>What it does</h3><p><span>trains past comfort</span></p><p><span>speaks plainly</span></p><p><span>sets real stakes</span></p></div>
+<div class="col never"><h3>What it will never do</h3><p><span>soften for palatability</span></p><p><span>perform intensity without work</span></p></div>
+</div>
+<div id="pages" class="layer">
+<figure><img src="img/values-spread.jpg" alt="The brand book's page for Fire and for Raw and Generous, each with Behaviors and Never" width="1600" height="900"><figcaption>The brand book</figcaption></figure>
+<figure><img src="img/vg-physicality.jpg" alt="The visual guide's page on physicality" width="1600" height="900"><figcaption>The visual guide</figcaption></figure>
+<p class="cap">“clarity about her values lets Rachna explain to collaborators what to emphasize”</p>
+</div>
+<div id="all" class="layer">
+<table><thead><tr><th>Value</th><th>What it does</th><th>What it will never do</th></tr></thead><tbody>
+<tr><td>Fire</td><td>trains past comfort, speaks plainly, sets real stakes</td><td>soften for palatability, perform intensity without work</td></tr>
+<tr><td>Raw and Generous</td><td>shows struggle and recovery, credits lineage</td><td>coddling or false harmony</td></tr>
+<tr><td>Body and Physicality</td><td>shows sweat, precision footwork, stamina</td><td>ornamental softness that hides effort</td></tr>
+</tbody></table>
+<p class="cap">Five values. Each with what it does, and what it refuses.</p>
+</div>
+</div></div>
+<section class="ans"><h2>A value is finished when <u>a stranger can act on it.</u></h2><p>The conviction was hers long before us. What we built is the part someone else can pick up.</p></section>
+<div class="on"><a href="mailto:hello@joyus.studio">Say hi</a></div>
+<div class="foot">Rachna Nivas, strategy consulting, 2025</div>
+<script type="module">
+const stage = document.getElementById('stage'), run = document.getElementById('run');
+const q = document.getElementById('q'), val = document.getElementById('val'), pages = document.getElementById('pages'), all = document.getElementById('all'), alone = document.getElementById('alone');
+const does = [...document.querySelectorAll('.does p')], never = [...document.querySelectorAll('.never p')], heads = [...document.querySelectorAll('.col h3')];
+const fixed = new URLSearchParams(location.search).get('p');
+if (fixed !== null) run.style.height = '100dvh';
+const clamp = (a, x, b) => Math.min(b, Math.max(a, x)), ease = t => t * t * (3 - 2 * t);
+const ramp = (p, a, b) => ease(clamp(0, (p - a) / (b - a), 1));
+const band = (p, a, b, f = .025) => Math.min(ramp(p, a, a + f), 1 - ramp(p, b - f, b));
+// when things happen, as a share of the scroll
+const T = { val: [.07, .62], alone: [.09, .2], does: i => .24 + i * .06, never: i => .44 + i * .07, pages: [.62, .81], all: .81 };
+function draw() {
+  const p = fixed !== null ? +fixed : clamp(0, scrollY / Math.max(1, run.offsetHeight - stage.clientHeight), 1);
+  q.style.opacity = 1 - ramp(p, .04, .07);
+  val.style.opacity = band(p, ...T.val);
+  alone.style.opacity = band(p, ...T.alone);
+  heads[0].style.opacity = ramp(p, T.does(0) - .02, T.does(0)); heads[1].style.opacity = ramp(p, T.never(0) - .02, T.never(0));
+  let n = 0;
+  does.forEach((e, i) => { e.style.opacity = ramp(p, T.does(i), T.does(i) + .025); const on = p >= T.does(i) + .02; e.classList.toggle('lit', on); if (on) n++; });
+  never.forEach((e, i) => { e.style.opacity = ramp(p, T.never(i), T.never(i) + .025); const on = p >= T.never(i) + .02; e.classList.toggle('lit', on); if (on) n++; });
+  pages.style.opacity = band(p, ...T.pages);
+  all.style.opacity = ramp(p, T.all, T.all + .03);
+  window.__state = { p, n };
+}
+window.__measure = () => {
+  const W = document.documentElement.clientWidth, H = innerHeight, on = [q, val, pages, all].filter(e => +e.style.opacity > .5);
+  const parts = on.flatMap(e => e.matches('h1') ? [e] : [...e.querySelectorAll('p, h3, img, td, th')]).filter(e => +getComputedStyle(e).opacity > .5 && e.getClientRects().length);
+  const out = parts.map(e => e.getBoundingClientRect()).filter(r => r.left < -1 || r.right > W + 1 || r.top < (on[0] === q ? 0 : 50) || r.bottom > H + 1).length;
+  return { p: +window.__state.p.toFixed(3), showing: on.map(e => e.id), marked: window.__state.n, out, sideways: document.documentElement.scrollWidth > W + 1,
+    smallest: Math.min(...parts.filter(e => !e.matches('img')).map(e => parseFloat(getComputedStyle(e).fontSize))) };
+};
+draw();
+addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
+addEventListener('resize', draw);
+const settle = () => { draw(); document.body.dataset.m = JSON.stringify(window.__measure()); window.__ready = 1; };
+settle();                                                   // once now, again when the font and the pictures are in
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 3000))]).then(settle);
+addEventListener('load', settle);
+</script>
+</body></html>

@@ -1,0 +1,16 @@
+/* 229: 228's second version, changed where Divya said (15 Dec): the picture is there while the question waits, seen through a
+   pebble; the answers are pebbles under the question, not across from it. Everything else is 219. */
+.openings canvas { opacity: 0 }
+svg.cut { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+svg.cut image { transition: opacity .3s }
+.opts { gap: 10px; margin-top: 22px }
+.opts button { display: block; width: fit-content; max-width: 100%; padding: 14px 24px; font-size: 17px; line-height: 1.3; font-weight: 500; text-align: left; background: var(--k); color: var(--on);
+  border-radius: 46% 54% 52% 48% / 56% 46% 54% 44%; transform: scale(0); transform-origin: 30% 50%; opacity: 1;
+  transition: transform .55s cubic-bezier(.3,1.35,.5,1), opacity .35s, max-height .5s, padding .5s, margin .5s, background-color .35s, color .35s; max-height: 140px; overflow: hidden }
+.opts button:nth-child(2) { margin-left: 22px; border-radius: 54% 46% 44% 56% / 48% 56% 44% 52% } .opts button:nth-child(3) { margin-left: 8px; border-radius: 50% 50% 58% 42% / 44% 52% 48% 56% }
+.opts.in button { transform: none } .opts.in button:hover { transform: scale(1.04) }
+.opts button .dot, .opts button .tagline { display: none } .opts button .t, .opts button.ours .t { background: none; color: inherit; padding: 0; margin: 0 }
+/* chosen: the two others shrink away where they stand; a reader's own pick stays, as an outline, so they can see theirs beside ours */
+.opts.decided button:not(.ours):not(.theirs) { transform: scale(0); opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: -10px }
+.opts.decided button.theirs { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--k) }
+.opts.decided button.theirs .t { text-decoration: none }

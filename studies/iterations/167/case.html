@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>XTDB, branding · Joyus</title><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* One at a time. Kahran on Study 166, 3 Dec: "i don't think you should see all at once i think it should be one at a
+   time. and each should actual unfurl as you see them". The words are 166's, unchanged. Each of the five steps has a
+   screen to itself; when it comes into view its words rise in and its picture unfolds from a crease across the middle,
+   then the deck's note arrives. A step stays open once seen. Without script, or with reduced motion, everything is
+   simply there. */
+:root{--bg:#fff;--ink:#2C3544;--soft:#54606F;--fade:#8892A0;--pale:#E3E6EA;--pink:#E91E7B;--yellow:#F2C94A;--rule:rgba(44,53,68,.14);--sans:'Space Grotesk',system-ui,sans-serif;--pad:clamp(16px,4vw,60px)}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:18px/1.45 var(--sans);color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}img{display:block;max-width:100%;height:auto}
+.top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,40px);font-size:15px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px)}
+.top .wm{font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.top nav{display:flex;gap:18px}.top nav a{text-decoration:none}
+.hero{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:80px var(--pad)}
+.hero h1{margin:0;max-width:17ch;text-align:center;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em}
+.when{margin:0;font-weight:500;font-size:clamp(.95rem,1.25vw,1.1rem);color:var(--soft)}
+.did{margin:.15em 0 0;font:700 clamp(1.35rem,2.5vw,2.2rem)/1.12 var(--sans);letter-spacing:-.028em;max-width:22ch}
+.slide{box-shadow:0 0 0 1px var(--rule),0 18px 40px -22px rgba(44,53,68,.45)}
+.note{margin:clamp(10px,1.8vh,18px) 0 0;padding-left:14px;border-left:2px solid var(--yellow);font-weight:500;font-size:clamp(.95rem,1.2vw,1.08rem);line-height:1.35;color:var(--soft);max-width:44ch}
+.fin b{display:block;font:700 clamp(1.7rem,3.6vw,3.2rem)/1.05 var(--sans);letter-spacing:-.032em}
+.fin span{display:block;margin-top:.5em;font-weight:500;font-size:clamp(1.05rem,1.7vw,1.45rem);line-height:1.3;color:var(--soft)}
+.ans{padding:clamp(60px,14vh,150px) var(--pad) 0}
+.ans h2{margin:0;max-width:17ch;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em}
+.ans h2 u{text-decoration:none;box-shadow:inset 0 -.14em 0 var(--yellow)}
+.ans p{margin:clamp(22px,4vh,40px) 0 0;max-width:30ch;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.3;font-weight:500;color:var(--soft)}
+.on{padding:clamp(36px,7vh,80px) var(--pad) clamp(40px,8vh,90px)}
+.on a{font:700 clamp(1.5rem,3.3vw,2.9rem)/1.05 var(--sans);letter-spacing:-.03em;text-decoration:none;border-bottom:4px solid var(--pink)}
+.foot{padding:0 var(--pad) 34px;color:var(--soft);font-size:14px}
+@media(max-width:760px){.top nav{display:none}}
+.open{padding:0 var(--pad) clamp(40px,8vh,90px)}.open .did{max-width:20ch;font-size:clamp(1.7rem,3.6vw,3.2rem)}
+.fin{padding:clamp(40px,9vh,100px) var(--pad) 0}
+.steps{padding:0 var(--pad);overflow-x:clip}
+.step{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(44vw,62vh));gap:clamp(24px,6vw,110px);align-items:center;padding:76px 0 40px}
+.step .did{font-size:clamp(1.7rem,3.4vw,3.1rem);max-width:17ch;margin-top:.3em}
+.step .note{max-width:34ch;margin-top:clamp(18px,3.4vh,34px)}
+.pic{perspective:1400px}
+.slide{width:100%;aspect-ratio:1/1;background:#fff}
+.empty{box-shadow:none;border:2px dashed var(--pale)}
+.js .step .when,.js .step .did,.js .step .note{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.js .step .did{transition-delay:.12s}
+.js .step .note{transition-delay:1.15s}
+.js .step .slide{opacity:0;clip-path:inset(50% -40px 50% -40px);transform:rotateX(-72deg);transition:clip-path .95s cubic-bezier(.2,.7,.2,1) .3s,transform .95s cubic-bezier(.2,.7,.2,1) .3s,opacity .25s linear .3s}
+.js .step.in .when,.js .step.in .did,.js .step.in .note{opacity:1;transform:none}
+.js .step.in .slide{opacity:1;clip-path:inset(-40px);transform:none}
+@media(prefers-reduced-motion:reduce){.js .step *{transition:none!important}}
+@media(max-width:760px){.step{grid-template-columns:1fr;gap:22px;align-content:center;padding:70px 0 30px}.step .did{font-size:1.55rem}.pic{width:min(100%,44vh)}}
+</style></head><body>
+<header class="top"><a class="wm" href="#">joyus</a><nav><a href="#">work</a><a href="#">about</a><a href="#">say hi</a></nav></header>
+<section class="hero"><h1 id="q">How do you turn a feeling into a brief?</h1></section>
+<section class="open"><p class="when">A database that keeps time, with a new name and an old logo</p><p class="did">It would be cool to have something with time. That is what they had.</p></section>
+<section class="steps" id="steps"><div class="step"><div class="say"><p class="when">First, a feeling</p><p class="did">What does the concept of something that sustains through time even mean?</p><p class="note">Nothing to draw yet, and nothing to say no to.</p></div><div class="pic"><div class="slide empty" role="img" aria-label="An empty frame: nothing drawn yet"></div></div></div><div class="step"><div class="say"><p class="when">Then, a brief</p><p class="did">Six words for what it should feel like.</p><p class="note">generative work to capture feelings of remembering</p></div><div class="pic"><img class="slide" src="img/words.jpg" alt="Six handwritten words: inspiring, temporal persistence, spatial persistence, memory, human-made, reliability" width="1000" height="1000"></div></div><div class="step"><div class="say"><p class="when">Then, seven drawings</p><p class="did">A lot of different concepts, which were all around memory and time.</p><p class="note">origami, mathematical, human made, inspiring</p></div><div class="pic"><img class="slide" src="img/drawings.jpg" alt="Sketches of elephants, a tree stump, a creased square of paper circled in orange, a web of points, server boxes, a black hole and wormholes" width="1000" height="1000"></div></div><div class="step"><div class="say"><p class="when">Then, one mark</p><p class="did">This small X, which also seems like an hourglass.</p><p class="note">retaining color, and hero element in X from the parent company</p></div><div class="pic"><img class="slide" src="img/mark.jpg" alt="The XTDB mark: a folded paper cube with an orange X on one face, above the name" width="1000" height="1000"></div></div><div class="step"><div class="say"><p class="when">Finally, nine versions</p><p class="did">One for every place it would have to go.</p><p class="note">By taking on the considerations required for edge cases, the branding gains a sense of completeness.</p></div><div class="pic"><img class="slide" src="img/versions.jpg" alt="Nine versions of the logo: upright, sideways, on orange, grey, tiny, and the name alone" width="1000" height="1000"></div></div></section>
+<section class="fin"><b>A feeling became a brief.</b><span>The brief became a brand that felt complete.</span></section>
+<section class="ans"><h2>We can take what is just such an amorphous concept and <u>make it into something.</u></h2><p>Most work starts as a feeling someone cannot quite say. The first job is to get it said.</p></section>
+<div class="on"><a href="mailto:hello@joyus.studio">Say hi</a></div>
+<div class="foot">XTDB, branding</div>
+<script type="module">
+const steps = [...document.querySelectorAll('.step')];
+const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) e.target.classList.add('in'); }, { threshold: .45 });
+steps.forEach(s => io.observe(s));
+const flat = e => { const t = getComputedStyle(e).transform; return t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)'; };
+window.__state = () => ({ steps: steps.length, shown: steps.filter(s => s.classList.contains('in')).length, open: steps.filter(s => s.classList.contains('in') && flat(s.querySelector('.slide')) && +getComputedStyle(s.querySelector('.note')).opacity > .99).length,
+  onScreen: steps.filter(s => { const r = s.querySelector('.slide').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }).length,
+  fits: steps.map(s => { const a = s.querySelector('.say').getBoundingClientRect(), b = s.querySelector('.slide').getBoundingClientRect(); return Math.round(Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top)); }) });
+window.__measure = () => { const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && s.visibility !== 'hidden' && +s.opacity > .5; };
+  const texts = [...document.querySelectorAll('p,h1,h2,b,span,button')].filter(vis);
+  return Object.assign({ sw: document.documentElement.scrollWidth, iw: innerWidth, ih: innerHeight, minText: Math.min(...texts.map(e => parseFloat(getComputedStyle(e).fontSize))), imgs: [...document.images].every(i => i.complete && i.naturalWidth > 0), text: document.body.innerText.replace(/\s+/g, ' ') }, window.__state()); };
+await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode?.().catch(() => {})));
+window.__ready = 1;
+</script>
+</body></html>

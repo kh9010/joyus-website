@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en"><head><!--182--><base href="../../143/"><style>
+.b182{padding:0 clamp(16px,4vw,60px);font-family:var(--sans,inherit)}
+.b182-plain{padding-top:clamp(28px,6vh,64px)}
+.b182-plain p{margin:0;max-width:62ch;padding-top:18px;border-top:1.5px solid var(--rule,#e4e4e7);font-size:clamp(1rem,1.25vw,1.12rem);line-height:1.5;color:var(--soft,#52525b)}
+.b182-hi{margin-top:calc(-1 * clamp(20px,5vh,56px));padding-bottom:clamp(36px,7vh,80px)}
+.b182-hi p{margin:0 0 6px;max-width:34ch;font-size:clamp(1.05rem,1.5vw,1.3rem);line-height:1.35;font-weight:500}
+.b182-hi p + p{color:var(--soft,#52525b);font-size:clamp(.95rem,1.2vw,1.05rem)}
+.b182-tag{padding-bottom:34px;color:var(--soft,#52525b);font-size:14px}
+.b182-tag + .foot{display:none}
+.b182-sit{position:absolute;z-index:6;left:0;right:0;top:61vh;margin:0;padding:0 28px;text-align:center;pointer-events:none;font-family:var(--sans,inherit)}
+.b182-sit span{display:block;max-width:30ch;margin:0 auto;font-size:15px;line-height:1.4;color:var(--soft,#52525b)}
+.b182-sit span + span{margin-top:4px;color:var(--ink,#18181b);font-weight:600}
+</style><!--/182--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Agemo, storytelling · Joyus</title><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Study 143: Study 136 cut to four headlines (three changes), each a new frame of reference. As 136: every change shown. The headlines come from lines.json, each with why it changed. Between two
+   headlines, the words in both stay and glide to their new place; the words that go are struck through and drop away;
+   the words that come rise in where they belong. "AI" keeps its yellow mark the whole way, so the eye can follow it.
+   Nothing here is written per headline: which words stay, go and arrive is worked out from the list, and every
+   position is measured from a hidden laid-out copy of each headline (109 a's .g arrangements, generated). */
+:root{--hi:#F2C94A;--bg:#fff;--ink:#2C3544;--soft:#54606F;--fade:#8892A0;--pink:#E91E7B;--pinkT:#B8155F;--yellow:#F2C94A;--rule:rgba(44,53,68,.14);
+  --sans:'Space Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:18px/1.45 var(--sans);color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,3vw,40px);font-size:15px}
+.top.after{background:rgba(255,255,255,.9);backdrop-filter:blur(8px)}
+.top .wm{font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.top nav{display:flex;gap:18px}.top nav a{text-decoration:none}.top nav a:hover{text-decoration:underline}
+#run{position:relative;height:1600vh}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:var(--bg)}
+#q{position:absolute;left:0;right:0;top:50%;margin:0 auto;padding:0 clamp(16px,4vw,60px);max-width:17ch;box-sizing:content-box;text-align:center;transform:translateY(-50%);z-index:5;
+  font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em}
+/* every headline laid out once, hidden, at the one size: where each word sits is read from these */
+.g{position:absolute;left:0;top:0;margin:0;visibility:hidden;text-align:center;text-wrap:balance;font:700 var(--ss,4rem)/1.02 var(--sans);letter-spacing:-.04em}
+.g span{display:inline-block;white-space:pre}
+/* the words on screen: one element per word, kept across the headlines it stays in */
+.w{position:absolute;left:0;top:0;margin:0;white-space:pre;opacity:0;will-change:transform,opacity;font:700 var(--ss,4rem)/1.02 var(--sans);letter-spacing:-.04em}
+.w::after{content:'';position:absolute;left:-.03em;right:.01em;top:52%;height:.075em;border-radius:.04em;background:var(--pink);transform-origin:0 50%;transform:scaleX(var(--k,0))}
+#ai .c{background-image:linear-gradient(var(--hi),var(--hi));background-repeat:no-repeat;background-position:0 86%;background-size:0% .16em;transition:background-size .6s cubic-bezier(.2,.8,.2,1)}
+#ai.found .c{background-size:100% .16em}
+#count{position:absolute;left:0;right:0;margin:0;text-align:center;opacity:0;font:700 22px/1.2 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+.sub{position:absolute;left:0;right:0;margin:0;padding:0 clamp(16px,4vw,60px);text-align:center;opacity:0;font-weight:500;font-size:clamp(1rem,1.45vw,1.25rem);line-height:1.3;color:var(--soft)}
+.sub.why{margin:0 auto;max-width:calc(38ch + 2 * clamp(16px,4vw,60px))}
+.sub .said{color:var(--pinkT)}
+#view{position:absolute;overflow:hidden;opacity:0}
+#page{position:absolute;left:0;top:0;width:2880px;height:1620px;transform-origin:0 0;box-shadow:0 0 0 1px var(--rule)}
+#page img{display:block;width:2880px;height:1620px}
+.m{position:absolute;background:var(--hi);opacity:.85;mix-blend-mode:multiply;transform-origin:0 50%;transform:scaleX(0);transition:transform .7s cubic-bezier(.2,.8,.2,1);border-radius:3px}
+.m.lit{transform:scaleX(1)}
+.ans{padding:clamp(60px,14vh,150px) clamp(16px,4vw,60px) 0}
+.ans h2{margin:0;max-width:17ch;font:700 clamp(2.1rem,6vw,5.4rem)/1.04 var(--sans);letter-spacing:-.035em}
+.ans h2 u{text-decoration:none;box-shadow:inset 0 -.14em 0 var(--yellow)}
+.ans p{margin:clamp(22px,4vh,40px) 0 0;max-width:30ch;font-size:clamp(1.15rem,1.9vw,1.6rem);line-height:1.3;font-weight:500;color:var(--soft)}
+.on{padding:clamp(36px,7vh,80px) clamp(16px,4vw,60px) clamp(40px,8vh,90px)}
+.on a{font:700 clamp(1.5rem,3.3vw,2.9rem)/1.05 var(--sans);letter-spacing:-.03em;text-decoration:none;border-bottom:4px solid var(--pink)}
+.foot{padding:0 clamp(16px,4vw,60px) 34px;color:var(--soft);font-size:14px}
+@media(max-width:760px){.top nav{display:none}}
+@media(prefers-reduced-motion:reduce){.m,#ai .c{transition:none}}
+</style></head><body>
+<header class="top"><a class="wm" href="#">joyus</a><nav><a href="#">work</a><a href="#">about</a><a href="#">say hi</a></nav></header>
+<div id="run"><div id="stage">
+<h1 id="q">How do you describe something nobody has seen before?</h1>
+<div id="copies" aria-hidden="true"></div>
+<p id="count" aria-live="off"></p>
+<div id="words" aria-hidden="true"><p class="w" id="ai"><span class="c">AI</span></p></div>
+<div id="whys"></div>
+<p class="sub" id="s4">The headline that shipped.</p>
+<div id="view"><div id="page"><img src="img/front-page.png" alt="The CodeWords front page, headed Outsource to AI." width="2880" height="1620"></div></div>
+</div></div>
+<section class="ans"><h2>A new thing needs a <u>familiar frame.</u></h2><p>Sixty versions, and what changed each time was the frame of reference, not the wording. Outsourcing was the one people already knew.</p></section>
+<div class="on"><a href="mailto:hello@joyus.studio">Say hi</a></div><!--182--><div class="b182 b182-hi"><p>Tell us what's stuck. You don't need a brief. It starts small.</p><p>Kahran Singh and Divya Tak. The same two people think it and make it. There's no hand-off.</p></div><div class="b182 b182-tag">Agemo · storytelling · 2024 · the two of us</div><!--/182-->
+<div class="foot">Agemo, storytelling, 2024</div>
+<script type="module">
+const $ = id => document.getElementById(id);
+const stage = $('stage'), run = $('run'), q = $('q'), view = $('view'), page = $('page'), count = $('count'), s4 = $('s4');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// every headline they tried, with why it changed: one list, lines.json. The count is each headline's n there (its number
+// among all the tries, most not shown), and the last reads "N+" when the file says atLeast.
+const FILE = await (await fetch('lines.json', { cache: 'no-store' })).json(), DATA = FILE.lines;
+const LINES = DATA.map(d => d.line), WHY = DATA.map(d => d.why), NUM = DATA.map(d => d.n), N = LINES.length;
+
+// words: split on spaces and on a hyphen (kept as its own mark). Two words are the same word when they match
+// lower-cased, without punctuation, a trailing "s" ignored (tool / tools). How a word is written belongs to its headline.
+const split = s => s.match(/[^\s-]+|-/g) || [];
+const keyOf = t => { let k = t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); if (!k) return t; if (k.length > 2 && k.endsWith('s')) k = k.slice(0, -1); return k; };
+const parts = t => { const m = t.match(/^(.*?)([.,!?;:]*)$/u); return m[1] ? [m[1], m[2]] : [t, '']; };
+const mark = t => !/[\p{L}\p{N}]/u.test(t);                      // a hyphen: drawn, never struck
+const TOK = LINES.map(split), KEY = TOK.map(ts => ts.map(keyOf));
+// which element carries each word: kept from the headline before when it is in both, else a new one; AI is always #ai
+const els = [{ node: $('ai'), shown: '' }], EL = [], IDX = [];
+TOK.forEach((ts, i) => {
+  const usedOld = new Set(), usedEl = new Set();
+  EL[i] = ts.map((t, j) => {
+    let e = -1;
+    if (i > 0) { const o = KEY[i - 1].findIndex((k, oj) => k === KEY[i][j] && !usedOld.has(oj)); if (o >= 0) { usedOld.add(o); e = EL[i - 1][o]; } }
+    if (e < 0 && KEY[i][j] === 'ai' && !usedEl.has(0)) e = 0;
+    if (e < 0) { const p = document.createElement('p'); p.className = 'w'; p.id = 'w' + els.length; $('words').append(p); e = els.length; els.push({ node: p, shown: '' }); }
+    usedEl.add(e); return e;
+  });
+  IDX[i] = new Map(EL[i].map((e, j) => [e, j]));
+});
+// the hidden copies, one per headline
+const COPY = TOK.map(ts => {
+  const g = document.createElement('p'); g.className = 'g';
+  ts.forEach((t, j) => { if (j && t !== '-' && ts[j - 1] !== '-') g.append(' '); const s = document.createElement('span'); s.textContent = t; g.append(s); });
+  $('copies').append(g); return g;
+});
+// one note per headline: the why, a quoted sentence (her note) in her colour
+const NOTES = WHY.map((w, i) => {
+  const p = document.createElement('p'); p.className = 'sub why'; p.dataset.i = i;
+  w.split(/(“[^”]*”)/).forEach(bit => { if (!bit) return; if (/^“/.test(bit)) { const s = document.createElement('span'); s.className = 'said'; s.textContent = bit; p.append(s); } else p.append(bit); });
+  $('whys').append(p); return p;
+});
+const HEAD = [176, 392, 1160, 132];                      // the headline on the front page, in the picture's own pixels
+const lit = document.createElement('div'); lit.className = 'm'; lit.style.cssText = `left:${HEAD[0]}px;top:${HEAD[1]}px;width:${HEAD[2]}px;height:${HEAD[3]}px`; page.append(lit);
+const ease = t => t * t * (3 - 2 * t), clamp = (a, x, b) => Math.min(b, Math.max(a, x));
+const ramp = (p, a, b) => ease(clamp(0, (p - a) / (b - a), 1)), mix = (a, b, t) => a + (b - a) * t;
+// the scroll, in screens: the question, then one segment per headline (the first only arrives), then the ending
+const QF = [.3, .55], Q_END = .7, SEG = 1.1, ENDLEN = 2, END_AT = Q_END + N * SEG, TOTAL = END_AT + ENDLEN;
+// inside a segment (0..1) its note comes in first and leaves at the end; the first headline only arrives
+const S = { note: [.02, .07, .93, .98], first: [.08, .26] };
+// how a change plays, three ways:
+//  pass   the going words are struck and dim but stay; the kept words move past them (over, where their path crosses
+//         them); the struck words fade as the movers come down; then the new words rise in and the count ticks
+//  early  the same, but the struck words go before anything moves (only where no lift clears them: a phone, two rows)
+//  still  nothing kept moves: struck, dropped, and the new words rise into their place straight after
+const KIND = {
+  pass: { strike: [.06, .2], dim: [.16, .26], glide: [.26, .62], leave: [.44, .53], arrive: [.52, .68], mid: .44 },
+  early: { strike: [.08, .22], dim: null, leave: [.22, .34], glide: [.34, .62], arrive: [.58, .74], mid: .48 },
+  still: { strike: [.08, .24], dim: null, leave: [.26, .38], glide: [.26, .38], arrive: [.34, .5], mid: .3 },
+};
+// the ending: the caption, then the line rises, and only once it has risen does the front page come up under it
+const E = { s4: [.05, .12, .45, .52], page: [.5, .75], view: [.72, .86], lit: .9 };
+// a kept word's path: straight, or (when it must pass another) lift or dip first, slide while held, and settle
+const glide = (a, b, g, c) => {
+  if (!c) return { x: mix(a.x, b.x, g), y: mix(a.y, b.y, g), o: 1 };
+  const h = ease(clamp(0, (g - .25) / .5, 1)), bump = ease(clamp(0, g / .25, 1)) * ease(clamp(0, (1 - g) / .25, 1));
+  return { x: mix(a.x, b.x, h), y: mix(a.y, b.y, h) - c.A * bump, o: c.dim ? 1 - .7 * bump : 1 };
+};
+const tell = n => n + (n === NUM[N - 1] && FILE.atLeast ? '+' : '') + (n === 1 ? ' headline' : ' headlines');
+const setText = (el, t) => { if (el.shown === t) return; el.shown = t; const [c, p] = parts(t); const s = document.createElement('span'); s.className = 'c'; s.textContent = c; el.node.replaceChildren(s, p); };
+let L;
+function layout() {
+  const W = stage.clientWidth, H = stage.clientHeight, phone = W < 760, side = phone ? 16 : 40, room = W - side * 2;
+  run.style.height = still ? '100dvh' : (TOTAL + 1) * H + 'px';
+  // one size for every headline: the biggest at which each fits (one line wide, up to two on a phone)
+  const rows = phone ? 2 : 1;
+  for (const g of COPY) { g.style.left = side + 'px'; g.style.width = room + 'px'; }
+  const fits = s => { stage.style.setProperty('--ss', s + 'px'); return COPY.every(g => g.offsetHeight <= s * 1.02 * rows + 1 && g.scrollWidth <= room + 1); };
+  let ss = Math.floor(phone ? 54 : Math.min(150, W * .1)); while (ss > 16 && !fits(ss)) ss--;
+  stage.style.setProperty('--ss', ss + 'px');
+  const cy = H * (phone ? .4 : .42), sr = stage.getBoundingClientRect();
+  let tall = 0;
+  const P = COPY.map(g => {
+    tall = Math.max(tall, g.offsetHeight); g.style.top = (cy - g.offsetHeight / 2) + 'px';
+    return [...g.children].map(s => { const r = s.getBoundingClientRect(); return { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height }; });
+  });
+  // how each change plays, and the path of every kept word. A kept word whose straight path runs into the struck words
+  // (still on screen, dimmed) or into another kept word lifts over it (109 a's swap), by the least that clears; when
+  // two kept words cross, one lifts and the other dips (under the struck words too, if it must) or lifts less. AI goes over whenever it crosses the line.
+  // Where no lift clears the struck words (on a phone, rows swapping), the change falls back to "early"; where no
+  // lift clears another kept word, that one passes behind, dimmed.
+  const tol = ss * .05, ARC = [new Map()], KINDS = [null];
+  const hit = (a, b) => a.x < b.x + b.w - tol && b.x < a.x + a.w - tol && a.y < b.y + b.h - tol && b.y < a.y + a.h - tol;
+  let over = 0, under = 0;
+  const cap = Math.min(2.6, (cy - tall / 2 - 40 - (phone ? 18 : 26) - 30) / ss);   // the highest a word may lift: the count must still fit above it
+  for (let k = 1; k < N; k++) {
+    const kept = EL[k].filter(e => IDX[k - 1].has(e)), going = TOK[k - 1].map((_, j) => j).filter(j => !IDX[k].has(EL[k - 1][j]) && !mark(TOK[k - 1][j]));   // a hyphen is no obstacle: it goes at once
+    const ends = e => [P[k - 1][IDX[k - 1].get(e)], P[k][IDX[k].get(e)]];
+    const moves = kept.some(e => { const [a, b] = ends(e); return Math.hypot(b.x - a.x, b.y - a.y) > 4; });
+    const solve = kind => {
+      const A = new Map();
+      const box = (e, g) => { const [a, b] = ends(e), p = glide(a, b, g, A.get(e)); return { ...p, w: g < .5 ? a.w : b.w, h: a.h }; };
+      const clash = (e1, e2) => { for (let s = 1; s < 40; s++) { const a = box(e1, s / 40), b = box(e2, s / 40); if (a.o > .5 && b.o > .5 && hit(a, b)) return true; } return false; };
+      // the struck words stand until the movers come down (g .75)
+      const blocked = e => kind === 'pass' && going.some(j => { for (let s = 1; s < 30; s++) if (hit(box(e, .75 * s / 30), P[k - 1][j])) return true; return false; });
+      if (IDX[k - 1].has(0) && IDX[k].has(0)) {
+        const f = (i, j) => TOK[i].length > 1 ? j / (TOK[i].length - 1) : 0;
+        if (Math.abs(f(k - 1, IDX[k - 1].get(0)) - f(k, IDX[k].get(0))) > .5) A.set(0, { A: ss * .45 });
+      }
+      for (const e of kept) if (blocked(e)) {
+        let ok = false;
+        for (let lift = Math.max(.3, A.has(e) ? A.get(e).A / ss : 0); lift <= cap && !ok; lift += .05) { A.set(e, { A: ss * lift }); ok = !blocked(e); }
+        if (!ok) return null;
+      }
+      for (let i = 0; i < kept.length; i++) for (let j = i + 1; j < kept.length; j++) {
+        const e1 = kept[i], e2 = kept[j];
+        if (!clash(e1, e2)) continue;
+        const m = e => { const [a, b] = ends(e); return (b.x - a.x) + (b.y - a.y); };
+        const [hi, lo] = e2 === 0 || (e1 !== 0 && m(e2) < m(e1)) ? [e2, e1] : [e1, e2], keep = [A.get(hi), A.get(lo)];   // AI, when it is one of them, goes over
+        const loUp = keep[1] && keep[1].A > 0 ? keep[1].A / ss : 0;          // lo must stay clear of the struck words too
+        let done = false;
+        for (let lift = Math.max(.3, keep[0] ? keep[0].A / ss : 0); lift <= cap && !done; lift += .05) for (const dip of loUp ? [-loUp, ...Array.from({ length: Math.round(cap / .05) - 5 }, (_, i) => .3 + i * .05)] : [0, .2, .4]) {   // lo keeps its lift, or goes under the struck words
+          if (dip < 0 && lift < -dip + 1) continue;                            // both over: hi a full line above lo
+          A.set(hi, { A: ss * lift }); A.set(lo, { A: -ss * dip });
+          if (!clash(hi, lo) && !blocked(hi) && !blocked(lo)) { done = true; break; }
+        }
+        if (!done && kind === 'pass') return null;
+        // no lift clears: the other passes behind, dimmed, and both move on the held timing (slide only while it is dimmed)
+        if (!done) { A.set(lo, { A: 0, dim: true }); A.set(hi, keep[0] || { A: 0 }); if (clash(hi, lo)) A.set(hi, { A: 0 }); }
+      }
+      return A;
+    };
+    let kind = moves ? 'pass' : 'still', A = solve(kind);
+    if (!A) { kind = 'early'; A = solve(kind); }
+    for (const v of A.values()) { over = Math.max(over, v.A); under = Math.max(under, -v.A); }
+    ARC[k] = A; KINDS[k] = kind;
+  }
+  // the count above the highest any word goes, the notes below the lowest
+  count.textContent = tell(1);
+  const countTop = cy - tall / 2 - over - (phone ? 18 : 26) - count.offsetHeight;
+  count.style.top = countTop + 'px';
+  const noteTop = cy + tall / 2 + under + ss * .13 + (phone ? 22 : 34);
+  for (const n of NOTES) n.style.top = noteTop + 'px';
+  // the ending: the last headline rises and the front page comes up under it (135 a's ending)
+  const lastBottom = cy + COPY[N - 1].offsetHeight / 2;
+  s4.style.top = (lastBottom + (phone ? 22 : 34)) + 'px';
+  const lift = phone ? H * .2 : H * .23, top = lastBottom - lift + (phone ? 34 : 56), vwMax = Math.min(W - side * 2, 1100), s = Math.min(vwMax / 2880, (H - top - (phone ? 20 : 36)) / 1620, 1), vw = 2880 * s, vh = 1620 * s;
+  view.style.cssText = `left:${(W - vw) / 2}px;top:${top}px;width:${vw}px;height:${vh}px`;
+  page.style.transform = `scale(${s})`;
+  L = { W, H, P, ARC, KINDS, ss, s, phone, lift, countLifts: countTop - lift >= 48 };
+}
+function frame(p) {
+  const P = L.P, ss = L.ss;
+  q.style.opacity = 1 - ramp(p, ...QF);
+  let k = 0, t = 0, u = 0;
+  if (p >= END_AT) { k = N - 1; t = 1; u = clamp(0, (p - END_AT) / ENDLEN, 1); }
+  else if (p >= Q_END) { k = Math.min(N - 1, Math.floor((p - Q_END) / SEG)); t = clamp(0, (p - Q_END - k * SEG) / SEG, 1); }
+  const up = ramp(u, ...E.page) * L.lift;
+  els.forEach((el, e) => {
+    const ni = IDX[k].has(e) ? IDX[k].get(e) : -1, oi = k > 0 && IDX[k - 1].has(e) ? IDX[k - 1].get(e) : -1;
+    let x = 0, y = 0, o = 0, st = 0, txt = null;
+    const T = KIND[L.KINDS[k] || 'still'];
+    if (oi >= 0 && ni >= 0) {                                                // kept: glides, over or under if it must
+      const g = ramp(t, ...T.glide), a = P[k - 1][oi], b = P[k][ni];
+      // a word that must pass another lifts (or dips) first, slides, and settles: 109 a's arc, held flat while it crosses
+      const c = L.ARC[k].get(e), at = glide(a, b, g, c);
+      x = at.x; y = at.y; o = at.o; txt = g < .5 ? TOK[k - 1][oi] : TOK[k][ni];
+    } else if (oi >= 0) {                                                    // going: struck, dimmed while the kept words pass, then drops away
+      const l = ramp(t, ...T.leave), d = T.dim ? ramp(t, ...T.dim) : 0, a = P[k - 1][oi];
+      txt = TOK[k - 1][oi]; st = mark(txt) ? 0 : ramp(t, ...T.strike); x = a.x; y = a.y + l ** 3 * ss * .3; o = mark(txt) ? 1 - (T.dim ? d : l) : (1 - .7 * d) * (1 - l);   // a hyphen just goes; a word drops once it has mostly faded, so it never touches the row below
+    } else if (ni >= 0) {                                                    // arriving: rises into its place
+      const r = ramp(t, ...(k ? T.arrive : S.first)), b = P[k][ni];
+      txt = TOK[k][ni]; x = b.x; y = b.y + (1 - r) ** 3 * ss * .3; o = r;
+    }
+    const n = el.node;
+    n.style.opacity = o;
+    if (txt !== null) { setText(el, txt); n.style.transform = `translate(${x}px,${y - up}px)`; n.style.setProperty('--k', st); }
+    if (e === 0) n.classList.toggle('found', o > .5);
+  });
+  NOTES.forEach((n, i) => { n.style.opacity = i === k && u === 0 ? ramp(t, S.note[0], S.note[1]) * (1 - ramp(t, S.note[2], S.note[3])) : 0; });
+  // the count: a step of one ticks when the headline settles; a bigger step rolls through the tries not shown,
+  // fast through the middle of the change, landing on the new number as the headline settles
+  const end = k ? KIND[L.KINDS[k]].arrive[1] : S.first[1], from = k ? NUM[k - 1] : NUM[0], to = NUM[k];
+  const shown = t >= end ? to : to - from > 1 ? Math.min(to - 1, from + Math.floor(ramp(t, .1, end) * (to - from))) : from;
+  count.textContent = tell(shown);
+  count.style.opacity = (k ? 1 : ramp(t, ...S.first)) * (L.countLifts ? 1 : 1 - ramp(u, E.s4[2], E.s4[3]));   // no room to rise with the line: it goes before the line moves
+  count.style.transform = `translateY(${L.countLifts ? -up : 0}px)`;
+  s4.style.opacity = ramp(u, E.s4[0], E.s4[1]) * (1 - ramp(u, E.s4[2], E.s4[3])); s4.style.transform = `translateY(${-up}px)`;
+  view.style.opacity = ramp(u, ...E.view); lit.classList.toggle('lit', u >= E.lit);
+  document.querySelector('.top').classList.toggle('after', p >= TOTAL - .01 && !still);
+  window.__state = { p, k, t, u };
+}
+const scrollP = () => still ? TOTAL : clamp(0, scrollY / L.H, TOTAL);
+const draw = () => frame(scrollP());
+// what shoot.mjs and the check read
+window.__beats = () => {
+  const b = [{ name: 'question', p: .15 }, { name: 'set-0', k: 0, p: Q_END + .6 * SEG }];
+  for (let k = 1; k < N; k++) for (const [name, t] of [['strike', .2], ['mid', KIND[L.KINDS[k]].mid], ['set', .86]]) b.push({ name: name + '-' + k, k, kind: L.KINDS[k], p: Q_END + (k + t) * SEG });
+  b.push({ name: 'caption', p: END_AT + .3 * ENDLEN }, { name: 'page', p: TOTAL });
+  return b;
+};
+window.__go = p => { scrollTo(0, p * L.H); return 1; };
+window.__measure = () => {
+  const W = document.documentElement.clientWidth, H = innerHeight, vis = e => +getComputedStyle(e).opacity > .5, R_ = e => e.getBoundingClientRect();
+  const hit = (a, b, d = 1) => a.left < b.right - d && b.left < a.right - d && a.top < b.bottom - d && b.top < a.bottom - d;
+  const off = r => r.left < -1 || r.right > W + 1 || r.top < 40 || r.bottom > H + 1;
+  const ws = els.filter(el => vis(el.node)).map(el => ({ el, r: R_(el.node) }));
+  // reading order: by row, then left to right; a hyphen joins its neighbours
+  const rowsOf = ws.slice().sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left), lines = [];
+  for (const w of rowsOf) { const row = lines.find(l => Math.abs(l[0].r.top - w.r.top) < L.ss * .5); row ? row.push(w) : lines.push([w]); }
+  const order = lines.flatMap(l => l.sort((a, b) => a.r.left - b.r.left));
+  let line = ''; order.forEach((w, i) => { const t = w.el.node.textContent; line += (i && t !== '-' && order[i - 1].el.node.textContent !== '-' ? ' ' : '') + t; });
+  const notes = NOTES.filter(vis), others = [...notes, ...(vis(count) ? [count] : []), ...(vis(s4) ? [s4] : [])], vr = vis(view) ? R_(view) : null;
+  let overlaps = 0;
+  for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++) if (hit(ws[i].r, ws[j].r, L.ss * .05)) overlaps++;
+  for (const o of others) { const r = R_(o); for (const w of ws) if (hit(r, w.r)) overlaps++; if (vr && hit(r, vr)) overlaps++; }
+  for (let i = 0; i < others.length; i++) for (let j = i + 1; j < others.length; j++) if (hit(R_(others[i]), R_(others[j]))) overlaps++;
+  if (vr) for (const w of ws) if (hit(w.r, vr)) overlaps++;
+  const ghosts = els.filter(el => { const o = +getComputedStyle(el.node).opacity; return o > .05 && o <= .5 && el.shown; }).map(el => { const r = R_(el.node); return { id: el.node.id, text: el.node.textContent, x: +r.left.toFixed(1), y: +r.top.toFixed(1), r, struck: +getComputedStyle(el.node).getPropertyValue('--k') > .5, o: +(+getComputedStyle(el.node).opacity).toFixed(2) }; });   // dimmed: struck words waiting, or a word passing behind
+  // a word on screen running into a struck, dimmed word: movers must go over them, never through
+  let passes = 0; if (L.KINDS[window.__state.k] === 'pass') for (const gh of ghosts) if (gh.struck && gh.o >= .2)   // standing (dimmed), not already fading out
+    for (const w of ws) if (hit(gh.r, w.r, L.ss * .05)) passes++;
+  for (const gh of ghosts) delete gh.r;
+  const ai = els[0].node, aiShown = vis(ai);
+  return { p: +window.__state.p.toFixed(3), question: vis(q), line,
+    words: order.map(w => ({ id: w.el.node.id, text: w.el.node.textContent, x: +w.r.left.toFixed(1), y: +w.r.top.toFixed(1), struck: +getComputedStyle(w.el.node).getPropertyValue('--k') > .5 })),
+    ghosts, passes, ai: { shown: aiShown, marked: ai.classList.contains('found'), last: aiShown && order.length > 0 && order[order.length - 1].el.node === ai },
+    notes: notes.map(n => ({ i: +n.dataset.i, text: n.textContent })), count: vis(count) ? count.textContent : '', caption: vis(s4) ? s4.textContent : '',
+    page: !!vr, lit: lit.classList.contains('lit'), out: [...ws.map(w => w.r), ...others.map(R_), ...(vr ? [vr] : [])].filter(off).length, overlaps,
+    sizes: [...new Set(ws.map(w => parseFloat(getComputedStyle(w.el.node).fontSize)))], ss: L.ss, pageScale: +L.s.toFixed(3),
+    smallestText: others.length ? Math.min(...others.map(e => parseFloat(getComputedStyle(e).fontSize))) : null };
+};
+// every point of the scroll, not only the beats: drawn and measured in place, then put back
+window.__sweep = (steps = 900) => {
+  const w = { steps, overlaps: 0, out: 0, passes: 0, notes: 0, sizes: [], unmarked: 0, worst: null };
+  for (let i = 0; i <= steps; i++) {
+    frame(TOTAL * i / steps); const m = window.__measure();
+    if ((m.overlaps || m.out || m.passes) && w.worst === null) w.worst = m.p;
+    w.passes = Math.max(w.passes, m.passes);
+    w.overlaps = Math.max(w.overlaps, m.overlaps); w.out = Math.max(w.out, m.out); w.notes = Math.max(w.notes, m.notes.length);
+    for (const s of m.sizes) if (!w.sizes.includes(s)) w.sizes.push(s);
+    if (m.ai.shown && !m.ai.marked) w.unmarked++;
+  }
+  draw(); return w;
+};
+window.__lines = () => DATA;
+window.__kinds = () => L.KINDS;
+window.__file = () => ({ total: FILE.total, atLeast: FILE.atLeast });
+window.__at = p => { frame(p); const m = window.__measure(); draw(); return m; };   // one point of the scroll, measured
+await document.fonts.ready;
+await (page.querySelector('img').decode?.().catch(() => {}));
+layout(); draw();
+addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
+addEventListener('resize', () => { layout(); draw(); });
+window.__ready = 1;
+</script>
+</body></html>
