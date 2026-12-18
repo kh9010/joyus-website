@@ -20,7 +20,7 @@ Kahran and Divya's launch checklist: "joyus.studio moved from GitHub to Netlify,
 3. Done 2026-12-17: joyus.studio is on Netlify. In Squarespace DNS: `A` for `@` is `75.2.60.5`, `CNAME` for `www` is `joyus-studio.netlify.app`; MX and TXT unchanged. Netlify renews the certificate itself. To go back: the four GitHub `A` records (185.199.108.153 to 185.199.111.153) and `www` to `kh9010.github.io`.
 4. Open: after a few quiet days, make the repo private. On GitHub's free plan that takes GitHub Pages down, so it is also the end of the way back.
 
-How it works: `.github/workflows/netlify.yml` sends the files on every merge to `main`, and gives a pull request into `main` its own test address. `deploy/build.mjs` holds the list of what is published; anything not listed (notes, scripts, PDFs) stays out. `node deploy/check.mjs <address>` compares what is online with the repo, privacy page included. That list is `site/` and the privacy page, on `main` and on `dev`.
+How it works: `.github/workflows/netlify.yml` sends the files on every merge to `main`, and gives a pull request into `main` its own test address. Since 18 December a merge to `main` goes up as a draft first, `deploy/check.mjs` reads the draft, and only a draft that passes is put on joyus.studio (**this step has not yet run for real: watch the first merge to `main` after #146**; if it fails, joyus.studio stays as it was and the run is red). `main` is protected on GitHub: a pull request is needed, no force pushes (a free-plan private repo loses this). `deploy/build.mjs` holds the list of what is published; anything not listed (notes, scripts, PDFs) stays out. `node deploy/check.mjs <address>` compares what is online with the repo, privacy page included. That list is `site/` and the privacy page, on `main` and on `dev`.
 
 ## The dev version (2026-12-17, Kahran)
 https://dev--joyus-studio.netlify.app is the website as it stands on the branch `dev`: `site/` plus the privacy page from `main`. A merge to `dev` updates it; joyus.studio is not touched. It is where a change is looked at before it goes live.
@@ -40,21 +40,25 @@ https://dev--joyus-studio.netlify.app is the website as it stands on the branch 
 ## Workspace state
 - Static; no build, no package.json. `node studies/server.cjs`: http://localhost:8794/ is the website, http://localhost:8794/studies/ the studies.
 - What every page repeats (top bar, Say hi, footer, the top of the page) is kept once in `site-parts/` and written into the pages by `node site-parts/stamp.mjs`; `--check` says what is out of date.
+- `site/_redirects` (18 Dec): the old website's addresses, sent to where things are now. Netlify drops a rule that loops (`/work/*` to `/work/` did), so old work pages are listed by name. `deploy/check.mjs` tries every line.
 - `site/shared/copy.js` (18 Dec): a click on hello@joyus.studio copies the address and says "Copied"; it is loaded from the footer part.
 - `cs/`, root `index.html` and `404.html`, `styles.css`, `_partials/`, `scripts/`: the coming-soon page and the old site. History; not published.
 
 ## Verification
-`node deploy/build.mjs && node deploy/check.mjs <address>` checks the files online. Expected: `PASS <address>: 255 files as in the repo, 14 pages, the privacy page opens, notes are not served` (the count moves with `site/`). Studies have `studies/verify.cjs`. The Say hi form was tested on joyus.studio on 18 December: three test messages reached hello@joyus.studio.
+`node deploy/build.mjs && node deploy/check.mjs <address>` checks the files online. Give it `open` or `closed` as a second word to say which copy it is (left out: open for joyus.studio, closed elsewhere). Expected: `PASS <address>: 256 files as in the repo, 14 pages, closed to search engines, old addresses lead somewhere, the privacy page opens, notes are not served` (the count moves with `site/`). Studies have `studies/verify.cjs`. The Say hi form was tested on joyus.studio on 18 December: three test messages reached hello@joyus.studio.
 
 ## Open questions
 - Whether the old-site scripts and docs should be archived: unknown.
 
-## Found by the review of the live site (18 December), not yet fixed
-Five reviewers and two checkers went over joyus.studio after the launch. Confirmed, in order of weight:
-- Old addresses from the old site (`/about.html`, `/services.html`, `/say-hi.html`, `/podcast.html`, `/work/<name>.html`, `/comics/` and others) show the not-found page; there is no `_redirects` file.
+## Found by the review of the live site (18 December)
+Five reviewers and two checkers went over joyus.studio after the launch.
+
+Fixed on `dev` (#146), not yet on joyus.studio: the old addresses (`site/_redirects`); Say hi by keyboard (focus stays, and `name@company` is caught on the page); the check for `noindex` (it never ran after a real publish); publish only after the check; branch protection on `main`.
+
+Still open, left for Divya (Kahran, 18 Dec):
 - Homepage: after Pause, choosing a project, a category or an answer starts the rotation again about 15 seconds later while the button still says Play (`site/shared/rotation.js` `hold()`).
 - Contrast below the 4.5:1 minimum: the chosen answers in cyan (2.2:1) and pink (3.1:1), the project tags `#98a0ab` (2.6:1), Pratham's "From the survey" (4.4:1). Fixing these changes the look, so they are Divya's to decide.
-- Say hi: keyboard focus falls to the top of the page after sending; an address like `name@company` is refused with only "try again".
-- `deploy/check.mjs` looks for `noindex` only when the address is exactly joyus.studio, and the workflow hands it the deploy's own address, so that test never runs after a real publish. `main` has no branch protection, and a failed check after a publish leaves that version online.
+
+Still open, nobody's yet:
 - `CLAUDE.md`, `studies/HANDOFF.md` (lines 3 and 7) and the comment at the top of `deploy/build.mjs` still describe the time before the launch.
 Not tested by anyone: Safari, Firefox, real phones, a real screen reader.
