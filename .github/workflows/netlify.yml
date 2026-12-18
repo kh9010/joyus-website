@@ -1,5 +1,7 @@
 # Sends the site to Netlify: a merge to main goes live, a merge to dev goes to https://dev--joyus-studio.netlify.app,
 # and a pull request into either gets its own test address.
+# A merge to main is checked BEFORE it is live: it goes up as a draft at its own address, deploy/check.mjs reads it there, and only a
+# draft that passes is put on joyus.studio. A draft that fails leaves joyus.studio as it was, and this run red.
 # Netlify never reads this repo, so the repo can be private on any Netlify plan.
 name: Netlify
 on:
@@ -26,11 +28,17 @@ jobs:
       - name: Send to Netlify
         run: |
           case "${{ github.event_name }} ${{ github.ref_name }}" in
-            "push main") how="--prod" ;;
-            "push dev") how="--alias dev" ;;
-            *) how="--alias pr-${{ github.event.number }}" ;;
+            "push main") how="" want=open ;;   # a draft: not on joyus.studio yet
+            "push dev") how="--alias dev" want=closed ;;
+            *) how="--alias pr-${{ github.event.number }}" want=closed ;;
           esac
           npx --yes netlify-cli@26.2.0 deploy --no-build --dir _publish $how --json > out.json
-          node -e 'const o = JSON.parse(require("fs").readFileSync("out.json", "utf8")); console.log("url=" + o.deploy_url)' | tee -a "$GITHUB_OUTPUT"
+          node -e 'const o = JSON.parse(require("fs").readFileSync("out.json", "utf8")); if (!o.deploy_url || !o.deploy_id) { console.error("Netlify did not say where it put the files"); process.exit(1); } console.log("url=" + o.deploy_url + "\nid=" + o.deploy_id + "\nwant=" + process.argv[1])' "$want" | tee -a "$GITHUB_OUTPUT"
         id: send
-      - run: node deploy/check.mjs "${{ steps.send.outputs.url }}"
+      - run: node deploy/check.mjs "${{ steps.send.outputs.url }}" "${{ steps.send.outputs.want }}"
+      - name: Put the checked draft on joyus.studio
+        if: github.event_name == 'push' && github.ref_name == 'main'
+        run: |
+          npx --yes netlify-cli@26.2.0 api restoreSiteDeploy --data '{"site_id":"${{ env.NETLIFY_SITE_ID }}","deploy_id":"${{ steps.send.outputs.id }}"}' > /dev/null
+          sleep 10
+          node deploy/check.mjs https://joyus.studio open

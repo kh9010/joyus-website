@@ -1,5 +1,5 @@
 // Gathers what goes online into _publish/: the website (site/) and the privacy page. Notes, studies and scripts stay out.
-// On main before launch this file lists the coming-soon page instead. Merging dev into main is what puts site/ on joyus.studio.
+// site/_redirects goes with it: Netlify reads it to send the old website's addresses to where things are now.
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 const PUBLISH = {
