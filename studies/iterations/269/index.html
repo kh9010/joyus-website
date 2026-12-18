@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>269 / Metro Museum of the Forgotten, to publishable — Joyus — Studies</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../study.css">
+<style>
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh } main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 18px 0 0 }
+h1 { font-size: 18px; letter-spacing: 0; margin: 0; padding: 0 24px 12px }
+.pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; padding: 0 24px 12px; font-size: 13px }
+.pick b { font-weight: 600; margin-right: 6px } .pick button { font: inherit; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: inherit; cursor: pointer } .pick button[aria-pressed="true"] { background: #222; border-color: #222; color: #fff }
+.chat { margin: 0 24px 14px; padding: 10px 12px; max-width: 560px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; line-height: 1.4 } .chat b { display: block; font-weight: 600 }
+iframe { flex: 1; min-height: 0; width: 100%; border: 0; border-top: 1px solid var(--line); display: block }
+</style>
+</head>
+<body>
+<main>
+<h1><a href="site/metro-museum/index.html" target="_blank">Metro Museum of the Forgotten, to publishable</a></h1>
+<div class="pick"><span><b>Summary</b><button data-s="two">Real and made</button> <button data-s="one">From the list</button> <button data-s="was">251</button></span><span><b>Link</b><button data-l="other">Plain</button> <button data-l="main">Umbrella</button> <button data-l="was">251</button></span></div>
+<p class="chat"><b>Metro Museum of the Forgotten · Joyus</b><span id="link"></span></p>
+<iframe id="page" src="site/metro-museum/index.html" title="Metro Museum of the Forgotten"></iframe>
+</main>
+<script>
+// The page holds one summary and one link text (words.json, "shown"). The buttons put the others in its place, in this view only.
+fetch('words.json').then(r => r.json()).then(W => {
+  const page = document.getElementById('page'), on = { ...W.shown };
+  const show = () => {
+    for (const b of document.querySelectorAll('.pick button')) b.setAttribute('aria-pressed', b.dataset.s ? b.dataset.s === on.summary : b.dataset.l === on.link);
+    document.getElementById('link').textContent = W.link[on.link];
+    const d = page.contentDocument; if (!d || !d.querySelector('#sum')) return;
+    for (const row of d.querySelectorAll('#sum dl > div')) row.querySelector('dd').textContent = W.summary[on.summary][row.querySelector('dt').textContent];
+  };
+  document.querySelector('.pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) { on.summary = b.dataset.s; show(); page.contentDocument.getElementById('sum').scrollIntoView({ block: 'center' }); } else { on.link = b.dataset.l; show(); } });
+  page.addEventListener('load', show); show();
+});
+</script>
+</body>
+</html>
