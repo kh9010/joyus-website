@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>270 / Metro Museum: two pages — Joyus — Studies</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../study.css">
+<style>
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh } main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 18px 0 0 }
+h1 { font-size: 18px; letter-spacing: 0; margin: 0; padding: 0 24px 12px }
+.pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; padding: 0 24px 12px; font-size: 13px }
+.pick a { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; color: inherit; text-decoration: none } .pick a[aria-current="page"] { background: #222; border-color: #222; color: #fff }
+iframe { flex: 1; min-height: 0; width: 100%; border: 0; border-top: 1px solid var(--line); display: block }
+</style>
+</head>
+<body>
+<main>
+<h1>Metro Museum: two pages</h1>
+<div class="pick"><a href="site/a/index.html" target="page" aria-current="page">a. Nobody on it</a> <a href="site/b/index.html" target="page">b. A year of the list</a></div>
+<iframe name="page" src="site/a/index.html" title="Metro Museum of the Forgotten"></iframe>
+</main>
+<script>
+// the two pages in one frame; each link also opens its page on its own with a middle click
+document.querySelector('.pick').addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; for (const x of document.querySelectorAll('.pick a')) x.toggleAttribute('aria-current', x === a); if (a.hasAttribute('aria-current')) a.setAttribute('aria-current', 'page'); });
+</script>
+</body>
+</html>
