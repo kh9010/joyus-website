@@ -51,7 +51,9 @@ test(/<html lang="en" class="plain">/.test(B) && /window\.__ready = true/.test(B
 console.log('both');
 for (const [n, h] of [['a', A], ['b', B]]) {
   const sum = Object.fromEntries([...h.slice(h.indexOf('id="sum"')).matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)].map((m) => [m[1], text(m[2])]));
-  test(same(sum, SUM) && JSON.parse(h.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]).abstract === Object.values(SUM).join(' '), n + ": the project summary is Study 269's shown one, word for word, and so is what a search engine is told");
+  const want = { ...SUM, ...(W[n].summary || {}) };   // b has no walk and no four records: words.json holds the one sentence of the summary that differs there
+  test(same(sum, want) && JSON.parse(h.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]).abstract === Object.values(want).join(' '), n + ": the project summary is Study 269's shown one, word for word but for what words.json says differs, and so is what a search engine is told");
+  if (n === 'b') test(!/four on this page|things on the train are models/.test(h), 'b does not speak of four records or of models on a train: it shows neither');
   test(!/game/i.test(h + (n === 'a' ? Ajs : Bjs)), n + ': the word "game" is nowhere on it, nor in its code');
   test(!/[\u2014\u2013]/.test(h), n + ': no long dashes');
   const gone = ["It'd been gone for a week", "You've stood next to the same man", "You've never been so happy", "You've carried that bag so long", "The names are on the list", 'The people are not'];
