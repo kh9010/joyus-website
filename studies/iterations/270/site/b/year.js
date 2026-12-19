@@ -29,7 +29,6 @@
     }));
     const most = Math.max(...rows.flat().map((li) => li.children.length)), mons = [...box.querySelectorAll('.mon li')];
     const lines = [...document.querySelectorAll('.line')].map((e) => ({ e, m: +e.dataset.m, ps: [...e.children].map((p) => ({ p, at: +(p.dataset.at || 0) })) }));
-    const ghost = rows[0][10];   // November's umbrellas, shown in outline while July says what November had
 
     function size() {   // the marks fill the height they are given: three to a column if there is room, else two
       // the year starts under the longest thing said above it, so no words ever sit on the marks
@@ -50,7 +49,6 @@
       mons.forEach((li, i) => { li.classList.toggle('now', m >= i && m < i + 1); li.classList.toggle('past', m >= i + 1); });
       if (m >= 12 && h.classList.contains('still')) return;   // still: every line stands as the page wrote it
       const july = lines.find((l) => l.m === 6);
-      ghost.classList.toggle('ghost', m >= 6 + july.ps[1].at && m < 7);
       $('#q').style.opacity = 1 - ease(m, -.35, -.05);
       for (const { e, m: lm, ps } of lines) {
         const out = lm === 11 ? 1 : 1 - ease(m, lm + .9, lm + 1);

@@ -29,6 +29,8 @@ test(text(B.match(/<h1.*?<\/h1>/)[0]) === W.b.title && text(B.match(/<p class="t
 const lines = [...B.matchAll(/<div class="line" data-m="(\d+)">(.*?)<\/div>/g)].map((m) => [+m[1], [...m[2].matchAll(/<p[^>]*>(.*?)<\/p>/g)].map((p) => text(p[1]))]);
 const MONTHS = Y.months;
 test(same(lines.map(([m, ps]) => [MONTHS[m], ps]), W.b.lines), 'each month says what words.json says, at its month: January, July, August, October, December');
+test(text(B.match(/<p class="t-tag key">(.*?)<\/p>/)[1]) === W.b.key && /Math\.round\([^)]*\/ ?10\)/.test(Bjs), 'the page says what one dot is, and the code draws one for every ten');
+test(/Delhi Metro/.test(W.b.lead) && !/ghost/.test(B + Bjs), 'the city and the list are named under the title; no hollow dots stand in for a month not yet reached');
 test(text(B.match(/<section class="ans after"><h2>(.*?)<\/h2>/)[1]) === W.b.close, "it ends on the umbrella line, moved here from the walk");
 test(same([...B.matchAll(/<p class="t-tag">(\w+)<\/p><ol class="marks/g)].map((m) => m[1]), W.b.rows) && same([...B.matchAll(/<ol class="marks \w+" data-k="(\w+)">/g)].map((m) => m[1]), ['umbrella', 'woollens']), 'two rows of marks, umbrellas then woollens, each named with one word');
 // every number in b is a reading of year.json: written into the page for when it cannot run, and the same as the file

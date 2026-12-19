@@ -35,13 +35,13 @@
 .line .t-statement { font-size: clamp(1.875rem, 4.4vw, 4.25rem); line-height: 1.16; text-wrap: balance }
 /* the record, as a label, as on the walk */
 .line .t-small { margin-top: 1.25rem !important; color: var(--ink) } .line .t-small > span { display: inline-block; background: var(--line); padding: .25em .55em .3em; border-radius: 0.25rem }
-#year { position: absolute; left: var(--x); right: var(--x); bottom: clamp(1.25rem, 5vh, 3.5rem); top: 48%; display: grid; grid-template-rows: auto 1fr auto 1fr auto; row-gap: 0.5rem }
+#year { position: absolute; left: var(--x); right: var(--x); bottom: clamp(1.25rem, 5vh, 3.5rem); top: 48%; display: grid; grid-template-rows: auto 1fr auto 1fr auto auto; row-gap: 0.5rem }
 #year .t-tag { margin: 0 } #year .t-tag + ol { margin-bottom: 0.75rem }
 #year ol { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; min-height: 0 }
 #year .marks li { display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center; gap: var(--g, 4px); width: var(--w, 3rem); margin: 0 auto; min-height: 0 }
 #year .marks i { width: var(--d, 10px); height: var(--d, 10px); border-radius: 50%; background: var(--c); opacity: 0; transform: scale(.4); transition: opacity .25s, transform .25s }
-#year .marks i.on { opacity: 1; transform: none } #year .marks .ghost i:not(.on) { opacity: 1; transform: none; background: none; box-shadow: inset 0 0 0 1.5px var(--c) }
-#year .um { --c: #2fc0d8 } #year .wo { --c: #f25aa3 }
+#year .marks i.on { opacity: 1; transform: none }
+#year .key { color: var(--quiet); margin-top: 0.5rem } #year .um { --c: #2fc0d8 } #year .wo { --c: #f25aa3 }
 #year .mon li { text-align: center; font: 600 0.6875rem/1.35 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); transition: color .2s } #year .mon li.past { color: var(--quiet) } #year .mon li.now { color: var(--ink) }
 @media (max-width: 820px) { #q, .line { right: var(--x); max-width: none } #year { top: 46% } #year .mon li span { display: none } }
 /* still, with motion off or when the year cannot be drawn: the whole year at once, then every line in order */
@@ -58,11 +58,12 @@
 <!-- /bar -->
 <main id="main">
 <div id="yr"><div id="ys">
-<div id="q" class="q"><h1 class="t-statement">Metro Museum of the Forgotten</h1><p class="t-lead">What does a city leave on its trains?</p></div>
+<div id="q" class="q"><h1 class="t-statement">Metro Museum of the Forgotten</h1><p class="t-lead">What does a city leave on its trains? The Delhi Metro's lost-and-found list, every year of it, by the month each thing was handed in.</p></div>
 <div id="year" role="img" aria-label="The year of the list, month by month: umbrellas handed in rise through the rains, July the most, and fall away by November; woollens are highest in January and December and almost none in August.">
 <p class="t-tag">Umbrellas</p><ol class="marks um" data-k="umbrella"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
 <p class="t-tag">Woollens</p><ol class="marks wo" data-k="woollens"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
 <ol class="mon" aria-hidden="true"><li>J<span>an</span></li><li>F<span>eb</span></li><li>M<span>ar</span></li><li>A<span>pr</span></li><li>M<span>ay</span></li><li>J<span>un</span></li><li>J<span>ul</span></li><li>A<span>ug</span></li><li>S<span>ep</span></li><li>O<span>ct</span></li><li>N<span>ov</span></li><li>D<span>ec</span></li></ol>
+<p class="t-tag key">One dot is ten</p>
 </div>
 <div class="line" data-m="0"><p class="t-statement">January. <span data-y="woollens.byMonth.0">266</span> blankets, sweaters, shawls and jackets.</p></div>
 <div class="line" data-m="6"><p class="t-statement">July. <span data-y="umbrella.byMonth.6">226</span> umbrellas.</p><p class="t-statement" data-at=".45">In November, <span data-y="umbrella.byMonth.10">18</span>.</p></div>
